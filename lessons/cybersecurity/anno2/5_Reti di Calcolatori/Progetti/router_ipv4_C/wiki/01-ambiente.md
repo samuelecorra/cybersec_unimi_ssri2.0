@@ -19,14 +19,14 @@ Tempo: ~60 min
 >
 > <details><summary>Soluzione</summary>
 >
-> `wsl -d Ubuntu-22.04 -u root` → `cd /mnt/c/Users/nabis/Scrivania/progetto_reti/router_ipv4_C` → `ip netns exec r1 ./build/crouter -c conf/r1.conf -v` (con la topologia già creata da `bash test/topo.sh up`). `eth1`, `eth2` ed `eth3` di R1 esistono solo dentro il namespace `r1`: fuori, `ioctl(SIOCGIFINDEX)` fallisce con «No such device».
+> `wsl -d Ubuntu-22.04 -u root` → `cd "/mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C"` → `ip netns exec r1 ./build/crouter -c conf/r1.conf -v` (con la topologia già creata da `bash test/topo.sh up`). `eth1`, `eth2` ed `eth3` di R1 esistono solo dentro il namespace `r1`: fuori, `ioctl(SIOCGIFINDEX)` fallisce con «No such device».
 > </details>
 
 ---
 
 ## La situazione di partenza
 
-All'orale il docente dice «Mi faccia vedere il router che funziona». Hai un portatile **Windows** e il progetto sta in `C:\Users\nabis\Scrivania\progetto_reti\router_ipv4_C`: sorgenti C (`src/`), script (`test/`), configurazioni (`conf/`), relazione e questa wiki. Il programma si chiama **crouter**: è un *router*, cioè un programma che riceve pacchetti da una rete e li ritrasmette verso un'altra scegliendo la strada giusta (anche grazie al protocollo RIP, che vedremo).
+All'orale il docente dice «Mi faccia vedere il router che funziona». Hai un portatile **Windows** e il progetto sta in `C:\Users\nabis\Developer\cybersec_unimi_ssri2.0\lessons\cybersecurity\anno2\5_Reti di Calcolatori\Progetti\router_ipv4_C`: sorgenti C (`src/`), script (`test/`), configurazioni (`conf/`), relazione e questa wiki. Il programma si chiama **crouter**: è un *router*, cioè un programma che riceve pacchetti da una rete e li ritrasmette verso un'altra scegliendo la strada giusta (anche grazie al protocollo RIP, che vedremo).
 
 Il problema: crouter **non gira su Windows**, gira su Linux. Questa lezione spiega come passare a Linux senza cambiare computer, come muoversi nel terminale, come compilare e come costruire la rete virtuale della demo. I protocolli veri arrivano dalla [lezione 2](02-ethernet-ipv4.md): qui impariamo a muoverci nell'officina prima di toccare il motore.
 
@@ -90,8 +90,8 @@ Il **prompt** è il testo prima del cursore: dice *dove sei* e *chi sei* (`$` = 
 Un **percorso** (*path*) è l'indirizzo di un file. WSL vede i dischi di Windows: `C:` compare in Linux come la cartella `/mnt/c`. La stessa cartella ha quindi due nomi:
 
 ```
-Windows:  C:\Users\nabis\Scrivania\progetto_reti\router_ipv4_C
-Linux:    /mnt/c/Users/nabis/Scrivania/progetto_reti/router_ipv4_C
+Windows:  C:\Users\nabis\Developer\cybersec_unimi_ssri2.0\lessons\cybersecurity\anno2\5_Reti di Calcolatori\Progetti\router_ipv4_C
+Linux:    /mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C
 ```
 
 Regola: `C:` → `/mnt/c`, ogni `\` → `/` (lo fa anche `wslpath 'C:\Users\nabis'`, che stampa `/mnt/c/Users/nabis`). Sono **gli stessi file**, non una copia: se modifichi un sorgente con un editor Windows, WSL vede subito la modifica. Da ricordare:
@@ -121,9 +121,9 @@ Un **network namespace** (spiegato più sotto) è una «rete privata» dentro Li
 
 ## Comandi essenziali
 
-Salvo indicazione diversa: **bash in WSL**, dalla cartella del progetto `/mnt/c/Users/nabis/Scrivania/progetto_reti/router_ipv4_C`.
+Salvo indicazione diversa: **bash in WSL**, dalla cartella del progetto `/mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C`. Il percorso contiene spazi (`5_Reti di Calcolatori`), quindi nei comandi va scritto **fra virgolette**: `cd "/mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C"`.
 
-**`pwd`** (*print working directory*): stampa la cartella in cui sei. Atteso: `/mnt/c/Users/nabis/Scrivania/progetto_reti/router_ipv4_C`.
+**`pwd`** (*print working directory*): stampa la cartella in cui sei. Atteso: `/mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C`.
 
 **`cd <cartella>`** (*change directory*): cambia cartella; `cd ..` sale di un livello, `cd ~` torna alla home. Se va bene non stampa nulla; se sbagli nome: `No such file or directory`.
 
@@ -259,7 +259,7 @@ Prova reale del 7/12/2026, crouter lanciato da utente normale fuori da ogni name
    wsl -d Ubuntu-22.04 -u root
    ```
 
-   Il prompt finisce con `#`. Aggiungendo `--cd C:\Users\nabis\Scrivania\progetto_reti\router_ipv4_C` la shell parte già nella cartella del progetto.
+   Il prompt finisce con `#`. Aggiungendo `--cd "C:\Users\nabis\Developer\cybersec_unimi_ssri2.0\lessons\cybersecurity\anno2\5_Reti di Calcolatori\Progetti\router_ipv4_C"` la shell parte già nella cartella del progetto.
 
 **Il rischio.** root può cancellare o rompere qualsiasi cosa senza chiedere conferma. Usalo **solo per la demo**; compila e leggi i file da utente normale. In questa wiki «come root» significa: in una shell `-u root` oppure premettendo `sudo`.
 
@@ -361,7 +361,7 @@ La **demo principale è quella a network namespaces** (scriptabile e riproducibi
 Tutto in WSL, come root, nella cartella del progetto, con **due terminali**: A per crouter, B per le prove. **Terminale A**, da PowerShell:
 
 ```powershell
-wsl -d Ubuntu-22.04 -u root --cd C:\Users\nabis\Scrivania\progetto_reti\router_ipv4_C
+wsl -d Ubuntu-22.04 -u root --cd "C:\Users\nabis\Developer\cybersec_unimi_ssri2.0\lessons\cybersecurity\anno2\5_Reti di Calcolatori\Progetti\router_ipv4_C"
 ```
 
 poi, in bash:
@@ -430,7 +430,7 @@ Atteso: `ping` con 4 risposte da `10.0.4.100`, `0% packet loss` e TTL 61 (64 men
 
 1. Il codice usa header e chiamate che esistono solo nel kernel Linux (`linux/if_packet.h`, `socket(AF_PACKET, SOCK_RAW, …)`, `ioctl` con `SIOCGIFINDEX`). L'editor su Windows non trova quegli header e segnala errori, ma il codice è corretto: in WSL `make` compila con zero warning.
 
-2. `/mnt/c/Users/nabis/Scrivania/progetto_reti/router_ipv4_C`: il disco `C:` è montato in `/mnt/c` e `\` diventa `/` (o si usa `wslpath`). Sono gli stessi file, non una copia.
+2. `/mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C`: il disco `C:` è montato in `/mnt/c` e `\` diventa `/` (o si usa `wslpath`). Sono gli stessi file, non una copia.
 
 3. make confronta le date: `src/rib.c` è più recente di `build/rib.o`, quindi ricompila solo quello, e poi rifà il link perché `build/rib.o` è più recente di `build/crouter`. Con `common.h` modificato si ricompilano tutti e dieci i file, perché ogni `build/%.o` dipende da **tutti** gli header (`$(HDR)`).
 

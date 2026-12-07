@@ -288,7 +288,7 @@ sudo ip netns exec r1 valgrind --leak-check=full --track-origins=yes \
 
 > ⚠️ **Limite del fuzzing, da dire se chiesto.** I frame IPv4/UDP del fuzzer hanno il checksum IP a zero, quindi si fermano tutti a `ipv4_valid`: la prova verifica la validazione IPv4, ARP e il demultiplexing, ma **non** il parser RIP. Sotto Valgrind crouter è più lento e molti frame del fuzzer si perdono prima di arrivargli: la robustezza al fuzzing va mostrata con crouter eseguito normalmente.
 
-> ⚠️ Dopo `make debug` il binario non è più ottimizzato (`-O0 -g`): va bene per una dimostrazione mirata di Valgrind, ma se poi si torna alla demo normale conviene ricompilare con `make` (che pulisce e ricostruisce in `-O2`).
+> ⚠️ Dopo `make debug` il binario non è più ottimizzato (`-O0 -g`): va bene per una dimostrazione mirata di Valgrind, ma se poi si torna alla demo normale conviene ricompilare con `make clean && make`. Un `make` da solo non basta: gli oggetti `-O0` sono più recenti dei sorgenti e make li considera aggiornati.
 
 ---
 

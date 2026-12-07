@@ -67,6 +67,14 @@ Nota: in un'esecuzione intermedia lo script è stato modificato mentre bash lo s
 
 ## Come riprendere
 
+- **Copia di riferimento:** questa cartella nel clone `C:\Users\nabis\Developer\cybersec_unimi_ssri2.0`, workspace VS Code `C:\Users\nabis\Developer\router_ipv4_C.code-workspace`. La vecchia copia della Scrivania, che non era un repository Git, è archiviata fuori dalla Scrivania insieme allo ZIP estivo.
+- **Ciclo per ogni aggiornamento:**
+  1. modifica e verifica nel clone;
+  2. riallinea relazione e wiki se coinvolte;
+  3. fai commit su un branch e apri una PR;
+  4. aspetta il check «Build and validate» e fai lo squash merge (`main` non accetta push diretti).
+
+  Le immagini nuove o modificate vengono caricate su R2 dall'hook pre-commit. Il PDF della relazione va caricato su R2 a parte, perché l'hook gestisce solo le immagini.
 - **Root in WSL:** `wsl -d Ubuntu-22.04 -u root` (`sudo` chiede una password).
 - **Rifare le evidenze:** `OUT=relazione/cattura/run3 bash test/demo.sh`.
 - **Rigenerare figure e PDF:** `cd relazione && bash render_img.sh && bash build_pdf.sh`. Le figure leggono da `cattura/run1`.

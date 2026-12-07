@@ -26,12 +26,12 @@ BUILD="$HERE/../build"
 CROUTER="$BUILD/crouter_static"
 CONF="$HERE/r1.conf"
 
-# Binario statico: si ricompila se manca (serve libc6-dev, presente con gcc).
-if [ ! -x "$CROUTER" ]; then
-    make -s -C "$HERE/.." || exit 1
-    gcc -static -o "$CROUTER" "$BUILD"/*.o || exit 1
-    echo "creato $CROUTER (statico)"
-fi
+# Binario statico: make ricompila solo i sorgenti modificati, poi si
+# ricollega sempre, così non si copia mai un eseguibile vecchio
+# (serve libc6-dev, presente con gcc).
+make -s -C "$HERE/.." || exit 1
+gcc -static -o "$CROUTER" "$BUILD"/*.o || exit 1
+echo "aggiornato $CROUTER (statico)"
 
 node() { docker ps --format '{{.Names}}' | grep -E "\.$1$" | head -1; }
 R1=$(node n1); R4=$(node n4); PC1=$(node n0); PC2=$(node n5)
