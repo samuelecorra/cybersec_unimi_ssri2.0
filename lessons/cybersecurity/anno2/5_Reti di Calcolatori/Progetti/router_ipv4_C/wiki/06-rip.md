@@ -5,11 +5,9 @@
 > **Prima lettura (40 minuti):** [L'idea distance vector](#lidea-distance-vector) → [Metrica e infinito](#metrica-e-infinito) → [Da un annuncio alla tabella](#da-un-annuncio-alla-tabella-un-aggiornamento-reale) → [Split horizon e poisoned reverse](#split-horizon-e-poisoned-reverse) → [Percorsi a costo uguale](#percorsi-a-costo-uguale). Formato byte per byte, timer e guasto alla seconda lettura.
 >
 > **Esercizio lampo.** R4 annuncia a crouter `10.0.4.0/24` con metrica 3 (cioè 2 più l'`offset-list`), mentre crouter ha già la rotta via R2 a metrica 3. Che cosa fa `process_entry`? E se un secondo dopo R2 annunciasse la stessa rete con metrica 16?
->
-> <details><summary>Soluzione</summary>
->
+
+> [!success] Soluzione
 > Annuncio di R4: metrica 3 + 1 = 4, gateway diverso e non migliore di 3, quindi la rotta resta via R2. Annuncio di R2 con 16: stesso gateway e metrica infinita, quindi parte la cancellazione: metrica 16, `garbage_at` impostato e triggered update. Da quel momento il lookup ignora la rotta, finché il prossimo annuncio di R4 (metrica 4 < 16) non la sostituisce.
-> </details>
 
 RIP sta per **Routing Information Protocol**. È il protocollo con cui crouter scopre da solo che la LAN di pc2 esiste e da che parte si trova. Partiamo dal perché serve, poi vediamo l'algoritmo, il formato dei messaggi, i timer e le difese contro i cicli. Per ogni concetto seguiamo un annuncio **reale** catturato nella demo.
 

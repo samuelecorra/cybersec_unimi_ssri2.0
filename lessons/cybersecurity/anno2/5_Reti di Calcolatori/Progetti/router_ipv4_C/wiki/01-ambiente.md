@@ -16,11 +16,9 @@ Tempo: ~60 min
 > Il resto (comandi essenziali, `make`, permessi, FRR e IMUNES) lo riprendi alla seconda lettura.
 >
 > **Esercizio lampo.** Sei in PowerShell. Scrivi i tre comandi che ti portano in una shell WSL come root, dentro la cartella del progetto, e che fanno partire crouter nel namespace di R1. Poi di' a voce perché senza `ip netns exec r1` crouter non trova `eth1`.
->
-> <details><summary>Soluzione</summary>
->
+
+> [!success] Soluzione
 > `wsl -d Ubuntu-22.04 -u root` → `cd "/mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C"` → `ip netns exec r1 ./build/crouter -c conf/r1.conf -v` (con la topologia già creata da `bash test/topo.sh up`). `eth1`, `eth2` ed `eth3` di R1 esistono solo dentro il namespace `r1`: fuori, `ioctl(SIOCGIFINDEX)` fallisce con «No such device».
-> </details>
 
 ---
 

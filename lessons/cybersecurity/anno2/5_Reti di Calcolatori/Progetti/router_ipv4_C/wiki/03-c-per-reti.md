@@ -16,11 +16,9 @@ Tempo: ~90 min
 > Padding, operatori bit a bit, `static`, macro e il resto servono per rispondere a domande di dettaglio: riprendili alla seconda lettura.
 >
 > **Esercizio lampo.** Nella cattura della demo il pacchetto esce da crouter con i primi byte `4500 0054 f89e 4000 3f01 2943`. Quanto valgono TTL, protocollo e checksum? E che cosa leggerebbe il programma in `ih->tot_len` **senza** `ntohs`, su una CPU x86?
->
-> <details><summary>Soluzione</summary>
->
+
+> [!success] Soluzione
 > TTL `0x3f` = 63, protocollo `0x01` = ICMP, checksum `0x2943`. `tot_len` in memoria è la coppia di byte `00 54`: letta direttamente come `uint16_t` su una CPU little‑endian vale `0x5400` = 21504 invece di `0x0054` = 84. È per questo che il codice scrive `ntohs(ih->tot_len)`.
-> </details>
 
 ---
 
