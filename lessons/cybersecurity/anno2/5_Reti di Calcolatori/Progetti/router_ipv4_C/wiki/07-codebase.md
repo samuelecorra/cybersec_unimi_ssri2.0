@@ -5,11 +5,9 @@
 > **Prima lettura (30 minuti):** [Visione d'insieme](#visione-dinsieme), poi le schede di [`forward.c/h`](#forwardch--il-motore-di-inoltro), [`arp.c/h`](#arpch--da-ip-a-mac) e [`ripd.c/h`](#ripdch--ripv2). Gli altri moduli (log, config, parse, icmp) alla seconda lettura.
 >
 > **Esercizio lampo.** Senza guardare la lezione, disegna su carta la catena di chiamate da `select()` fino a `netio_send()` per un pacchetto da inoltrare, indicando per ogni funzione il file. Poi controlla con la [Visione d'insieme](#visione-dinsieme).
->
-> <details><summary>Soluzione</summary>
->
+
+> [!success] Soluzione
 > `main` (`main.c`) → `select` → `netio_recv` (`netio.c`) → `handle_frame` (`main.c`) → `ipv4_valid` (`parse.c`) → `forward_ip` (`forward.c`) → `rib_lookup` (`rib.c`) → `ipv4_ttl_dec` (`parse.c`) → `arp_output` (`arp.c`) → `netio_send` (`netio.c`).
-> </details>
 
 Questa lezione è una **mappa**. Per ogni modulo trovi responsabilità, stato, chiamanti, effetti, errori e legame con la demo. Per ogni funzione significativa trovi il punto della wiki in cui è spiegata a fondo. Usala così: apri il file sorgente, leggi la scheda qui, poi leggi il codice dall'alto in basso. Tutti gli esempi usano la stessa topologia e gli stessi indirizzi delle altre lezioni ([lezione 2](02-ethernet-ipv4.md#la-topologia-della-demo)).
 

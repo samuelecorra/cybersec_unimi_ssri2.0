@@ -5,11 +5,9 @@
 > **Prima lettura (40 minuti):** [Longest prefix match](#longest-prefix-match) → [Il percorso di `forward_ip`](#il-percorso-di-forward_ip) → [Scelta del next hop](#scelta-del-next-hop) → [TTL e checksum incrementale](#ttl-e-checksum-incrementale) → [ARP: dal next hop al MAC](#arp-dal-next-hop-al-mac). Distanza amministrativa e ICMP alla seconda lettura.
 >
 > **Esercizio lampo.** Pacchetto da pc1 per `10.0.4.100`. Con la tabella della demo, scrivi: la rotta scelta, il next hop, l'interfaccia di uscita, il MAC sorgente e il MAC di destinazione del frame in uscita, e la funzione che scrive ciascuno dei due MAC.
->
-> <details><summary>Soluzione</summary>
->
+
+> [!success] Soluzione
 > Rotta `10.0.4.0/24 via 10.0.12.2 dev eth2` (metrica 3, R); next hop `10.0.12.2` (R2); uscita `eth2`. MAC sorgente `02:00:00:01:00:02` (`eth2` di R1), scritto da `forward_ip` con `memcpy(eh->src, out->mac, 6)`. MAC di destinazione `02:00:00:02:00:00` (R2), scritto da `arp_output` dopo `arp_lookup`.
-> </details>
 
 `handle_frame` ha stabilito che il pacchetto **non** è per noi e l'ha passato a `forward_ip`. Questa lezione spiega che cosa succede da lì in poi: come crouter sceglie la rotta, come trova il MAC del prossimo nodo e quando invece risponde con un errore ICMP. È il cuore del «router» nel titolo del progetto.
 
