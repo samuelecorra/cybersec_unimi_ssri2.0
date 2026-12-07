@@ -1,4 +1,4 @@
-# Capitolo 10 — Prova generale e preparazione all'orale
+# **Capitolo 10 — Prova generale e preparazione all'orale**
 
 [← Indice](README.md) · Prerequisiti: il percorso essenziale dell'indice · Tempo: 2–3 sessioni da 45 min, **ad alta voce**
 
@@ -16,11 +16,27 @@ Tutti i comandi e gli output qui riportati sono gli stessi della relazione (§3)
 
 ---
 
-## 1. Apertura (60–90 secondi)
+### **Indice del capitolo**
+
+1. [Apertura (60–90 secondi)](#%2A%2A1.%20Apertura%20%2860–90%20secondi%29%2A%2A)
+2. [Preparazione del laboratorio (prima che entri il docente)](#%2A%2A2.%20Preparazione%20del%20laboratorio%20%28prima%20che%20entri%20il%20docente%29%2A%2A)
+3. [La demo narrata (5 minuti)](#%2A%2A3.%20La%20demo%20narrata%20%285%20minuti%29%2A%2A)
+4. [I tre passaggi da spiegare a voce](#%2A%2A4.%20I%20tre%20passaggi%20da%20spiegare%20a%20voce%2A%2A)
+5. [Versione con le figure (se il laboratorio non parte)](#%2A%2A5.%20Versione%20con%20le%20figure%20%28se%20il%20laboratorio%20non%20parte%29%2A%2A)
+6. [Domande di approfondimento](#%2A%2A6.%20Domande%20di%20approfondimento%2A%2A)
+7. [Piano di studio fino al 14 dicembre](#%2A%2A7.%20Piano%20di%20studio%20fino%20al%2014%20dicembre%2A%2A)
+8. [Che cosa avere pronto lunedì mattina](#%2A%2A8.%20Che%20cosa%20avere%20pronto%20lunedì%20mattina%2A%2A)
+9. [Riepilogo](#%2A%2A9.%20Riepilogo%2A%2A)
+10. [Domande di autoverifica](#%2A%2A10.%20Domande%20di%20autoverifica%2A%2A)
+11. [Risposte ragionate](#%2A%2A11.%20Risposte%20ragionate%2A%2A)
+
+---
+
+### **1. Apertura (60–90 secondi)**
 
 Usa le tue parole. Questa è una traccia, non un copione.
 
-> «Il mio progetto è **crouter**, un router IPv4 scritto da zero in C che gira interamente in **spazio utente**. Su ogni interfaccia apre un socket raw `AF_PACKET`: riceve i frame Ethernet così come arrivano dal cavo e li ritrasmette costruiti a mano. Il kernel del nodo non ha nemmeno un indirizzo IP: tutto il livello 2 e 3 lo fa il mio programma.
+> 📌 **Traccia dell'apertura.** «Il mio progetto è **crouter**, un router IPv4 scritto da zero in C che gira interamente in **spazio utente**. Su ogni interfaccia apre un socket raw `AF_PACKET`: riceve i frame Ethernet così come arrivano dal cavo e li ritrasmette costruiti a mano. Il kernel del nodo non ha nemmeno un indirizzo IP: tutto il livello 2 e 3 lo fa il mio programma.
 >
 > Ha due parti. Il **piano dati** valida i pacchetti, sceglie la rotta con il longest prefix match, risolve il MAC del next hop con ARP, decrementa il TTL aggiornando il checksum e genera gli ICMP, per esempio il Time Exceeded che lo fa comparire nel traceroute. Il **piano di controllo** implementa **RIPv2**: impara le rotte dai vicini e annuncia le proprie.
 >
@@ -32,9 +48,9 @@ Se ti chiedono subito «perché non un modulo kernel o Quagga?», vai alla doman
 
 ---
 
-## 2. Preparazione del laboratorio (prima che entri il docente)
+### **2. Preparazione del laboratorio (prima che entri il docente)**
 
-**Dove:** PowerShell di Windows, poi WSL. Dettagli nella [capitolo 04](04-laboratorio.md).
+**Dove:** PowerShell di Windows, poi WSL. Dettagli nel [capitolo 04](04-laboratorio.md).
 
 Apri **tre** finestre, chiamiamole A, B e C. In ciascuna esegui:
 
@@ -68,11 +84,11 @@ cd "/mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/an
 
 ---
 
-## 3. La demo narrata (5 minuti)
+### **3. La demo narrata (5 minuti)**
 
 Ogni passo indica il comando da lanciare, che cosa indicare sullo schermo, che cosa dire e dove sta nel codice.
 
-### Passo 1 — Il kernel di R1 non ha indirizzi (30 s) · finestra C
+#### **3.1. Passo 1 — Il kernel di R1 non ha indirizzi (30 s) · finestra C**
 
 ```sh
 ip netns exec r1 ip -br addr
@@ -92,7 +108,7 @@ Il secondo comando non stampa nulla: R2 non conosce ancora la LAN di pc1.
 
 **Di':** «Le interfacce di R1 sono accese ma senza IP: `10.0.1.1`, `10.0.12.1` e `10.0.14.1` esistono solo in `conf/r1.conf`. E R2 non sa ancora come raggiungere la LAN di pc1, perché nessuno gliel'ha annunciata.»
 
-### Passo 2 — La rotta appresa via RIPv2 (60 s) · finestra B
+#### **3.2. Passo 2 — La rotta appresa via RIPv2 (60 s) · finestra B**
 
 ```sh
 ip netns exec r1 ./build/crouter -c conf/r1.conf -v
@@ -121,7 +137,7 @@ ip netns exec r2 ip route show 10.0.1.0/24
 
 **Di':** «Ora R2 conosce la LAN di pc1, `proto rip`, e la raggiunge tramite `10.0.12.1`, cioè tramite crouter: l'ha imparata dal mio annuncio.»
 
-### Passo 3 — Un pacchetto da pc1 a pc2 (90 s) · finestra C
+#### **3.3. Passo 3 — Un pacchetto da pc1 a pc2 (90 s) · finestra C**
 
 ```sh
 ip netns exec pc1 ping -c 3 10.0.4.100
@@ -150,7 +166,7 @@ Indica poi nella finestra B la riga di log del ping:
 
 Se vuoi mostrare la cattura del pacchetto prima e dopo crouter, apri il file `relazione/cattura/run1/02_pacchetto.txt` o la Figura 4 della relazione: TTL `40→3f`, checksum `2843→2943`, MAC riscritti.
 
-### Passo 4 — FRR ha imparato da me (45 s) · finestra C
+#### **3.4. Passo 4 — FRR ha imparato da me (45 s) · finestra C**
 
 ```sh
 bash test/topo.sh vtysh r2 "show ip rip"
@@ -164,11 +180,11 @@ R(n) 10.0.1.0/24        10.0.12.1             2 10.0.12.1         0 02:45
 
 Facoltativo: `ip netns exec r2 tcpdump -ni eth0 -vv udp port 520` per un annuncio dal vivo (aspetta al massimo ~35 s, poi Ctrl‑C), oppure il file `cattura/run1/03_rip_interop.txt`. Indica le voci `metric: 16`: è il poisoned reverse, compresa la rete connessa `10.0.12.0/30` (§6, D7).
 
-### Chiusura (15 s)
+#### **3.5. Chiusura (15 s)**
 
 «Se fermo crouter il ping smette di funzionare: è il mio programma che fa il routing.» Ctrl‑C nella finestra B, poi `ip netns exec pc1 ping -c 2 10.0.4.100` va perso al 100% (osservato il 7/12/2026).
 
-### Approfondimenti, solo se richiesti
+#### **3.6. Approfondimenti, solo se richiesti**
 
 | Domanda del docente | Comando (finestra C, crouter attivo) | Che cosa mostra |
 |---|---|---|
@@ -182,11 +198,11 @@ Facoltativo: `ip netns exec r2 tcpdump -ni eth0 -vv udp port 520` per un annunci
 
 ---
 
-## 4. I tre passaggi da spiegare a voce
+### **4. I tre passaggi da spiegare a voce**
 
 Esercitati a raccontarli **indicando il file e la funzione sullo schermo**. Per ognuno ci sono una versione da 30 secondi e la catena delle chiamate.
 
-### Passaggio A — Come arriva un aggiornamento RIPv2 e come la rotta entra nella tabella
+#### **4.1. Passaggio A — Come arriva un aggiornamento RIPv2 e come la rotta entra nella tabella**
 
 **In 30 secondi.** «L'annuncio di R2 arriva come frame UDP verso `224.0.0.9`, porta 520. `handle_frame` lo riconosce come destinato a me e lo passa a `ripd_input`. Lì controllo le lunghezze, che il mittente sia sulla rete dell'interfaccia e che la porta sia 520, e imparo il MAC di R2. Poi, per ogni voce, `process_entry` scarta le voci invalide, calcola metrica = annunciata + 1 e next hop = mittente. Se la rete è nuova chiama `rib_set` con origine RIP e programma un triggered update. Se esiste ed è connessa o statica, la ignora.»
 
@@ -197,9 +213,9 @@ Esercitati a raccontarli **indicando il file e la funzione sullo schermo**. Per 
 | 3 | [`ripd.c` `process_entry`](../src/ripd.c#L222) | `metric_in + 1`, `nh = from`, `rib_find`, `if (e->origin != ORIG_RIP) return;`, `rib_set(..., ORIG_RIP)`, `schedule_trigger()` |
 | 4 | [`rib.c` `rib_set`](../src/rib.c#L74) | inserimento, `changed = true`, log `RIB: + …` |
 
-**Evidenza:** riga `RIB: + 10.0.4.0/24 via 10.0.12.2 dev eth2 metrica 3 [R]` (relazione §3.4, Figura 2). **Ripasso:** [capitolo 07](07-rip-e-frr.md#Da%20un%20annuncio%20alla%20tabella%20—%20un%20aggiornamento%20reale).
+**Evidenza:** riga `RIB: + 10.0.4.0/24 via 10.0.12.2 dev eth2 metrica 3 [R]` (relazione §3.4, Figura 2). **Ripasso:** [capitolo 07](07-rip-e-frr.md#%2A%2A5.%20Da%20una%20voce%20alla%20tabella%2A%2A).
 
-### Passaggio B — Come il router sceglie il next hop e ne risolve il MAC
+#### **4.2. Passaggio B — Come il router sceglie il next hop e ne risolve il MAC**
 
 **In 30 secondi.** «`forward_ip` controlla il TTL, poi chiama `rib_lookup`, che fa il longest prefix match: per `10.0.4.100` vince `10.0.4.0/24` via `10.0.12.2`. Il next hop è il gateway della rotta; se la rotta fosse connessa sarebbe la destinazione stessa. Il MAC lo trova `arp_output`: se `10.0.12.2` è in cache scrive il MAC di R2 e trasmette, altrimenti copia il frame nella coda e manda un who‑has. Quando arriva la risposta, `flush_pending` completa e spedisce. Il MAC di R2 nella demo è già noto perché l'ho imparato dal suo annuncio RIP.»
 
@@ -212,7 +228,7 @@ Esercitati a raccontarli **indicando il file e la funzione sullo schermo**. Per 
 
 **Evidenza:** log `inoltro … via 10.0.12.2 dev eth2`; per la coda, Figura 7 della relazione (`cattura/run1/06_coda_arp.txt`). **Ripasso:** [capitolo 06](06-inoltro.md#Scelta%20del%20next%20hop) e [ARP](06-inoltro.md#ARP%20—%20dal%20next%20hop%20al%20MAC).
 
-### Passaggio C — Che cosa cambia nel frame e nel pacchetto IPv4 prima della trasmissione
+#### **4.3. Passaggio C — Che cosa cambia nel frame e nel pacchetto IPv4 prima della trasmissione**
 
 **In 30 secondi.** «Cambio solo quattro cose:
 - il **TTL** scende di 1;
@@ -242,7 +258,7 @@ Regola mnemonica: il TTL è il byte alto della parola, quindi −1 sul TTL vale 
 
 ---
 
-## 5. Versione con le figure (se il laboratorio non parte)
+### **5. Versione con le figure (se il laboratorio non parte)**
 
 Apri `relazione/relazione.pdf` (o il Markdown) e racconta seguendo le figure. Sono gli stessi output autentici della demo del 7/12/2026, impaginati come terminale da `relazione/render_img.sh`. Dillo apertamente: «queste sono le catture della demo eseguita da zero con `test/demo.sh`; i file di testo originali sono in `relazione/cattura/run1/`».
 
@@ -258,20 +274,20 @@ Apri `relazione/relazione.pdf` (o il Markdown) e racconta seguendo le figure. So
 
 ---
 
-## 6. Domande di approfondimento
+### **6. Domande di approfondimento**
 
 Per ogni domanda trovi la risposta breve da orale e il punto dove ripassarla. Sono pensate per costringerti a **motivare le scelte**.
 
-### Scelte di progetto
+#### **6.1. Scelte di progetto**
 
 **D1. Perché userspace e non un modulo kernel o Quagga, come dice la traccia?**
 Volevo scrivere davvero sia l'inoltro sia il protocollo. Un modulo kernel rischia di bloccare il sistema e si debugga male. Configurare Quagga non mi avrebbe fatto scrivere né il parser né RIP. In userspace con socket raw scrivo tutto, da ARP a RIP, e uso FRR (l'erede di Quagga) come controparte per dimostrare l'interoperabilità. La scheda del corso ammette progetti proposti dallo studente: lo presento come **variante in userspace con interoperabilità FRRouting**. → relazione §1.1
 
 **D2. Perché RIP e non OSPF?**
-RIP si può implementare per intero in un progetto individuale: distance vector, due tipi di messaggio, pochi timer. OSPF richiederebbe adiacenze, database dello stato dei link e Dijkstra. Con RIP ho potuto coprire tutto: Request e Response, periodici, triggered, timer e poisoned reverse. → [cap. 07](07-rip-e-frr.md#L'idea%20distance%20vector)
+RIP si può implementare per intero in un progetto individuale: distance vector, due tipi di messaggio, pochi timer. OSPF richiederebbe adiacenze, database dello stato dei link e Dijkstra. Con RIP ho potuto coprire tutto: Request e Response, periodici, triggered, timer e poisoned reverse. → [cap. 07](07-rip-e-frr.md#%2A%2A1.%20Da%20dove%20partiamo%2C%20i%20richiami%20dal%20capitolo%2001%2A%2A)
 
 **D3. Perché un solo thread con `select()`?**
-Tutto lo stato (RIB, cache ARP, timer) è toccato da un solo flusso: niente lock e niente race condition. `select()` sorveglia i tre socket insieme e il suo timeout di 500 ms fa da orologio per i timer. Il prezzo è che un'elaborazione lenta bloccherebbe tutto, ma qui ogni frame richiede microsecondi. → [cap. 05](05-avvio-e-frame.md#Il%20ciclo%20degli%20eventi), [`main.c`](../src/main.c#L212)
+Tutto lo stato (RIB, cache ARP, timer) è toccato da un solo flusso: niente lock e niente race condition. `select()` sorveglia i tre socket insieme e il suo timeout di 500 ms fa da orologio per i timer. Il prezzo è che un'elaborazione lenta bloccherebbe tutto, ma qui ogni frame richiede microsecondi. → [cap. 05](05-avvio-e-frame.md#%2A%2A7.%20Il%20ciclo%20degli%20eventi%2A%2A), [`main.c`](../src/main.c#L212)
 
 **D4. Perché strutture statiche e niente `malloc`?**
 Dimensioni note e piccole (128 rotte, 64 voci ARP, 16 frame in coda): niente leak e niente frammentazione, e il comportamento quando le tabelle sono piene è definito (log e scarto). Valgrind lo conferma: le uniche 11 allocazioni sono della libc, tutte liberate. → relazione §5
@@ -280,12 +296,12 @@ Dimensioni note e piccole (128 rotte, 64 voci ARP, 16 frame in coda): niente lea
 Con 6 rotte la scansione di 128 posti costa niente ed è leggibilissima. Il trie servirebbe con migliaia di rotte: è un'estensione dichiarata. → [cap. 06](06-inoltro.md#Perché%20un%20array%20e%20non%20un%20albero)
 
 **D6. Perché hai aggiunto l'`offset-list` su R4?**
-Con due percorsi a costo uguale crouter teneva il primo annuncio arrivato: la demo non era ripetibile e il guasto R2–R3 a volte non mostrava nulla. L'`offset-list` rende R4 una riserva vera. È una modifica alla configurazione di FRR, non al mio codice. → [cap. 07](07-rip-e-frr.md#Percorsi%20a%20costo%20uguale)
+Con due percorsi a costo uguale crouter teneva il primo annuncio arrivato: la demo non era ripetibile e il guasto R2–R3 a volte non mostrava nulla. L'`offset-list` rende R4 una riserva vera. È una modifica alla configurazione di FRR, non al mio codice. → [cap. 07](07-rip-e-frr.md#%2A%2A8.%20Percorsi%20a%20costo%20uguale%20e%20offset-list%20di%20R4%2A%2A)
 
-### Comportamento del codice
+#### **6.2. Comportamento del codice**
 
 **D7. Perché nell'annuncio verso R2 anche la rete connessa `10.0.12.0/30` ha metrica 16?**
-Il poisoned reverse in `send_update` guarda **da quale interfaccia esce la rotta**, non chi l'ha annunciata: `e->ifidx == ifidx`. La connessa `10.0.12.0/30` esce da `eth2`, quindi su `eth2` va a 16. È innocuo perché R2 ha quella rete come connessa. FRR invece usa lo split horizon semplice e omette quelle rotte. → [cap. 07](07-rip-e-frr.md#Un%20dettaglio%20da%20non%20sbagliare%20—%20conta%20l'interfaccia%20di%20uscita), [`ripd.c`](../src/ripd.c#L132)
+Il poisoned reverse in `send_update` guarda **da quale interfaccia esce la rotta**, non chi l'ha annunciata: `e->ifidx == ifidx`. La connessa `10.0.12.0/30` esce da `eth2`, quindi su `eth2` va a 16. È innocuo perché R2 ha quella rete come connessa. FRR invece usa lo split horizon semplice e omette quelle rotte. → [cap. 07](07-rip-e-frr.md#%2A%2A6.%20Perch%C3%A9%20si%20usa%20il%20poisoned%20reverse%2A%2A), [`ripd.c`](../src/ripd.c#L132)
 
 **D8. Dove si decide che una rotta statica vince su una RIP?**
 In `process_entry`: se esiste già una voce con lo stesso prefisso e `origin != ORIG_RIP`, l'annuncio è ignorato. Le connesse e le statiche sono installate all'avvio, quindi ci sono sempre prima. Lo spareggio per distanza amministrativa in `rib_lookup` non scatta mai, perché c'è una sola voce per prefisso. → [cap. 06](06-inoltro.md#La%20distanza%20amministrativa%20—%20dove%20agisce%20davvero)
@@ -303,7 +319,7 @@ Appena R2 annuncia metrica 16, `rib_lookup` ignora la rotta e crouter risponde a
 Nelle 10 misure del 7/12 è variata fra 1,2 e 20,3 s, e in una prova esplorativa è arrivata a circa 28 s. R2 avvisa subito, ma la rotta di riserva arriva solo con il prossimo annuncio **periodico** di R4, ogni 30 s circa: la durata dipende da quanto mancava a quell'annuncio. Il metodo: ping ogni 0,2 s con orari `-D`, e prendo il massimo intervallo fra due risposte. → relazione §4.1, `cattura/misure_guasto.txt`
 
 **D13. Perché lo scenario abbatte R2–R3 e non R1–R2?**
-crouter non controlla lo stato dei propri link: se cadesse R1–R2 se ne accorgerebbe solo dopo il timeout di 180 s. Con R2–R3 è FRR su R2 a vedere la caduta e ad avvisarmi subito. È un limite dichiarato. → [cap. 07](07-rip-e-frr.md#I%20timer%20—%20180%20e%20120%20secondi)
+crouter non controlla lo stato dei propri link: se cadesse R1–R2 se ne accorgerebbe solo dopo il timeout di 180 s. Con R2–R3 è FRR su R2 a vedere la caduta e ad avvisarmi subito. È un limite dichiarato. → [cap. 07](07-rip-e-frr.md#%2A%2A7.%20I%20tempi%20di%20RIP%20nel%20codice%2A%2A)
 
 **D14. Come sai che è crouter a inoltrare e non il kernel di R1?**
 Quattro prove:
@@ -314,7 +330,7 @@ Quattro prove:
 
 → relazione §1.2 e §3.3
 
-### Verifiche e limiti
+#### **6.3. Verifiche e limiti**
 
 **D15. Che cosa ha verificato il fuzzing, e che cosa no?**
 2.200 frame malformati: tutti i 1.500 IPv4/UDP sono stati scartati da `ipv4_valid`, gli ARP corti dal controllo di lunghezza, gli EtherType sconosciuti dal demultiplexing, e crouter ha continuato a inoltrare. **Non** ha verificato il parser RIP: i pacchetti UDP/520 del fuzzer hanno checksum IP zero e destinazione pc2, quindi non arrivano mai a `ripd_input`. → relazione §5
@@ -339,15 +355,43 @@ I namespace usano la stessa tecnologia di isolamento di IMUNES su Linux, ma si s
 - trie per l'LPM;
 - rilevazione del guasto più rapida anche quando cade un solo capo del link (in IMUNES).
 
+#### **6.4. Domande sulle basi**
+
+Il docente può partire da una domanda generale e poi scendere nel codice. Rispondi con la regola, poi con l'esempio della demo.
+
+**D21. Perché i collegamenti fra router sono `/30`?**
+Una `/30` ha 2 bit di host, quindi 4 indirizzi: rete, due host e broadcast. Un collegamento punto-punto ha esattamente due capi, e non si spreca nessun indirizzo utilizzabile. Per esempio `10.0.12.0/30`: `.1` è crouter, `.2` è R2, `.3` il broadcast. → [cap. 00 §5.5](00-fondamenti-reti.md#%2A%2A5.5.%20Esempio%20svolto%20con%20una%20%2F30%2A%2A)
+
+**D22. Come decide pc1 che deve passare dal gateway per raggiungere pc2?**
+Fa l'AND della destinazione con la propria maschera: `10.0.4.100 AND 255.255.255.0 = 10.0.4.0`, diverso dalla sua rete `10.0.1.0`. Quindi la consegna è indiretta, il next hop è il default gateway `10.0.1.1` e ARP ne trova il MAC. → [cap. 00 §6](00-fondamenti-reti.md#%2A%2A6.%20Consegna%20diretta,%20gateway%20e%20next%20hop%2A%2A)
+
+**D23. Che differenza c'è fra destinazione e next hop? Dove sono scritti?**
+La destinazione è nell'header IP e non cambia mai. Il next hop lo dà la tabella di routing, cambia a ogni router e nel pacchetto non compare: diventa solo il MAC di destinazione del frame. → [cap. 00 §6.4](00-fondamenti-reti.md#%2A%2A6.4.%20Il%20next%20hop%2A%2A)
+
+**D24. Perché il router deve ricalcolare il checksum IP ma non quello TCP o UDP?**
+Il checksum IP copre l'header, che contiene il TTL appena diminuito. Il checksum TCP o UDP copre il segmento e uno pseudo-header con indirizzi, protocollo e lunghezza, ma non il TTL: il router non lo tocca. → [cap. 01 §7.2](01-protocolli-e-sistema.md#%2A%2A7.2.%20L'header%20UDP%2A%2A)
+
+**D25. Perché RIP viaggia su UDP e in multicast?**
+Gli annunci sono piccoli e periodici: se uno si perde arriva il successivo, quindi l'affidabilità di TCP non serve. Il multicast `224.0.0.9`, con TTL 1, raggiunge con un solo invio tutti i router RIP del collegamento, e TCP non lo permette. → [cap. 01 §7.3](01-protocolli-e-sistema.md#%2A%2A7.3.%20Perché%20RIPv2%20usa%20UDP%2A%2A)
+
+**D26. Che cos'è il conteggio all'infinito e come lo limita RIP?**
+Dopo un guasto due router possono continuare a rimandarsi una rotta che non esiste più, aumentando la metrica di 1 a ogni scambio. RIP lo limita con l'infinito a 16, lo split horizon, il poisoned reverse e i triggered update. → [cap. 01 §11.4](01-protocolli-e-sistema.md#%2A%2A11.4.%20Il%20conteggio%20all'infinito%2A%2A)
+
+**D27. Su R2 chi inoltra i pacchetti, FRR o il kernel?**
+Il kernel Linux, abilitato con `ip_forward=1`. FRR è il piano di controllo: `ripd` scambia gli annunci, `zebra` installa le rotte nel kernel (`proto rip metric 20`, dove 20 non è la metrica RIP). Su R1 invece crouter fa entrambe le cose. → [cap. 01 §13.2](01-protocolli-e-sistema.md#%2A%2A13.2.%20Chi%20fa%20che%20cosa%20su%20R2,%20R3%20e%20R4%2A%2A)
+
+**D28. Che cosa fa ancora il kernel per un router in userspace?**
+Gestisce le interfacce `veth` e il namespace, copia i frame ricevuti nei socket `AF_PACKET` e trasmette quelli passati con `send`, sospende e risveglia crouter in `select`, consegna i segnali e protegge la memoria. Non inoltra e non ha IP sulle interfacce di R1. → [cap. 01 §14.6](01-protocolli-e-sistema.md#%2A%2A14.6.%20Che%20cosa%20significa%20un%20router%20in%20userspace%2A%2A)
+
 ---
 
-## 7. Piano di studio fino al 14 dicembre
+### **7. Piano di studio fino al 14 dicembre**
 
 Il calendario giorno per giorno, con un obiettivo verificabile per ogni giornata, è ora nell'indice: [Piano di studio in sette giorni](README.md#Piano%20di%20studio%20in%20sette%20giorni). Gli ultimi due giorni usano questo capitolo: domenica 13 due prove generali cronometrate (apertura, demo narrata, passaggi A, B e C, domande del §6) e una sola esecuzione di `bash test/demo.sh` come controllo; lunedì 14 alle 7:30 accendi il PC e prepara le tre finestre e la topologia come al §2.
 
 ---
 
-## 8. Che cosa avere pronto lunedì mattina
+### **8. Che cosa avere pronto lunedì mattina**
 
 Per l'incontro del 14/12 non si carica e non si invia nulla: si mostra il progetto dal tuo PC.
 
@@ -362,21 +406,21 @@ Per l'incontro del 14/12 non si carica e non si invia nulla: si mostra il proget
 
 ---
 
-## Riepilogo
+### **9. Riepilogo**
 
 - Apertura: userspace e socket raw, piano dati, RIPv2, interoperabilità con FRR.
 - Demo in 4 passi: kernel senza IP → rotta appresa → pacchetto inoltrato → FRR ha imparato da me.
 - Tre passaggi da spiegare con file e funzioni: **A** RIP → RIB, **B** next hop e MAC, **C** modifiche al frame.
 - Se il laboratorio non parte: le stesse evidenze nelle figure 1–7 della relazione.
 
-## Domande di autoverifica
+### **10. Domande di autoverifica**
 
 1. Riesci a fare l'apertura in meno di 90 secondi senza leggere?
 2. Sai fare il Passaggio C partendo dai byte `4001 2843` e arrivando a `3f01 2943`?
 3. Che cosa rispondi se il docente indica una voce `metric: 16` e chiede da dove viene?
 4. Che cosa fai se all'avvio crouter dice `No such device`?
 
-## Risposte ragionate
+### **11. Risposte ragionate**
 
 1. Cronometrati. Se sfori, taglia i dettagli del piano dati e tieni: userspace, socket raw, RIPv2, interoperabilità con FRR.
 2. TTL `40 → 3f` (parola `4001 → 3f01`); checksum con la RFC 1624: ~`2843` = `d7bc`, più `bffe` e `3f01` dà `1d6bb`, si ripiega in `d6bc`, e il complemento è `2943`. Le funzioni sono `forward_ip` → `ipv4_ttl_dec` in `parse.c`.

@@ -1,6 +1,30 @@
 # Capitolo 06 — Come il router decide e inoltra
 
-[← Indice](README.md) · Prerequisiti: [capitolo 00](00-fondamenti-reti.md), [capitolo 05](05-avvio-e-frame.md) · Tempo: ~120 min
+[← Indice](README.md) · Prerequisiti: [capitolo 00](00-fondamenti-reti.md), [capitolo 05](05-avvio-e-frame.md) · Tempo: ~120 min · Prossimo capitolo [RIPv2 nel codice](07-rip-e-frr.md)
+
+### **Indice del capitolo**
+
+- [La tabella di routing](#La%20tabella%20di%20routing)
+- [Tre origini delle rotte](#Tre%20origini%20delle%20rotte)
+- [Longest prefix match](#Longest%20prefix%20match)
+- [Esempio con due prefissi candidati](#Esempio%20con%20due%20prefissi%20candidati)
+- [La distanza amministrativa — dove agisce davvero](#La%20distanza%20amministrativa%20%E2%80%94%20dove%20agisce%20davvero)
+- [Perché un array e non un albero](#Perch%C3%A9%20un%20array%20e%20non%20un%20albero)
+- [Il percorso di forward_ip](#Il%20percorso%20di%20forward_ip)
+- [Scelta del next hop](#Scelta%20del%20next%20hop)
+- [TTL e checksum incrementale](#TTL%20e%20checksum%20incrementale)
+- [Il conto a mano sui byte veri](#Il%20conto%20a%20mano%20sui%20byte%20veri)
+- [La riscrittura dei MAC](#La%20riscrittura%20dei%20MAC)
+- [ARP — dal next hop al MAC](#ARP%20%E2%80%94%20dal%20next%20hop%20al%20MAC)
+- [Da dove impara i MAC](#Da%20dove%20impara%20i%20MAC)
+- [Esempio con la cache inizialmente vuota (reale)](#Esempio%20con%20la%20cache%20inizialmente%20vuota%20%28reale%29)
+- [Se nessuno risponde](#Se%20nessuno%20risponde)
+- [I messaggi ICMP](#I%20messaggi%20ICMP)
+- [Echo Reply — il ping verso il router](#Echo%20Reply%20%E2%80%94%20il%20ping%20verso%20il%20router)
+- [Errori — Time Exceeded, Net Unreachable, Port Unreachable](#Errori%20%E2%80%94%20Time%20Exceeded%2C%20Net%20Unreachable%2C%20Port%20Unreachable)
+- [Riepilogo](#Riepilogo)
+- [Domande di autoverifica](#Domande%20di%20autoverifica)
+- [Risposte ragionate](#Risposte%20ragionate)
 
 > **Prima lettura (40 minuti):** [Longest prefix match](#Longest%20prefix%20match) → [Il percorso di `forward_ip`](#Il%20percorso%20di%20forward_ip) → [Scelta del next hop](#Scelta%20del%20next%20hop) → [TTL e checksum incrementale](#TTL%20e%20checksum%20incrementale) → [ARP: dal next hop al MAC](#ARP%20—%20dal%20next%20hop%20al%20MAC). Distanza amministrativa e ICMP alla seconda lettura.
 >
@@ -58,7 +82,7 @@ destinazione         next-hop        dev    met  org  eta'
 
 | Lettera | Origine | Da dove arriva | Next hop |
 |---|---|---|---|
-| `C` | **connessa** | dalla configurazione delle interfacce, all'avvio ([capitolo 05](05-avvio-e-frame.md#Le%20rotte%20iniziali)) | `-` (0): la destinazione è sul cavo |
+| `C` | **connessa** | dalla configurazione delle interfacce, all'avvio ([capitolo 05](05-avvio-e-frame.md#%2A%2A5.%20Le%20rotte%20iniziali%20e%20l%27avvio%20di%20RIP%2A%2A)) | `-` (0): la destinazione è sul cavo |
 | `S` | **statica** | dalle righe `static … via …` della configurazione | il gateway scritto a mano |
 | `R` | **RIP** | dagli annunci dei vicini ([capitolo 07](07-rip-e-frr.md)) | il vicino che l'ha annunciata |
 
@@ -383,3 +407,13 @@ Tutti e tre sono stati **osservati** il 7/12/2026.
 6. Perché un header corrotto potrebbe avere anche l'indirizzo sorgente corrotto: risponderemmo a un host a caso. Le RFC chiedono di scartare in silenzio. Il controllo è in `ipv4_valid`, chiamata da `handle_frame` prima di ogni altra decisione.
 7. Verso pc2, crouter non scrive il MAC di pc2 (che non è sul suo cavo) ma quello del **next hop** R2, `02:00:00:02:00:00`. Nella risposta verso pc1 la rotta è connessa, quindi scrive il MAC di pc1, `02:00:00:0a:00:01`. Entrambi sono visibili nelle catture.
 8. `len` comprende l'eventuale padding Ethernet dei frame corti. `tot_len` è la lunghezza vera del pacchetto IP dichiarata nell'header (già verificata da `ipv4_valid`), quindi `14 + tot_len` sono esattamente i byte utili.
+
+
+### **Ripercorri un frame senza guardare il codice**
+
+Considera un ping da pc1 a pc2. La tabella indica R2 come prossimo salto, la cache ARP è vuota e il TTL in ingresso è 64. Prima disegna su un foglio due colonne, una per il pacchetto IPv4 e una per il frame Ethernet. Annota in ciascuna gli indirizzi in ingresso e in uscita. Poi spiega perché i primi ping possono aspettare ARP e in quale punto si conserva un frame in attesa.
+
+> [!success] Soluzione
+> Gli indirizzi IPv4 di origine e destinazione restano quelli di pc1 e pc2. Il TTL nel pacchetto inoltrato diventa 63 e cambia il checksum dell'header. Nel frame in uscita il MAC sorgente è quello dell'interfaccia di uscita di R1. Il MAC di destinazione sarà quello di R2. Se manca, il router chiede il MAC del prossimo salto e conserva una copia del frame nella coda ARP. Con la risposta ARP può completare il frame e inviarlo. Il prossimo salto si ricava dalla RIB prima della consultazione della cache ARP.
+
+Ora cambia una sola condizione. Il TTL è 1. In quel caso il pacchetto non viene inoltrato sul percorso verso pc2. Il router prova a generare un ICMP Time Exceeded per il mittente. Spiega perché anche questo nuovo pacchetto ha bisogno di un percorso di ritorno.

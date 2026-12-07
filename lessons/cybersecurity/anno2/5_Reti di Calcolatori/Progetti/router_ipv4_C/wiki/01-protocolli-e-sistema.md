@@ -124,7 +124,7 @@ Chi riceve deve fare il percorso inverso: togliere una busta alla volta e capire
 | IPv4 | protocollo (1 byte) | `1` ICMP, `6` TCP, `17` UDP |
 | UDP e TCP | porta di destinazione (2 byte) | `520` RIP, `8080` il server web della prova |
 
-Questo smistamento a cascata si chiama **demultiplexing**. È esattamente ciò che fa la funzione [`handle_frame`](../src/main.c) di crouter: guarda l'EtherType, poi il protocollo IP, poi la porta UDP, e consegna ad `arp_input`, `icmp_input`, `ripd_input` o `forward_ip`. La leggerai riga per riga nel [capitolo 05](05-avvio-e-frame.md#handle_frame%20—%20lo%20smistamento).
+Questo smistamento a cascata si chiama **demultiplexing**. È esattamente ciò che fa la funzione [`handle_frame`](../src/main.c) di crouter: guarda l'EtherType, poi il protocollo IP, poi la porta UDP, e consegna ad `arp_input`, `icmp_input`, `ripd_input` o `forward_ip`. La leggerai riga per riga nel [capitolo 05](05-avvio-e-frame.md#%2A%2A9.%20handle_frame%2C%20lo%20smistamento%2A%2A).
 
 > 📌 **Un router lavora al livello 3.** Per **inoltrare** un pacchetto, crouter apre solo le prime due buste: Ethernet e IP. Non guarda dentro il segmento TCP della richiesta HTTP, né dentro il messaggio ICMP del ping. Apre le buste dei livelli superiori solo per i pacchetti destinati **a sé stesso**: i messaggi RIP, i ping verso i suoi indirizzi.
 
@@ -158,7 +158,7 @@ Un MAC di destinazione può indicare tre cose:
 - **broadcast**: tutte le schede della LAN, `ff:ff:ff:ff:ff:ff`; lo usa la domanda ARP;
 - **multicast**: un **gruppo** di schede interessate a un certo tipo di traffico, riconoscibile dal bit di gruppo del primo byte a 1. Gli annunci RIP usano il MAC multicast `01:00:5e:00:00:09`: lo spieghiamo nella [sezione 9](#%2A%2A9.%20Multicast,%20un%20messaggio%20per%20un%20gruppo%2A%2A).
 
-Normalmente una scheda accetta solo i frame indirizzati al proprio MAC, al broadcast e ai gruppi multicast a cui è iscritta. crouter mette le sue schede in **modalità promiscua**, in cui la scheda consegna **tutti** i frame che arrivano: così riceve anche i frame multicast di RIP senza doversi iscrivere ai gruppi. Il codice è in [`netio_open`](../src/netio.c), spiegato nel [capitolo 05](05-avvio-e-frame.md#netio_open%20—%20apertura%20di%20un'interfaccia).
+Normalmente una scheda accetta solo i frame indirizzati al proprio MAC, al broadcast e ai gruppi multicast a cui è iscritta. crouter mette le sue schede in **modalità promiscua**, in cui la scheda consegna **tutti** i frame che arrivano: così riceve anche i frame multicast di RIP senza doversi iscrivere ai gruppi. Il codice è in [`netio_open`](../src/netio.c), spiegato nel [capitolo 05](05-avvio-e-frame.md#%2A%2A4.%20netio_open%2C%20un%20socket%20per%20interfaccia%2A%2A).
 
 ---
 
@@ -195,7 +195,7 @@ Dentro il frame del ping c'è il **pacchetto IPv4**, con un header di 20 byte (s
 
 Il primo byte contiene **due** campi da 4 bit: `4` (versione) nella metà alta e `5` (IHL) nella metà bassa. Il valore di IHL va moltiplicato per 4 per ottenere i byte: $5 \cdot 4 = 20$. Se ci fossero opzioni, IHL sarebbe più grande e il contenuto inizierebbe più avanti; per questo crouter calcola sempre `ihl = (ver_ihl & 0x0F) * 4` invece di assumere 20.
 
-In C questa struttura è `struct ipv4_hdr` in [`common.h`](../src/common.h). Come si leggono senza errori i campi lunghi più di un byte è l'argomento del [capitolo 02](02-c-per-reti.md#Byte%20order).
+In C questa struttura è `struct ipv4_hdr` in [`common.h`](../src/common.h). Come si leggono senza errori i campi lunghi più di un byte è l'argomento del [capitolo 02](02-c-per-reti.md#%2A%2A7.%20Byte%20order%20e%20le%20funzioni%20di%20conversione%2A%2A).
 
 #### **4.3. Il TTL**
 
@@ -563,7 +563,7 @@ Le contromisure classiche, descritte nel corso in M2 UD7 L2 §6 e M2 UD7 L3 §3,
 - **split horizon** (orizzonte diviso): un router **non annuncia** una rotta sull'interfaccia attraverso la quale la usa. Nell'esempio, C non racconterebbe a B la rotta per X che passa proprio da B;
 - **split horizon con poisoned reverse** (inversione avvelenata): invece di tacere, il router annuncia quella rotta **con metrica 16** sull'interfaccia attraverso cui la usa. È un modo esplicito di dire «non passare da me per X».
 
-Il poisoned reverse rende i messaggi più lunghi, ma spezza subito i cicli fra due router. crouter lo applica con una regola precisa, basata sull'**interfaccia di uscita** della rotta: lo vedrai nella cattura reale del [capitolo 07](07-rip-e-frr.md#Split%20horizon%20e%20poisoned%20reverse), dove le metriche 16 sono più numerose di quanto ci si aspetterebbe a prima vista.
+Il poisoned reverse rende i messaggi più lunghi, ma spezza subito i cicli fra due router. crouter lo applica con una regola precisa, basata sull'**interfaccia di uscita** della rotta: lo vedrai nella cattura reale del [capitolo 07](07-rip-e-frr.md#%2A%2A6.%20Perch%C3%A9%20si%20usa%20il%20poisoned%20reverse%2A%2A), dove le metriche 16 sono più numerose di quanto ci si aspetterebbe a prima vista.
 
 Nessuna delle due tecniche elimina del tutto il problema nelle topologie con cicli più lunghi; per questo le reti grandi usano protocolli **link state** come OSPF (ramo facoltativo: [M2 UD7 L3](../../../M2_Protocolli_rete_TCP_IP/UD7/L3%20-%20Da%20RIP%20a%20OSPF.md), §4–§8).
 
@@ -591,7 +591,7 @@ RIPv2 ha due tipi di messaggio, entrambi in UDP sulla porta 520:
 - **Request**: «mandami la tua tabella». Un router la invia all'avvio per non dover aspettare il primo annuncio periodico dei vicini;
 - **Response**: l'annuncio vero e proprio, con fino a **25 voci** per messaggio. Ogni voce contiene rete, maschera, next hop e metrica.
 
-Il formato byte per byte, con i messaggi reali catturati nella demo, è nel [capitolo 07](07-rip-e-frr.md#Il%20formato%20dei%20messaggi).
+Il formato byte per byte, con i messaggi reali catturati nella demo, è nel [capitolo 07](07-rip-e-frr.md#%2A%2A2.%20Il%20formato%20dei%20messaggi%2C%20byte%20per%20byte%2A%2A).
 
 #### **12.3. I tempi di RIP**
 
@@ -608,7 +608,7 @@ Gli stessi valori sono configurati su FRR con `timers basic 30 180 120` in [`con
 
 #### **12.4. RIP nella demo**
 
-Nella demo parlano RIPv2 quattro router: crouter su R1 e FRRouting su R2, R3 e R4. C'è però un dettaglio: da R1 alla LAN di pc2 esistono **due strade della stessa lunghezza**, via R2 e via R4. Con RIP puro avrebbero la stessa metrica, e crouter sceglierebbe quella il cui annuncio arriva per primo: un comportamento corretto ma non ripetibile. Per rendere la demo deterministica, R4 aggiunge 1 alla metrica di tutto ciò che annuncia (`offset-list ALL out 1` in [`conf/frr/r4/ripd.conf`](../conf/frr/r4/ripd.conf)): la strada via R4 costa 4 invece di 3 e diventa la **riserva**, usata solo se quella via R2 si interrompe. I dettagli sono nel [capitolo 07](07-rip-e-frr.md#Percorsi%20a%20costo%20uguale).
+Nella demo parlano RIPv2 quattro router: crouter su R1 e FRRouting su R2, R3 e R4. C'è però un dettaglio: da R1 alla LAN di pc2 esistono **due strade della stessa lunghezza**, via R2 e via R4. Con RIP puro avrebbero la stessa metrica, e crouter sceglierebbe quella il cui annuncio arriva per primo: un comportamento corretto ma non ripetibile. Per rendere la demo deterministica, R4 aggiunge 1 alla metrica di tutto ciò che annuncia (`offset-list ALL out 1` in [`conf/frr/r4/ripd.conf`](../conf/frr/r4/ripd.conf)): la strada via R4 costa 4 invece di 3 e diventa la **riserva**, usata solo se quella via R2 si interrompe. I dettagli sono nel [capitolo 07](07-rip-e-frr.md#%2A%2A8.%20Percorsi%20a%20costo%20uguale%20e%20offset-list%20di%20R4%2A%2A).
 
 > ✅ **Punto di sosta 3.** Devi saper: leggere una riga della tabella di crouter; applicare il longest prefix match con una rotta di default; spiegare la regola «metrica ricevuta + 1» con la catena R3 → R2 → crouter; raccontare il conteggio all'infinito e le due contromisure; dire che cosa aggiunge RIPv2 a RIPv1 e quali timer governano RIP.
 
@@ -706,7 +706,7 @@ Le chiamate di sistema principali che crouter usa, che leggerai nel [capitolo 02
 
 Quando un processo apre un file, il kernel gli restituisce un piccolo numero intero, il **file descriptor** (fd), con cui il processo indicherà quel file nelle chiamate successive. Su Unix lo stesso meccanismo vale per molte altre risorse, comprese le comunicazioni di rete.
 
-Un **socket** è il punto di accesso che il kernel offre a un processo per comunicare in rete (SO1 M3 UD4 L7). I socket che il corso usa negli esercizi di programmazione (M4 UD1) sono **TCP o UDP**: il kernel fa tutto il lavoro di rete, e il programma riceve e spedisce solo il contenuto applicativo. crouter usa invece un tipo di socket specifico di Linux, **`AF_PACKET`** con **`SOCK_RAW`**, che consegna e accetta **frame Ethernet completi**, header compresi: il kernel non interpreta nulla, e tutto il lavoro dei livelli 2, 3 e 4 resta al programma. crouter ne apre uno per ogni interfaccia, quindi tre file descriptor. I dettagli sono nel [capitolo 02](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW).
+Un **socket** è il punto di accesso che il kernel offre a un processo per comunicare in rete (SO1 M3 UD4 L7). I socket che il corso usa negli esercizi di programmazione (M4 UD1) sono **TCP o UDP**: il kernel fa tutto il lavoro di rete, e il programma riceve e spedisce solo il contenuto applicativo. crouter usa invece un tipo di socket specifico di Linux, **`AF_PACKET`** con **`SOCK_RAW`**, che consegna e accetta **frame Ethernet completi**, header compresi: il kernel non interpreta nulla, e tutto il lavoro dei livelli 2, 3 e 4 resta al programma. crouter ne apre uno per ogni interfaccia, quindi tre file descriptor. I dettagli sono nel [capitolo 02](02-c-per-reti.md#%2A%2A14.%20Creare%20e%20configurare%20le%20socket%2A%2A).
 
 #### **14.6. Che cosa significa un router in userspace**
 
@@ -717,7 +717,7 @@ Il kernel però continua a fornire servizi indispensabili:
 | Servizio | Che cosa fa il kernel per crouter |
 |---|---|
 | interfacce e driver | crea e gestisce le schede `veth` e il collegamento fra i due capi |
-| namespace | isola R1 dagli altri nodi della demo ([capitolo 04](04-laboratorio.md#Network%20namespace%20e%20veth)) |
+| namespace | isola R1 dagli altri nodi della demo ([capitolo 04](04-laboratorio.md#%2A%2A8.%20Network%20namespace%20e%20veth%20in%20pratica%2A%2A)) |
 | consegna dei frame | copia ogni frame ricevuto su un'interfaccia nel socket di crouter |
 | trasmissione | prende il frame passato con `send` e lo trasmette sulla scheda |
 | attesa e tempo | sospende crouter in `select` e lo risveglia all'arrivo di un frame o allo scadere di un timeout |
