@@ -1,4 +1,4 @@
-# Lezione 1 — Orientarsi nel progetto e nell'ambiente
+# Capitolo 04 — Orientarsi nel progetto e nell'ambiente
 
 [← Indice](README.md)
 
@@ -7,11 +7,11 @@ Prerequisiti: nessuno
 Tempo: ~60 min
 
 > **Prima lettura (20 minuti).** Leggi solo queste sezioni, nell'ordine:
-> 1. [Che cos'è WSL2](#che-cosè-wsl2)
-> 2. [Percorsi Windows e percorsi Linux](#percorsi-windows-e-percorsi-linux)
-> 3. [Dove eseguo cosa](#dove-eseguo-cosa)
-> 4. [Network namespace e veth](#network-namespace-e-veth)
-> 5. [La demo passo per passo](#la-demo-passo-per-passo)
+> 1. [Che cos'è WSL2](#Che%20cos'è%20WSL2)
+> 2. [Percorsi Windows e percorsi Linux](#Percorsi%20Windows%20e%20percorsi%20Linux)
+> 3. [Dove eseguo cosa](#Dove%20eseguo%20cosa)
+> 4. [Network namespace e veth](#Network%20namespace%20e%20veth)
+> 5. [La demo passo per passo](#La%20demo%20passo%20per%20passo)
 >
 > Il resto (comandi essenziali, `make`, permessi, FRR e IMUNES) lo riprendi alla seconda lettura.
 >
@@ -26,7 +26,7 @@ Tempo: ~60 min
 
 All'orale il docente dice «Mi faccia vedere il router che funziona». Hai un portatile **Windows** e il progetto sta in `C:\Users\nabis\Developer\cybersec_unimi_ssri2.0\lessons\cybersecurity\anno2\5_Reti di Calcolatori\Progetti\router_ipv4_C`: sorgenti C (`src/`), script (`test/`), configurazioni (`conf/`), relazione e questa wiki. Il programma si chiama **crouter**: è un *router*, cioè un programma che riceve pacchetti da una rete e li ritrasmette verso un'altra scegliendo la strada giusta (anche grazie al protocollo RIP, che vedremo).
 
-Il problema: crouter **non gira su Windows**, gira su Linux. Questa lezione spiega come passare a Linux senza cambiare computer, come muoversi nel terminale, come compilare e come costruire la rete virtuale della demo. I protocolli veri arrivano dalla [lezione 2](02-ethernet-ipv4.md): qui impariamo a muoverci nell'officina prima di toccare il motore.
+Il problema: crouter **non gira su Windows**, gira su Linux. Questa lezione spiega come passare a Linux senza cambiare computer, come muoversi nel terminale, come compilare e come costruire la rete virtuale della demo. I protocolli veri arrivano dalla [capitolo 00](00-fondamenti-reti.md): qui impariamo a muoverci nell'officina prima di toccare il motore.
 
 ---
 
@@ -34,7 +34,7 @@ Il problema: crouter **non gira su Windows**, gira su Linux. Questa lezione spie
 
 Tre parole prima di tutto. Il **sistema operativo** è il software che gestisce il computer (Windows, Linux, macOS). Il **kernel** ne è il cuore: parla con l'hardware e offre ai programmi le *chiamate di sistema* (*system call*), funzioni come «apri un file» o «crea un socket». Una **distribuzione** è il kernel Linux più i programmi di contorno (terminale, compilatore, comandi): *Ubuntu* è una distribuzione.
 
-**WSL** sta per *Windows Subsystem for Linux*. La **versione 2** fa girare dentro Windows un **vero kernel Linux**, in una macchina virtuale leggerissima gestita da Windows stesso (niente VirtualBox, niente riavvii). Sopra gira la distribuzione **Ubuntu 22.04**. Glossario: [WSL2](00-glossario.md#wsl2).
+**WSL** sta per *Windows Subsystem for Linux*. La **versione 2** fa girare dentro Windows un **vero kernel Linux**, in una macchina virtuale leggerissima gestita da Windows stesso (niente VirtualBox, niente riavvii). Sopra gira la distribuzione **Ubuntu 22.04**. Glossario: [WSL2](04-laboratorio.md#Che%20cos'è%20WSL2).
 
 Per verificarlo apri **PowerShell** (il terminale di Windows, dal menu Start) e scrivi `wsl -l -v` (`-l` = *list*, elenca le distribuzioni; `-v` = *verbose*, aggiunge stato e versione). Il 7/12/2026 l'output era:
 
@@ -58,16 +58,16 @@ crouter deve leggere e scrivere **frame Ethernet interi** (i «pacchetti» del l
     int fd = socket(AF_PACKET, SOCK_RAW, htons(ETH_P_ALL));
 ```
 
-- **`AF_PACKET`**: «famiglia» di socket solo Linux che consegna i frame completi, header Ethernet compreso ([glossario](00-glossario.md#af_packet)). Un **socket** è il «rubinetto» da cui un programma manda e riceve dati di rete; il kernel lo identifica con un intero, il [file descriptor](00-glossario.md#file-descriptor-fd).
-- **`SOCK_RAW`**: «grezzo», il kernel non elabora nulla ([glossario](00-glossario.md#sock_raw)).
+- **`AF_PACKET`**: «famiglia» di socket solo Linux che consegna i frame completi, header Ethernet compreso ([glossario](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW)). Un **socket** è il «rubinetto» da cui un programma manda e riceve dati di rete; il kernel lo identifica con un intero, il [file descriptor](02-c-per-reti.md#File%20descriptor%20e%20socket).
+- **`SOCK_RAW`**: «grezzo», il kernel non elabora nulla ([glossario](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW)).
 - **`ioctl`**: chiamata di sistema «tuttofare»; qui chiede al kernel indice numerico e MAC di un'interfaccia.
 - **`linux/if_packet.h`**: l'header delle strutture di `AF_PACKET`. Su Windows **non esiste**.
 
-Ecco perché VS Code, aperto dal lato Windows, segna errori come *«cannot open source file "linux/if_packet.h"»*: è innocuo, mancano solo gli header a Windows (relazione, §0.4). In WSL l'header c'è (`ls -l /usr/include/linux/if_packet.h`). Dettagli nella [lezione 3](03-c-per-reti.md).
+Ecco perché VS Code, aperto dal lato Windows, segna errori come *«cannot open source file "linux/if_packet.h"»*: è innocuo, mancano solo gli header a Windows (relazione, §0.4). In WSL l'header c'è (`ls -l /usr/include/linux/if_packet.h`). Dettagli nella [capitolo 02](02-c-per-reti.md).
 
 ---
 
-## PowerShell e bash: due terminali diversi
+## PowerShell e bash — due terminali diversi
 
 Un **terminale** (o *shell*) è un programma in cui scrivi comandi testuali e leggi le risposte. Ne useremo due, e confonderli è l'errore più comune:
 
@@ -148,9 +148,9 @@ $ grep -n "socket(" src/netio.c
 - `ip netns list`: elenca i namespace; vuoto prima di `topo.sh up`, dopo i sei nomi `pc1 r1 r2 r3 r4 pc2` (osservato il 7/12/2026, ognuno con un `id`).
 - `ip netns exec <ns> <comando>`: esegue un comando **dentro** un namespace. Richiede root.
 
-**`ping <ip>`**: manda messaggi ICMP *Echo Request* (il «ci sei?» della rete, [glossario](00-glossario.md#icmp)); `-c 4` = quattro tentativi e poi stop, altrimenti continua fino a Ctrl-C.
+**`ping <ip>`**: manda messaggi ICMP *Echo Request* (il «ci sei?» della rete, [glossario](01-protocolli-e-sistema.md#%2A%2A6.%20ICMP,%20ping%20e%20traceroute%2A%2A)); `-c 4` = quattro tentativi e poi stop, altrimenti continua fino a Ctrl-C.
 
-**`traceroute -n <ip>`**: elenca i router attraversati, uno per riga. Manda pacchetti con [TTL](00-glossario.md#ttl) 1, 2, 3…; ogni router che azzera il TTL risponde con un errore ICMP e così «si rivela». `-n` = niente nomi, solo IP.
+**`traceroute -n <ip>`**: elenca i router attraversati, uno per riga. Manda pacchetti con [TTL](01-protocolli-e-sistema.md#%2A%2A4.3.%20Il%20TTL%2A%2A) 1, 2, 3…; ogni router che azzera il TTL risponde con un errore ICMP e così «si rivela». `-n` = niente nomi, solo IP.
 
 **`tcpdump`**: cattura e stampa i pacchetti di un'interfaccia. Nella demo, come root: `ip netns exec r2 tcpdump -ni eth0 udp port 520` mostra il traffico RIP che arriva a R2 da crouter. Si ferma con Ctrl-C.
 
@@ -158,7 +158,7 @@ $ grep -n "socket(" src/netio.c
 
 ---
 
-## Compilare: gcc e make
+## Compilare — gcc e make
 
 ### Dal sorgente all'eseguibile
 
@@ -222,7 +222,7 @@ Un **processo** è un programma in esecuzione; il kernel gli assegna un numero, 
 | `SIGUSR1` | `kill -USR1 <pid>` | stampa la tabella di routing e continua |
 | `SIGKILL` | `kill -9 <pid>` | ucciso subito, senza pulizia (ultima risorsa) |
 
-In `main.c`, `signal(SIGINT, on_signal)` ecc. collegano i segnali a `on_signal`, che alza solo un flag controllato dal ciclo principale. La tabella stampata è la [RIB](00-glossario.md#rib) (*Routing Information Base*), l'elenco delle reti raggiungibili, introdotta dalla riga `RIB (tabella di routing)`.
+In `main.c`, `signal(SIGINT, on_signal)` ecc. collegano i segnali a `on_signal`, che alza solo un flag controllato dal ciclo principale. La tabella stampata è la [RIB](06-inoltro.md#La%20tabella%20di%20routing) (*Routing Information Base*), l'elenco delle reti raggiungibili, introdotta dalla riga `RIB (tabella di routing)`.
 
 - **`pgrep -x crouter`**: stampa il PID dei processi di nome esattamente `crouter`; niente output = non sta girando.
 - **`kill -USR1 $(pgrep -x crouter)`**: `$( … )` viene sostituito dall'output del comando interno, cioè il PID. La tabella compare **nel terminale di crouter**, non in quello del `kill`.
@@ -267,9 +267,9 @@ Prova reale del 7/12/2026, crouter lanciato da utente normale fuori da ogni name
 
 Per la demo servono **sei macchine** — due computer (pc1, pc2) e quattro router (R1…R4) — collegate da cavi. Non le abbiamo, e sei macchine virtuali sarebbero pesanti. La soluzione è nel kernel Linux.
 
-Un **network namespace** è una copia isolata dello *stack di rete* di Linux, con interfacce, indirizzi IP, tabella di routing e cache ARP propri: due namespace non si vedono, come due computer separati (è la tecnologia alla base dei container Docker). Glossario: [network namespace](00-glossario.md#network-namespace). Quando apri WSL sei nel **namespace principale** (quello con `eth0` verso Windows); `ip netns exec pc1 ping …` esegue `ping` «come se fosse pc1».
+Un **network namespace** è una copia isolata dello *stack di rete* di Linux, con interfacce, indirizzi IP, tabella di routing e cache ARP propri: due namespace non si vedono, come due computer separati (è la tecnologia alla base dei container Docker). Glossario: [network namespace](04-laboratorio.md#Network%20namespace%20e%20veth). Quando apri WSL sei nel **namespace principale** (quello con `eth0` verso Windows); `ip netns exec pc1 ping …` esegue `ping` «come se fosse pc1».
 
-Una **veth** (*virtual Ethernet*) è una **coppia** di interfacce virtuali collegate come i due capi di un cavo: ciò che entra da un capo esce dall'altro. Un capo in un namespace, l'altro in un secondo namespace, ed ecco il collegamento. Glossario: [veth](00-glossario.md#veth). In [`../test/topo.sh`](../test/topo.sh) lo fa la funzione `mklink`:
+Una **veth** (*virtual Ethernet*) è una **coppia** di interfacce virtuali collegate come i due capi di un cavo: ciò che entra da un capo esce dall'altro. Un capo in un namespace, l'altro in un secondo namespace, ed ecco il collegamento. Glossario: [veth](04-laboratorio.md#Network%20namespace%20e%20veth). In [`../test/topo.sh`](../test/topo.sh) lo fa la funzione `mklink`:
 
 ```bash
 mklink() { # ns_a if_a ns_b if_b
@@ -296,12 +296,12 @@ Crea la coppia, sposta ogni capo nel suo namespace col nome giusto e la accende 
 ```
 
 - **pc1**: `10.0.1.100/24` su `eth0`, default verso `10.0.1.1` (crouter).
-- **R1 (crouter)**: `eth1 10.0.1.1/24`, `eth2 10.0.12.1/30`, `eth3 10.0.14.1/30`. Questi IP stanno **solo** in [`../conf/r1.conf`](../conf/r1.conf), **non** nel kernel del namespace `r1`: così è il nostro programma, e non Linux, a rispondere ad [ARP](00-glossario.md#arp), ping e RIP. `ip netns exec r1 ip -br addr` mostra tre interfacce accese senza IPv4 (osservato il 7/12/2026: `eth1@if64 UP`, `eth2@if65 UP`, `eth3@if67 UP`, nessun indirizzo).
+- **R1 (crouter)**: `eth1 10.0.1.1/24`, `eth2 10.0.12.1/30`, `eth3 10.0.14.1/30`. Questi IP stanno **solo** in [`../conf/r1.conf`](../conf/r1.conf), **non** nel kernel del namespace `r1`: così è il nostro programma, e non Linux, a rispondere ad [ARP](00-fondamenti-reti.md#%2A%2A6.5.%20Dal%20next%20hop%20al%20MAC,%20ARP%20in%20breve%2A%2A), ping e RIP. `ip netns exec r1 ip -br addr` mostra tre interfacce accese senza IPv4 (osservato il 7/12/2026: `eth1@if64 UP`, `eth2@if65 UP`, `eth3@if67 UP`, nessun indirizzo).
 - **R2 (FRR)**: `eth0 10.0.12.2`, `eth1 10.0.23.1`. **R3 (FRR)**: `eth0 10.0.23.2`, `eth1 10.0.4.1/24`, `eth2 10.0.34.2`.
 - **R4 (FRR)**: `eth0 10.0.14.2`, `eth1 10.0.34.1`: il **percorso alternativo** R1–R4–R3, usato se cade il ramo R1–R2–R3.
 - **pc2**: `10.0.4.100/24`, default verso `10.0.4.1`.
 
-I `/30` hanno solo due indirizzi utili: perfetti per un cavo fra due router ([lezione 2](02-ethernet-ipv4.md)). `topo.sh` fissa anche **MAC** con lo schema `02:00:00:<nodo>:00:<if>` (es. `r1 eth2` = `02:00:00:01:00:02`, `pc1 eth0` = `02:00:00:0a:00:01`), perché WSL2 talvolta assegna lo stesso MAC casuale a più veth; disattiva IPv6; spegne il *checksum offload* con [`../test/offload.sh`](../test/offload.sh) (dettaglio dell'emulazione); accende l'inoltro IP del kernel sui soli router FRR.
+I `/30` hanno solo due indirizzi utili: perfetti per un cavo fra due router ([capitolo 00](00-fondamenti-reti.md)). `topo.sh` fissa anche **MAC** con lo schema `02:00:00:<nodo>:00:<if>` (es. `r1 eth2` = `02:00:00:01:00:02`, `pc1 eth0` = `02:00:00:0a:00:01`), perché WSL2 talvolta assegna lo stesso MAC casuale a più veth; disattiva IPv6; spegne il *checksum offload* con [`../test/offload.sh`](../test/offload.sh) (dettaglio dell'emulazione); accende l'inoltro IP del kernel sui soli router FRR.
 
 **Comandi di topo.sh** (bash in WSL, come root, cartella del progetto):
 
@@ -315,11 +315,11 @@ I `/30` hanno solo due indirizzi utili: perfetti per un cavo fra due router ([le
 
 ### RIP in due righe
 
-**RIP** (*Routing Information Protocol*) è un protocollo con cui i router si raccontano a vicenda quali reti raggiungono e a quanti «salti» (router attraversati): ogni 30 secondi ciascuno dice ai vicini, per esempio, «arrivo a 10.0.4.0/24 in 2 salti». Così ognuno costruisce da solo la propria tabella di routing e, se un cavo si rompe, le rotte si aggiornano. RIPv2 (RFC 2453) viaggia su UDP porta 520. Dettagli nella [lezione 6](06-rip.md); glossario: [RIP / RIPv2](00-glossario.md#rip--ripv2).
+**RIP** (*Routing Information Protocol*) è un protocollo con cui i router si raccontano a vicenda quali reti raggiungono e a quanti «salti» (router attraversati): ogni 30 secondi ciascuno dice ai vicini, per esempio, «arrivo a 10.0.4.0/24 in 2 salti». Così ognuno costruisce da solo la propria tabella di routing e, se un cavo si rompe, le rotte si aggiornano. RIPv2 (RFC 2453) viaggia su UDP porta 520. Dettagli nella [capitolo 07](07-rip-e-frr.md); glossario: [RIP / RIPv2](07-rip-e-frr.md).
 
 ### FRRouting
 
-**FRRouting** (FRR) è un software di routing open source molto diffuso, erede di Quagga. Nella demo R2, R3, R4 usano FRR, e il punto è che crouter, scritto da zero, **parla RIP con FRR** e si capiscono (*interoperabilità*). Glossario: [FRRouting (FRR)](00-glossario.md#frrouting-frr). In WSL c'è FRR 8.1 (pacchetto `frr 8.1-1ubuntu1.16`). È composto da **demoni** (programmi che girano in sottofondo, senza terminale):
+**FRRouting** (FRR) è un software di routing open source molto diffuso, erede di Quagga. Nella demo R2, R3, R4 usano FRR, e il punto è che crouter, scritto da zero, **parla RIP con FRR** e si capiscono (*interoperabilità*). Glossario: [FRRouting (FRR)](04-laboratorio.md#FRRouting). In WSL c'è FRR 8.1 (pacchetto `frr 8.1-1ubuntu1.16`). È composto da **demoni** (programmi che girano in sottofondo, senza terminale):
 
 - **zebra**: gestisce la tabella di routing e la installa nel kernel;
 - **ripd**: implementa RIP;
@@ -346,7 +346,7 @@ Cioè: RIP versione 2 su `eth0` ed `eth1`, timer 30 s (annuncio periodico), 180 
 
 ### IMUNES
 
-**IMUNES** è l'emulatore di rete con interfaccia grafica usato nei progetti del corso: disegni la rete col mouse e ogni nodo diventa un container Docker, collegato agli altri da Open vSwitch (uno switch virtuale software). Glossario: [IMUNES](00-glossario.md#imunes).
+**IMUNES** è l'emulatore di rete con interfaccia grafica usato nei progetti del corso: disegni la rete col mouse e ogni nodo diventa un container Docker, collegato agli altri da Open vSwitch (uno switch virtuale software). Glossario: [IMUNES](04-laboratorio.md#IMUNES).
 
 La **demo principale è quella a network namespaces** (scriptabile e riproducibile). In più la stessa topologia è stata **portata su IMUNES** (cartella `imunes/`, Appendice A della relazione): `topo.imn` è il disegno della rete; `r1.conf` è la config di crouter con i nomi di interfaccia di IMUNES (`eth0`–`eth2` invece di `eth1`–`eth3`); `deploy_crouter.sh` copia con `docker cp` eseguibile e config nel container di R1. Procedura in [`../imunes/README.md`](../imunes/README.md); la relazione riporta FRR 10.5 su R2–R4 e il ping pc1→pc2 riuscito.
 

@@ -1,84 +1,236 @@
-# Wiki di studio — `crouter`
+# Wiki di studio — crouter, dalle basi di reti al codice
 
-Questa wiki serve a imparare a spiegare **tutto** il progetto: dall'ambiente di lavoro fino all'ultima funzione di `ripd.c`. Parte da ciò che sai già (che cos'è un indirizzo IP, la sintassi base del C) e arriva fino alle domande dell'orale del **14 dicembre 2026, ore 8:40**.
+Questa wiki serve a prepararti alla discussione del progetto con il prof. Ardagna, **lunedì 14 dicembre 2026 alle 8:40**. Parte da zero, da che cosa vuol dire collegare due computer, e arriva a seguire e spiegare ogni funzione di crouter, il router IPv4 in C che hai scritto. Il percorso è pensato per **sette giorni** di studio.
 
-Ogni spiegazione esiste in **un solo punto**. I percorsi di studio qui sotto puntano a sezioni precise invece di ripeterle. Gli esempi usano sempre la stessa topologia e gli stessi indirizzi, presi dalle configurazioni reali ([`conf/r1.conf`](../conf/r1.conf), [`test/topo.sh`](../test/topo.sh)). Gli output mostrati sono autentici (7/12/2026), salvo dove è scritto *[atteso]*.
+Le lezioni del corso di Reti e di Sistemi Operativi già presenti nel repository restano la base teorica: ogni capitolo indica da quali lezioni parte e le ricuce intorno al progetto. Per i dettagli del router le fonti sono i sorgenti in [`src/`](../src/main.c), le configurazioni in [`conf/`](../conf/r1.conf), gli script in [`test/`](../test/demo.sh) e le catture reali in [`relazione/cattura/`](../relazione/cattura/run1/riepilogo.txt).
 
-Documenti collegati: [audit del progetto](../note/AUDIT.md) · [stato dei lavori](../note/STATO_LAVORI.md) · [relazione](../relazione/relazione.md) · [glossario](00-glossario.md)
+Documenti collegati: [relazione](../relazione/relazione.md) · [audit del progetto](../note/AUDIT.md) · [stato dei lavori](../note/STATO_LAVORI.md)
 
 ---
 
-## Le lezioni
+## Come leggere questa wiki
 
-| # | Lezione | Di che cosa parla | Tempo |
+- **Un concetto, un posto.** Ogni concetto viene spiegato con calma in **una sola sezione**. Gli altri capitoli ci rimandano con un link invece di ripeterlo. Il [grafo dei prerequisiti](#Grafo%20dei%20prerequisiti) qui sotto dice dove sta ogni concetto e che cosa serve sapere prima.
+- **Reale o illustrativo.** Gli output di terminale sono **reali** (catture del 7/12/2026) dove è scritto *reale*; dove è scritto *esempio* o *[atteso]* sono ricostruiti a scopo didattico.
+- **Dal corso e integrazioni.** Ogni sezione si apre con una riga **Dal corso** che indica le lezioni da cui parte. Quando un dettaglio non compare nel corso, è segnato come «💡 **Integrazione**» con la fonte (RFC, pagina di manuale, sorgente).
+- **Riquadri.** Seguono la convenzione del repository: 📌 concetto chiave o frase da dire all'orale, ⚠️ errore frequente, 💡 intuizione o integrazione, ✅ punto di sosta con ciò che devi saper fare prima di proseguire.
+- **Esercizi.** Ogni esercizio è un paragrafo «**Esercizio**»; la soluzione è nel riquadro «Soluzione» subito sotto e spiega come ci si arriva. Prova a rispondere prima di leggerla.
+- **Obsidian e sito.** I link alle sezioni usano il testo del titolo (`capitolo.md#Titolo%20della%20sezione`), il formato che Obsidian sa seguire. Nel sito del repository il link apre il capitolo giusto, ma non scorre fino alla sezione: in quel caso usa l'indice in testa al capitolo.
+
+---
+
+## I capitoli
+
+| # | Capitolo | Di che cosa parla | Tempo | Stato |
+|---|---|---|---|---|
+| 00 | [Fondamenti di reti](00-fondamenti-reti.md) | collegamento e bit, binario ed esadecimale, LAN, frame, MAC, switch, IPv4, sottoreti con esempi /24 e /30, gateway e next hop, il viaggio di un ping | 4–5 h | completo |
+| 01 | [Dai fondamenti ai protocolli di rete](01-protocolli-e-sistema.md) | livelli e incapsulamento, Ethernet, IPv4, ARP, ICMP, UDP, TCP, multicast, tabella di routing e longest prefix match, routing statico e dinamico, distance vector, RIP e RIPv2, FRRouting; processi, kernel, system call, socket, router in userspace | 4–5 h | completo |
+| 02 | [C per le reti](02-c-per-reti.md) | come un programma C vede i byte di un frame: tipi a larghezza fissa, puntatori, struct, padding, byte order, `htons`, socket `AF_PACKET`, `select` | 3–4 h | da ampliare (contenuto della vecchia lezione 3) |
+| 03 | Dal frame ai byte, esercizi di lettura | lettura a mano di campi, offset e conversioni su frammenti reali | 1,5 h | da scrivere |
+| 04 | [Da Windows al laboratorio Linux](04-laboratorio.md) | host e guest, WSL2 e VirtualBox, PowerShell e bash, percorsi, `make`, processi, root, namespace e `veth`, FRR, IMUNES | 2–3 h | da ampliare (contenuto della vecchia lezione 1) |
+| 05 | [Dall'avvio al frame in ingresso](05-avvio-e-frame.md) | `main`, configurazione, apertura delle interfacce, ciclo degli eventi, ricezione e smistamento | 1,5 h | da rivedere |
+| 06 | [Come il router decide e inoltra](06-inoltro.md) | tabella di routing, longest prefix match, precedenza fra rotte, next hop, TTL e checksum, riscrittura dei MAC, cache e coda ARP, ICMP | 2 h | da rivedere |
+| 07 | [RIPv2 nel codice e con FRRouting](07-rip-e-frr.md) | formato dei messaggi, da un annuncio alla tabella, poisoned reverse, timer, percorsi a costo uguale | 2 h | da rivedere |
+| 08 | La demo e il cambio di percorso | la demo principale, il guasto del collegamento R2–R3, le misure, WSL e IMUNES a confronto | 1,5 h | da scrivere (oggi il guasto è nel capitolo 07) |
+| 09 | [Lettura guidata della codebase](09-codebase.md) | scheda per ogni modulo e funzione | 2 h | da rivedere |
+| 10 | [Prova generale e orale](10-orale.md) | apertura, demo narrata, tre passaggi da spiegare a voce, versione con le figure, domande di approfondimento | 2–3 sedute | da rivedere |
+
+---
+
+## Percorso principale e rami
+
+Il **tronco** è la sequenza dei capitoli: ognuno usa solo concetti introdotti nei precedenti. I **rami** sono approfondimenti facoltativi che si aprono man mano; nessun capitolo del tronco li richiede.
+
+1. **00 Fondamenti di reti** → saper leggere un indirizzo, una maschera e il viaggio di un ping.
+   - Ramo *progettazione di sottoreti* (FLSM e VLSM): [M2 UD2 L4 — Progetto di inter-reti](../../../M2_Protocolli_rete_TCP_IP/UD2/L4%20-%20Progetto%20di%20inter-reti.md). Utile per l'esame scritto, non per il progetto.
+2. **01 Protocolli e sistema** → sapere che cosa trasporta ogni protocollo e che cosa fa il kernel.
+   - Ramo *routing oltre RIP* (OSPF e BGP): [M2 UD7 L3 — Da RIP a OSPF](../../../M2_Protocolli_rete_TCP_IP/UD7/L3%20-%20Da%20RIP%20a%20OSPF.md) e seguenti. Serve se il docente chiede perché RIP e non OSPF.
+   - Ramo *sistemi operativi*: [SO1 M3 UD1 L1 — Concetto di processo](../../../../2_Sistemi%20Operativi%201/M3_Gestione_Processore/UD1/L1%20-%20Concetto%20di%20processo.md) e [SO1 M2 UD1 L4 — Interfacce dei sistemi operativi](../../../../2_Sistemi%20Operativi%201/M2_Architettura_dei_SO/UD1/L4%20-%20Interfacce%20dei%20Sistemi%20Operativi.md) per processi, trap e system call.
+3. **02 C per le reti** → saper leggere sulla carta il C di crouter.
+   - Ramo *socket TCP e UDP del corso*: [M4 UD1 — Interfaccia di programmazione di TCP/IP](../../../M4_Tecniche_programmazione_distribuita/UD1/L1%20-%20Interfaccia%20di%20programmazione%20di%20TCP%20IP.md) e lezioni successive, per confrontare i socket «normali» con `AF_PACKET`.
+4. **03 Esercizi sui byte** → saper trovare un campo in un buffer e seguirne il valore.
+5. **04 Laboratorio** → saper avviare da solo la demo su WSL.
+   - Ramo *IMUNES nella VM VirtualBox*: la stessa topologia nell'emulatore del corso, collaudata il 7/12/2026 ([`imunes/README.md`](../imunes/README.md)).
+6. **05 → 06 → 07** → saper seguire il codice dall'avvio all'inoltro e all'aggiornamento RIP.
+7. **08 Demo e guasto** → saper raccontare il cambio di percorso con le misure reali.
+8. **09 Codebase** e **10 Orale** → saper rispondere su ogni modulo e reggere la prova generale.
+
+---
+
+## Grafo dei prerequisiti
+
+Ogni riga è un concetto. La colonna **Richiede** elenca i concetti da conoscere prima, con il loro codice; la colonna **Dove** porta alla sezione che lo introduce. Leggendo le tabelle dall'alto verso il basso non si incontra mai un concetto che richiede qualcosa non ancora visto. I concetti dei capitoli ancora da scrivere puntano per ora alla sezione esistente più vicina.
+
+### Fondamenti (capitolo 00)
+
+| Codice | Concetto | Richiede | Dove |
 |---|---|---|---|
-| 0 | [Glossario](00-glossario.md) | definizioni brevi, ognuna con il link alla spiegazione completa | consultazione |
-| 1 | [Orientarsi nel progetto e nell'ambiente](01-ambiente.md) | WSL2, PowerShell e bash, percorsi, `make`, root, namespace, veth, FRR, IMUNES | ~60 min |
-| 2 | [Ethernet e IPv4 a partire da un solo ping](02-ethernet-ipv4.md) | frame, MAC, IP, subnet, gateway, next hop, TTL, checksum, ARP, ICMP; che cosa cambia a ogni hop | ~75 min |
-| 3 | [C per la programmazione di rete](03-c-per-reti.md) | byte, esadecimale, `uint8_t`, puntatori, struct `packed`, byte order, `htons`, socket `AF_PACKET`, `select()` | ~90 min |
-| 4 | [Dalla configurazione al frame in ingresso](04-avvio-e-frame.md) | `main`, `config_load`, `netio_open`, event loop, `handle_frame` | ~90 min |
-| 5 | [Come il router decide e inoltra](05-inoltro.md) | RIB, longest prefix match, next hop, TTL e checksum RFC 1624, coda ARP, ICMP | ~120 min |
-| 6 | [RIP e RIPv2 dalle fondamenta](06-rip.md) | distance vector, metrica, messaggi, poisoned reverse, timer, guasto, percorsi a costo uguale | ~120 min |
-| 7 | [Lettura guidata dell'intera codebase](07-codebase.md) | scheda per ogni modulo e funzione, con il link alla spiegazione | ~120 min |
-| 8 | [Prova generale e preparazione all'orale](08-orale.md) | apertura, preparazione del laboratorio, demo narrata con i comandi definitivi, tre passaggi da spiegare (RIP → RIB, next hop e MAC, modifiche al frame), versione con le figure, domande di approfondimento | 2–3 sessioni |
+| F1 | collegamento, mezzo trasmissivo, segnale | — | [Che cosa vuol dire collegare](00-fondamenti-reti.md#%2A%2A1.1.%20Che%20cosa%20vuol%20dire%20collegare%2A%2A) |
+| F2 | bit, bit rate, protocollo | F1 | [Dal segnale al bit](00-fondamenti-reti.md#%2A%2A1.2.%20Dal%20segnale%20al%20bit%2A%2A), [Le regole comuni](00-fondamenti-reti.md#%2A%2A1.3.%20Le%20regole%20comuni,%20cioè%20i%20protocolli%2A%2A) |
+| F3 | byte, binario e decimale | F2 | [Bit, byte e numeri binari](00-fondamenti-reti.md#%2A%2A2.%20Bit,%20byte%20e%20numeri%20binari%2A%2A) |
+| F4 | esadecimale | F3 | [L'esadecimale](00-fondamenti-reti.md#%2A%2A2.5.%20L'esadecimale,%20una%20scrittura%20compatta%20del%20binario%2A%2A) |
+| F5 | rete locale ed Ethernet | F2 | [Che cos'è una rete locale](00-fondamenti-reti.md#%2A%2A3.1.%20Che%20cos'è%20una%20rete%20locale%2A%2A) |
+| F6 | frame ed EtherType | F3, F5 | [Il frame](00-fondamenti-reti.md#%2A%2A3.2.%20Il%20frame,%20la%20busta%20di%20livello%202%2A%2A) |
+| F7 | indirizzo MAC, broadcast | F4, F6 | [L'indirizzo MAC](00-fondamenti-reti.md#%2A%2A3.3.%20L'indirizzo%20MAC%2A%2A) |
+| F8 | switch e dominio di broadcast | F7 | [Lo switch](00-fondamenti-reti.md#%2A%2A3.5.%20Lo%20switch%2A%2A), [Dove finisce una LAN](00-fondamenti-reti.md#%2A%2A3.6.%20Dove%20finisce%20una%20LAN%2A%2A) |
+| F9 | indirizzo IPv4 e ottetti | F3, F8 | [Leggere un indirizzo IPv4](00-fondamenti-reti.md#%2A%2A4.2.%20Leggere%20un%20indirizzo%20IPv4%2A%2A) |
+| F10 | rete e host, indirizzi privati e riservati | F9 | [Rete e host](00-fondamenti-reti.md#%2A%2A4.3.%20Rete%20e%20host,%20la%20prima%20intuizione%2A%2A), [Classi e indirizzi speciali](00-fondamenti-reti.md#%2A%2A4.4.%20Classi,%20indirizzi%20privati%20e%20indirizzi%20speciali%2A%2A) |
+| F11 | prefisso, CIDR e maschera | F3, F10 | [Prefisso e notazione CIDR](00-fondamenti-reti.md#%2A%2A5.1.%20Prefisso%20e%20notazione%20CIDR%2A%2A), [La maschera](00-fondamenti-reti.md#%2A%2A5.2.%20La%20maschera%2A%2A) |
+| F12 | AND bit a bit e indirizzo di rete | F11 | [L'AND bit a bit](00-fondamenti-reti.md#%2A%2A5.3.%20L'AND%20bit%20a%20bit%2A%2A), esempi [/24](00-fondamenti-reti.md#%2A%2A5.4.%20Esempio%20svolto%20con%20una%20%2F24%2A%2A) e [/30](00-fondamenti-reti.md#%2A%2A5.5.%20Esempio%20svolto%20con%20una%20%2F30%2A%2A) |
+| F13 | stessa sottorete o no | F12 | [Il procedimento generale](00-fondamenti-reti.md#%2A%2A5.6.%20Stessa%20sottorete%20o%20no,%20il%20procedimento%20generale%2A%2A) |
+| F14 | consegna diretta e indiretta | F8, F13 | [Consegna diretta e indiretta](00-fondamenti-reti.md#%2A%2A6.1.%20Consegna%20diretta%20e%20indiretta%2A%2A) |
+| F15 | router e default gateway | F14 | [Il router e il default gateway](00-fondamenti-reti.md#%2A%2A6.2.%20Il%20router%20e%20il%20default%20gateway%2A%2A) |
+| F16 | tabella di routing, prima intuizione | F15 | [La tabella di routing](00-fondamenti-reti.md#%2A%2A6.3.%20La%20tabella%20di%20routing,%20prima%20intuizione%2A%2A) |
+| F17 | next hop | F16 | [Il next hop](00-fondamenti-reti.md#%2A%2A6.4.%20Il%20next%20hop%2A%2A) |
+| F18 | ARP, intuizione | F7, F17 | [Dal next hop al MAC](00-fondamenti-reti.md#%2A%2A6.5.%20Dal%20next%20hop%20al%20MAC,%20ARP%20in%20breve%2A%2A) |
+| F19 | TTL e checksum, intuizione | F9 | [Tappa 3](00-fondamenti-reti.md#%2A%2A7.4.%20Tappa%203,%20il%20frame%20sul%20cavo%20pc1–R1%2A%2A) |
+| F20 | il viaggio di un pacchetto, che cosa cambia a ogni router | F14–F19 | [Il viaggio di un ping](00-fondamenti-reti.md#%2A%2A7.%20Il%20viaggio%20di%20un%20ping%20da%20pc1%20a%20pc2%2A%2A), [Che cosa cambia e che cosa resta](00-fondamenti-reti.md#%2A%2A7.9.%20Che%20cosa%20cambia%20e%20che%20cosa%20resta%2A%2A) |
 
-Ogni lezione si chiude con un **riepilogo**, **domande di autoverifica** e **risposte ragionate**.
+### Protocolli e sistema (capitolo 01)
+
+| Codice | Concetto | Richiede | Dove |
+|---|---|---|---|
+| P1 | livelli, ISO/OSI e TCP/IP | F20 | [Perché la rete si organizza a livelli](01-protocolli-e-sistema.md#%2A%2A1.%20Perché%20la%20rete%20si%20organizza%20a%20livelli%2A%2A) |
+| P2 | incapsulamento | P1 | [L'incapsulamento](01-protocolli-e-sistema.md#%2A%2A2.%20L'incapsulamento,%20un%20messaggio%20che%20cambia%20forma%2A%2A) |
+| P3 | Ethernet II nel dettaglio | P2, F6 | [Ethernet nel dettaglio](01-protocolli-e-sistema.md#%2A%2A3.%20Ethernet%20nel%20dettaglio%2A%2A) |
+| P4 | header IPv4 | P2, F9 | [L'header IPv4 campo per campo](01-protocolli-e-sistema.md#%2A%2A4.2.%20L'header%20IPv4%20campo%20per%20campo%2A%2A) |
+| P5 | TTL | P4 | [Il TTL](01-protocolli-e-sistema.md#%2A%2A4.3.%20Il%20TTL%2A%2A) |
+| P6 | checksum Internet | F4, P4 | [Il checksum Internet](01-protocolli-e-sistema.md#%2A%2A4.4.%20Il%20checksum%20Internet%2A%2A) |
+| P7 | ARP, messaggi e cache | F18, P3 | [ARP nel dettaglio](01-protocolli-e-sistema.md#%2A%2A5.%20ARP%20nel%20dettaglio%2A%2A) |
+| P8 | ICMP, ping e traceroute | P4, P5 | [ICMP, ping e traceroute](01-protocolli-e-sistema.md#%2A%2A6.%20ICMP,%20ping%20e%20traceroute%2A%2A), [Come funziona traceroute](01-protocolli-e-sistema.md#%2A%2A6.4.%20Come%20funziona%20traceroute%2A%2A) |
+| P9 | UDP e porte | P4 | [UDP e le porte](01-protocolli-e-sistema.md#%2A%2A7.%20UDP%20e%20le%20porte%2A%2A), [Perché RIPv2 usa UDP](01-protocolli-e-sistema.md#%2A%2A7.3.%20Perché%20RIPv2%20usa%20UDP%2A%2A) |
+| P10 | TCP | P9 | [TCP](01-protocolli-e-sistema.md#%2A%2A8.%20TCP,%20quando%20serve%20affidabilità%2A%2A), [TCP nel progetto, solo traffico inoltrato](01-protocolli-e-sistema.md#%2A%2A8.2.%20TCP%20nel%20progetto,%20solo%20traffico%20inoltrato%2A%2A) |
+| P11 | multicast | F7, P9 | [Multicast](01-protocolli-e-sistema.md#%2A%2A9.%20Multicast,%20un%20messaggio%20per%20un%20gruppo%2A%2A) |
+| P12 | longest prefix match | F13, F16 | [Longest prefix match](01-protocolli-e-sistema.md#%2A%2A10.2.%20Longest%20prefix%20match%2A%2A) |
+| P13 | rotte connesse, statiche e dinamiche | P12 | [Rotte connesse, statiche e dinamiche](01-protocolli-e-sistema.md#%2A%2A10.3.%20Rotte%20connesse,%20statiche%20e%20dinamiche%2A%2A) |
+| P14 | distance vector, metrica, conteggio all'infinito | P13 | [Il routing distance vector](01-protocolli-e-sistema.md#%2A%2A11.%20Il%20routing%20dinamico%20distance%20vector%2A%2A), [Il conteggio all'infinito](01-protocolli-e-sistema.md#%2A%2A11.4.%20Il%20conteggio%20all'infinito%2A%2A) |
+| P15 | split horizon e poisoned reverse | P14 | [Split horizon e poisoned reverse](01-protocolli-e-sistema.md#%2A%2A11.5.%20Split%20horizon%20e%20poisoned%20reverse%2A%2A); nel codice: [capitolo 07](07-rip-e-frr.md#Split%20horizon%20e%20poisoned%20reverse) |
+| P16 | RIP e RIPv2 | P9, P11, P14 | [RIP e RIPv2](01-protocolli-e-sistema.md#%2A%2A12.%20RIP%20e%20RIPv2%2A%2A), [I tempi di RIP](01-protocolli-e-sistema.md#%2A%2A12.3.%20I%20tempi%20di%20RIP%2A%2A) |
+| P17 | FRRouting e il suo ruolo nella topologia | P16 | [FRRouting e il suo ruolo](01-protocolli-e-sistema.md#%2A%2A13.%20FRRouting%20e%20il%20suo%20ruolo%20nel%20laboratorio%2A%2A) |
+| S1 | processo e memoria di un processo | — | [Programma e processo](01-protocolli-e-sistema.md#%2A%2A14.1.%20Programma%20e%20processo%2A%2A), [La memoria di un processo](01-protocolli-e-sistema.md#%2A%2A14.2.%20La%20memoria%20di%20un%20processo%2A%2A) |
+| S2 | kernel, userspace e system call | S1 | [Kernel e userspace](01-protocolli-e-sistema.md#%2A%2A14.3.%20Kernel%20e%20userspace%2A%2A), [Le chiamate di sistema](01-protocolli-e-sistema.md#%2A%2A14.4.%20Le%20chiamate%20di%20sistema%2A%2A) |
+| S3 | file descriptor e socket | S2 | [File descriptor e socket](01-protocolli-e-sistema.md#%2A%2A14.5.%20File%20descriptor%20e%20socket%2A%2A) |
+| S4 | router in userspace, che cosa resta al kernel | P3, S3 | [Che cosa significa un router in userspace](01-protocolli-e-sistema.md#%2A%2A14.6.%20Che%20cosa%20significa%20un%20router%20in%20userspace%2A%2A) |
+
+### C per le reti ed esercizi (capitoli 02 e 03)
+
+| Codice | Concetto | Richiede | Dove |
+|---|---|---|---|
+| C1 | tipi interi a larghezza fissa | F3 | [Interi a larghezza fissa e bool](02-c-per-reti.md#Interi%20a%20larghezza%20fissa%20e%20bool) |
+| C2 | buffer, puntatori e lunghezze | C1 | [Buffer e puntatori](02-c-per-reti.md#Buffer,%20puntatori%20e%20aritmetica%20dei%20puntatori) |
+| C3 | struct sovrapposta ai byte | C2, P4 | [Sovrapporre una struct ai byte](02-c-per-reti.md#Sovrapporre%20una%20struct%20ai%20byte) |
+| C4 | padding, allineamento, `packed` | C3 | [Allineamento, padding e packed](02-c-per-reti.md#Allineamento,%20padding%20e%20packed) |
+| C5 | byte order | C1, F4 | [Byte order](02-c-per-reti.md#Byte%20order) |
+| C6 | `htons`, `ntohs`, `htonl`, `ntohl` | C5 | [htons, ntohs, htonl, ntohl](02-c-per-reti.md#htons,%20ntohs,%20htonl,%20ntohl) |
+| C7 | operatori bit a bit in C | C1, F12 | [Operatori bit a bit](02-c-per-reti.md#Operatori%20bit%20a%20bit) |
+| C8 | socket `AF_PACKET`, `ioctl`, `bind`, `recvfrom`, `send` | C2, P3, S3 | [Socket AF_PACKET e SOCK_RAW](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW) |
+| C9 | attesa degli eventi con `select` | S3 | [select](02-c-per-reti.md#select) |
+| E1 | trovare i byte di un campo, seguire un valore fino al risultato | C3–C6 | capitolo 03 (da scrivere); oggi [Esercizio sull'header IPv4](02-c-per-reti.md#Esercizio%20—%20leggere%20un%20header%20IPv4%20in%20esadecimale) |
+
+### Laboratorio (capitolo 04)
+
+| Codice | Concetto | Richiede | Dove |
+|---|---|---|---|
+| L1 | host e guest, macchina virtuale, WSL2 | S2 | [Che cos'è WSL2](04-laboratorio.md#Che%20cos'è%20WSL2) |
+| L2 | PowerShell e bash, percorsi Windows e Linux | L1 | [Due terminali diversi](04-laboratorio.md#PowerShell%20e%20bash%20—%20due%20terminali%20diversi), [Percorsi](04-laboratorio.md#Percorsi%20Windows%20e%20percorsi%20Linux) |
+| L3 | compilare con `gcc` e `make` | L2 | [Compilare](04-laboratorio.md#Compilare%20—%20gcc%20e%20make) |
+| L4 | processi, PID e segnali in pratica | S1, L2 | [Processi, PID e segnali](04-laboratorio.md#Processi,%20PID%20e%20segnali) |
+| L5 | permessi e root | L2 | [Permessi e root](04-laboratorio.md#Permessi%20e%20root) |
+| L6 | network namespace e `veth` | F8, L5 | [Network namespace e veth](04-laboratorio.md#Network%20namespace%20e%20veth) |
+| L7 | FRR e IMUNES in pratica | P17, L6 | [FRRouting e IMUNES](04-laboratorio.md#FRRouting%20e%20IMUNES) |
+| L8 | la demo passo per passo | L6, L7 | [La demo passo per passo](04-laboratorio.md#La%20demo%20passo%20per%20passo) |
+
+### Il progetto (capitoli 05–10)
+
+| Codice | Concetto | Richiede | Dove |
+|---|---|---|---|
+| R1 | avvio e configurazione | L8 | [La mappa delle chiamate all'avvio](05-avvio-e-frame.md#La%20mappa%20delle%20chiamate%20all'avvio), [Il file di configurazione](05-avvio-e-frame.md#Il%20file%20di%20configurazione) |
+| R2 | apertura delle interfacce | C8, R1 | [netio_open](05-avvio-e-frame.md#netio_open%20—%20apertura%20di%20un'interfaccia) |
+| R3 | ciclo degli eventi | C9, R2 | [Il ciclo degli eventi](05-avvio-e-frame.md#Il%20ciclo%20degli%20eventi) |
+| R4 | ricezione, validazione e smistamento | P3, R3 | [netio_recv](05-avvio-e-frame.md#netio_recv%20—%20che%20cosa%20scarta%20prima%20ancora%20di%20guardare), [handle_frame](05-avvio-e-frame.md#handle_frame%20—%20lo%20smistamento) |
+| R5 | RIB e longest prefix match nel codice | C7, P12 | [La tabella di routing](06-inoltro.md#La%20tabella%20di%20routing), [Longest prefix match](06-inoltro.md#Longest%20prefix%20match) |
+| R6 | precedenza fra rotte | P13, R5 | [La distanza amministrativa](06-inoltro.md#La%20distanza%20amministrativa%20—%20dove%20agisce%20davvero) |
+| R7 | `forward_ip` e scelta del next hop | R4, R5 | [Il percorso di forward_ip](06-inoltro.md#Il%20percorso%20di%20forward_ip), [Scelta del next hop](06-inoltro.md#Scelta%20del%20next%20hop) |
+| R8 | TTL e checksum incrementale | C5, P5, P6 | [TTL e checksum incrementale](06-inoltro.md#TTL%20e%20checksum%20incrementale) |
+| R9 | riscrittura dei MAC | R7 | [La riscrittura dei MAC](06-inoltro.md#La%20riscrittura%20dei%20MAC) |
+| R10 | cache e coda ARP | P7, R7 | [ARP, dal next hop al MAC](06-inoltro.md#ARP%20—%20dal%20next%20hop%20al%20MAC) |
+| R11 | ICMP generati da crouter | P8, R7 | [I messaggi ICMP](06-inoltro.md#I%20messaggi%20ICMP) |
+| R12 | formato dei messaggi RIPv2 | C6, P16 | [Il formato dei messaggi](07-rip-e-frr.md#Il%20formato%20dei%20messaggi) |
+| R13 | da un annuncio alla tabella | R5, R12 | [Da un annuncio alla tabella](07-rip-e-frr.md#Da%20un%20annuncio%20alla%20tabella%20—%20un%20aggiornamento%20reale) |
+| R14 | poisoned reverse nel codice | P15, R13 | [Split horizon e poisoned reverse](07-rip-e-frr.md#Split%20horizon%20e%20poisoned%20reverse) |
+| R15 | annunci e timer | R13 | [Annunci periodici e triggered](07-rip-e-frr.md#Annunci%20periodici%20e%20triggered), [I timer](07-rip-e-frr.md#I%20timer%20—%20180%20e%20120%20secondi) |
+| R16 | percorsi a costo uguale e `offset-list` | R13 | [Percorsi a costo uguale](07-rip-e-frr.md#Percorsi%20a%20costo%20uguale) |
+| R17 | guasto e ripresa, misure | R15, R16 | capitolo 08 (da scrivere); oggi [Il guasto](07-rip-e-frr.md#Il%20guasto,%20con%20la%20configurazione%20definitiva) |
+| R18 | lettura modulo per modulo | R1–R17 | [Lettura guidata della codebase](09-codebase.md) |
+| R19 | apertura, demo narrata e domande | R18 | [Prova generale e orale](10-orale.md) |
 
 ---
 
-## Percorso essenziale (per arrivare pronto al 14 dicembre)
+## Mappa delle fonti per capitolo
 
-Circa 8–9 ore distribuite su una settimana, nell'ordine indicato. Il calendario giorno per giorno è nella [lezione 8](08-orale.md#7-piano-di-studio-fino-al-14-dicembre). Ogni lezione lunga (1, 3, 5, 6, 7) si apre con un riquadro **«Prima lettura»** che indica le sezioni da leggere subito e propone un esercizio lampo.
-
-1. **Saper avviare la demo da solo**
-   - [Che cos'è WSL2](01-ambiente.md#che-cosè-wsl2)
-   - [Network namespace e veth](01-ambiente.md#network-namespace-e-veth)
-   - [Preparazione del laboratorio](08-orale.md#2-preparazione-del-laboratorio-prima-che-entri-il-docente)
-2. **Il viaggio di un pacchetto**: tutta la [lezione 2](02-ethernet-ipv4.md), soprattutto [Il viaggio, tratto per tratto](02-ethernet-ipv4.md#il-viaggio-tratto-per-tratto) e [Che cosa cambia e che cosa resta](02-ethernet-ipv4.md#che-cosa-cambia-e-che-cosa-resta).
-3. **Il minimo di C per leggere il codice**
-   - [Byte order](03-c-per-reti.md#byte-order)
-   - [htons, ntohs, htonl, ntohl](03-c-per-reti.md#htons-ntohs-htonl-ntohl)
-   - [Socket AF_PACKET e SOCK_RAW](03-c-per-reti.md#socket-af_packet-e-sock_raw)
-   - [select](03-c-per-reti.md#select)
-4. **Avvio e smistamento**
-   - [La mappa delle chiamate all'avvio](04-avvio-e-frame.md#la-mappa-delle-chiamate-allavvio)
-   - [Il ciclo degli eventi](04-avvio-e-frame.md#il-ciclo-degli-eventi)
-   - [`handle_frame`: lo smistamento](04-avvio-e-frame.md#handle_frame-lo-smistamento)
-5. **L'inoltro**
-   - [Longest prefix match](05-inoltro.md#longest-prefix-match)
-   - [La distanza amministrativa: dove agisce davvero](05-inoltro.md#la-distanza-amministrativa-dove-agisce-davvero)
-   - [Il percorso di `forward_ip`](05-inoltro.md#il-percorso-di-forward_ip)
-   - [TTL e checksum incrementale](05-inoltro.md#ttl-e-checksum-incrementale)
-   - [Esempio con la cache ARP vuota](05-inoltro.md#esempio-con-la-cache-inizialmente-vuota-reale)
-6. **RIP**
-   - [L'idea distance vector](06-rip.md#lidea-distance-vector)
-   - [Da un annuncio alla tabella](06-rip.md#da-un-annuncio-alla-tabella-un-aggiornamento-reale)
-   - [Split horizon e poisoned reverse](06-rip.md#split-horizon-e-poisoned-reverse)
-   - [I timer](06-rip.md#i-timer-180-e-120-secondi)
-   - [Percorsi a costo uguale](06-rip.md#percorsi-a-costo-uguale)
-7. **Orale**: [apertura](08-orale.md#1-apertura-6090-secondi), [demo narrata](08-orale.md#3-la-demo-narrata-5-minuti), [i tre passaggi da spiegare a voce](08-orale.md#4-i-tre-passaggi-da-spiegare-a-voce), [versione con le figure](08-orale.md#5-versione-con-le-figure-se-il-laboratorio-non-parte), [domande di approfondimento](08-orale.md#6-domande-di-approfondimento).
-
-## Percorso completo (per padroneggiare tutti i moduli)
-
-Lezioni da 1 a 8 nell'ordine, per intero. Poi rileggi la [lezione 7](07-codebase.md) con ogni sorgente aperto accanto e, per ogni funzione della tabella, prova a spiegare a voce: che cosa riceve, che cosa modifica, chi la chiama, che cosa può andare storto e dove la vedi nella demo. Infine ripercorri l'[audit](../note/AUDIT.md) e verifica di saper spiegare ogni problema P1–P15 e la relativa correzione.
-
----
-
-## Mappa rapida: dal codice alla lezione
-
-| Sorgente | Lezione principale |
+| Capitolo | Lezioni del corso da cui parte |
 |---|---|
-| [`main.c`](../src/main.c) | [4](04-avvio-e-frame.md) |
-| [`config.c`](../src/config.c) | [4](04-avvio-e-frame.md#il-file-di-configurazione) |
-| [`netio.c`](../src/netio.c) | [3](03-c-per-reti.md#socket-af_packet-e-sock_raw), [4](04-avvio-e-frame.md#netio_open-apertura-di-uninterfaccia) |
-| [`common.h`](../src/common.h) | [3](03-c-per-reti.md), [7](07-codebase.md#commonh--il-vocabolario-comune) |
-| [`parse.c`](../src/parse.c) | [2](02-ethernet-ipv4.md#checksum), [5](05-inoltro.md#ttl-e-checksum-incrementale) |
-| [`rib.c`](../src/rib.c) | [5](05-inoltro.md#la-tabella-di-routing) |
-| [`forward.c`](../src/forward.c) | [5](05-inoltro.md#il-percorso-di-forward_ip) |
-| [`arp.c`](../src/arp.c) | [5](05-inoltro.md#arp-dal-next-hop-al-mac) |
-| [`icmp.c`](../src/icmp.c) | [5](05-inoltro.md#i-messaggi-icmp) |
-| [`ripd.c`](../src/ripd.c) | [6](06-rip.md) |
-| [`log.c`](../src/log.c) | [7](07-codebase.md#logch--i-messaggi-a-schermo) |
-| [`test/`](../test/topo.sh), [`Makefile`](../Makefile) | [1](01-ambiente.md), [7](07-codebase.md#il-materiale-intorno-al-codice) |
+| 00 | [M1 UD1 L1 Segnali](../../../M1_Tecniche_comunicazione_digitale/UD1/L1%20-%20Segnali.md) §1, §9 · [M1 UD2 L3 Ethernet](../../../M1_Tecniche_comunicazione_digitale/UD2/L3%20-%20Introduzione%20a%20Ethernet.md) §1, §6 · [M1 UD2 L4 Frame](../../../M1_Tecniche_comunicazione_digitale/UD2/L4%20-%20Ethernet%20–%20Frame%20e%20CSMA-CD.md) §1–§7 · [M1 UD2 L6 Switched Ethernet](../../../M1_Tecniche_comunicazione_digitale/UD2/L6%20-%20Switched%20Ethernet.md) §2, §4 · [M1 UD3 L1 ISO/OSI](../../../M1_Tecniche_comunicazione_digitale/UD3/L1%20-%20Data%20Link%20e%20Modello%20ISO%20OSI.md) §4 · [M1 UD4 L10 Router](../../../M1_Tecniche_comunicazione_digitale/UD4/L10%20-%20I%20router.md) §2–§5 · [M2 UD1 L2](../../../M2_Protocolli_rete_TCP_IP/UD1/L2%20-%20Protocolli%20del%20livello%20di%20rete.md) §4–§8 · [M2 UD2 L1 IP](../../../M2_Protocolli_rete_TCP_IP/UD2/L1%20-%20Internet%20Protocol%20%28IP%29.md) §1.4–§1.11 · [M2 UD2 L2](../../../M2_Protocolli_rete_TCP_IP/UD2/L2%20-%20Introduzione%20alla%20configurazione%20IP.md) §6 · [M2 UD2 L3 Complementi di IP](../../../M2_Protocolli_rete_TCP_IP/UD2/L3%20-%20Complementi%20di%20IP.md) §1–§5 · [M2 UD3 L1 Instradamento](../../../M2_Protocolli_rete_TCP_IP/UD3/L1%20-%20Introduzione%20all’instradamento%20IP.md) §1–§7 · recap [01](../../../M6_Recaps/RECAP_01_M1_Fisico_DataLink.md) e [02](../../../M6_Recaps/RECAP_02_M2_IP_routing_ARP_DHCP.md) |
+| 01 | [M1 UD3 L1](../../../M1_Tecniche_comunicazione_digitale/UD3/L1%20-%20Data%20Link%20e%20Modello%20ISO%20OSI.md) e [L2](../../../M1_Tecniche_comunicazione_digitale/UD3/L2%20-%20Il%20modello%20OSI%20semplificato.md) · [M2 UD1 L1](../../../M2_Protocolli_rete_TCP_IP/UD1/L1%20-%20Introduzione%20al%20livello%20di%20rete.md) · [M2 UD2 L1](../../../M2_Protocolli_rete_TCP_IP/UD2/L1%20-%20Internet%20Protocol%20%28IP%29.md) §1.1–§1.3 · [M2 UD3 L2 ICMP](../../../M2_Protocolli_rete_TCP_IP/UD3/L2%20-%20ICMP%20%28Internet%20Control%20Message%20Protocol%29.md) · [M2 UD3 L3 ARP](../../../M2_Protocolli_rete_TCP_IP/UD3/L3%20-%20Address%20Resolution%20Protocol%20%28ARP%29.md) · [M2 UD6 L1 UDP](../../../M2_Protocolli_rete_TCP_IP/UD6/L1%20-%20User%20Datagram%20Protocol%20%28UDP%29.md) e [L2](../../../M2_Protocolli_rete_TCP_IP/UD6/L2%20-%20UDP%20e%20TCP%20a%20confronto.md) · [M2 UD7 L1](../../../M2_Protocolli_rete_TCP_IP/UD7/L1%20-%20Richiami%20di%20instradamento%20statico.md), [L2](../../../M2_Protocolli_rete_TCP_IP/UD7/L2%20-%20Instradamento%20intradominio.md), [L3](../../../M2_Protocolli_rete_TCP_IP/UD7/L3%20-%20Da%20RIP%20a%20OSPF.md) · recap [03](../../../M6_Recaps/RECAP_03_M2_TCP_UDP.md) e [04](../../../M6_Recaps/RECAP_04_Routing_dinamico_IPv6_IPsec.md) · Sistemi Operativi: [SO1 M2 UD1 L1](../../../../2_Sistemi%20Operativi%201/M2_Architettura_dei_SO/UD1/L1%20-%20Funzioni%20di%20un%20sistema%20operativo.md), [L2](../../../../2_Sistemi%20Operativi%201/M2_Architettura_dei_SO/UD1/L2%20-%20Architetture%20dei%20sistemi%20operativi.md) §2, §12, [L4](../../../../2_Sistemi%20Operativi%201/M2_Architettura_dei_SO/UD1/L4%20-%20Interfacce%20dei%20Sistemi%20Operativi.md) §5–§7 · [SO1 M3 UD1 L1](../../../../2_Sistemi%20Operativi%201/M3_Gestione_Processore/UD1/L1%20-%20Concetto%20di%20processo.md) §3–§4 · [SO1 M3 UD4 L7](../../../../2_Sistemi%20Operativi%201/M3_Gestione_Processore/UD4/L7%20-%20Comunicazione%20con%20socket.md) · [SO2 M1 UD3 L1](../../../../3_Sistemi%20Operativi%202/M1_Gestione_memoria_centrale/UD3/L1%20-%20Concetti%20e%20tecniche%20fondamentali%20della%20memoria%20virtuale.md) |
+| 02 | [M4 UD1 L1](../../../M4_Tecniche_programmazione_distribuita/UD1/L1%20-%20Interfaccia%20di%20programmazione%20di%20TCP%20IP.md), [L2](../../../M4_Tecniche_programmazione_distribuita/UD1/L2%20-%20Creazione%20di%20un%20socket.md), [L4](../../../M4_Tecniche_programmazione_distribuita/UD1/L4%20-%20Funzioni%20di%20comunicazione%20via%20socket.md), [L5](../../../M4_Tecniche_programmazione_distribuita/UD1/L5/L5%20-%20Codifica%20degli%20indirizzi.md), [L6 Select](../../../M4_Tecniche_programmazione_distribuita/UD1/L6/L6%20-%20Select.md) · sorgenti `src/` e pagine di manuale Linux |
+| 03 | catture in [`relazione/cattura/`](../relazione/cattura/run1/02_pacchetto.txt) e sorgenti `src/parse.c`, `src/common.h` |
+| 04 | [SO1 M2 UD1 L2](../../../../2_Sistemi%20Operativi%201/M2_Architettura_dei_SO/UD1/L2%20-%20Architetture%20dei%20sistemi%20operativi.md) §8 (macchine virtuali) · [SO1 M2 UD1 L4](../../../../2_Sistemi%20Operativi%201/M2_Architettura_dei_SO/UD1/L4%20-%20Interfacce%20dei%20Sistemi%20Operativi.md) §3 (shell) · script `test/`, [`imunes/README.md`](../imunes/README.md) |
+| 05–09 | sorgenti, configurazioni e catture del progetto; per RIP anche [M2 UD7 L2](../../../M2_Protocolli_rete_TCP_IP/UD7/L2%20-%20Instradamento%20intradominio.md) e [L3](../../../M2_Protocolli_rete_TCP_IP/UD7/L3%20-%20Da%20RIP%20a%20OSPF.md) |
+| 10 | tutta la wiki e la [relazione](../relazione/relazione.md) |
 
-> **Nota sullo stato del progetto (7/12/2026, sera).** Le correzioni dell'audit sono state applicate: R4 è il percorso di riserva (`offset-list`), la demo è stata ripetuta due volte da zero con lo stesso risultato e le evidenze sono in [`relazione/cattura/`](../relazione/cattura/run1/riepilogo.txt). Le lezioni 2, 6 e 8 sono allineate a questi risultati. Alcune catture delle lezioni 2–5 risalgono alla mattina del 7/12 (stesso percorso via R2, valori di `id` e checksum diversi): sono autentiche e restano valide come esempi. Stato e punti aperti in [`note/STATO_LAVORI.md`](../note/STATO_LAVORI.md).
+---
+
+## Piano di studio in sette giorni
+
+Ogni giorno ha un obiettivo **verificabile**: alla fine della giornata devi saper fare la cosa indicata senza appunti. Se non ci riesci, il giorno dopo riparti da lì prima di andare avanti. Il piano assume tre o quattro ore al giorno; l'ultimo giorno è dedicato alla prova generale.
+
+| Giorno | Che cosa studiare | Obiettivo verificabile |
+|---|---|---|
+| 1 (lun 7 o mar 8) | [00](00-fondamenti-reti.md), sezioni 1–4, esercizi 2.1 e 3.1 | converti a mente `10.0.14.2` in binario; spieghi che cosa sono frame, MAC e switch e perché serve l'IP |
+| 2 | [00](00-fondamenti-reti.md), sezioni 5–8, tutte le domande finali | calcoli rete, broadcast e host di `10.0.34.2/30` su un foglio; racconti il viaggio del ping con la tabella «che cosa cambia» |
+| 3 | [01](01-protocolli-e-sistema.md) per intero | dici a voce, per Ethernet, IPv4, ARP, ICMP, UDP e TCP, che problema risolvono e dove compaiono nella demo; spieghi che cosa fa il kernel per crouter |
+| 4 | [02](02-c-per-reti.md) e capitolo 03 | dato `4500 0054 f89e 4000 4001 2843 …`, trovi a mano TTL, protocollo e lunghezza e scrivi la riga C che legge `tot_len` |
+| 5 | [04](04-laboratorio.md) con il laboratorio aperto, poi [05](05-avvio-e-frame.md) | avvii da solo la demo su WSL, mostri la RIB con `SIGUSR1` e indichi in `main.c` dove nasce ogni riga del log di avvio |
+| 6 | [06](06-inoltro.md), [07](07-rip-e-frr.md) e il guasto | segui su `forward.c` il ping dalla ricezione alla trasmissione; spieghi su `ripd.c` come la rotta via R2 entra nella tabella e perché R4 subentra |
+| 7 (dom 13) | [09](09-codebase.md) e [10](10-orale.md), due prove generali cronometrate | apertura in 90 secondi, demo narrata in 5 minuti, i tre passaggi A, B e C a voce con i file aperti |
+
+Lunedì mattina: solo la checklist del [capitolo 10](10-orale.md#8.%20Che%20cosa%20avere%20pronto%20lunedì%20mattina) e un'ultima esecuzione della demo.
+
+---
+
+## Percorso essenziale per l'orale
+
+Se il tempo stringe, queste sono le sezioni da non saltare, nell'ordine:
+
+1. **Il viaggio del pacchetto**: [00 §5](00-fondamenti-reti.md#%2A%2A5.%20Le%20sottoreti,%20prefisso%20e%20maschera%2A%2A), [00 §6](00-fondamenti-reti.md#%2A%2A6.%20Consegna%20diretta,%20gateway%20e%20next%20hop%2A%2A), [00 §7](00-fondamenti-reti.md#%2A%2A7.%20Il%20viaggio%20di%20un%20ping%20da%20pc1%20a%20pc2%2A%2A).
+2. **Il minimo di C**: [Byte order](02-c-per-reti.md#Byte%20order), [htons e ntohs](02-c-per-reti.md#htons,%20ntohs,%20htonl,%20ntohl), [Socket AF_PACKET](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW), [select](02-c-per-reti.md#select).
+3. **Avviare la demo**: [Network namespace e veth](04-laboratorio.md#Network%20namespace%20e%20veth), [preparazione del laboratorio](10-orale.md#2.%20Preparazione%20del%20laboratorio%20%28prima%20che%20entri%20il%20docente%29).
+4. **Avvio e smistamento**: [La mappa delle chiamate](05-avvio-e-frame.md#La%20mappa%20delle%20chiamate%20all'avvio), [Il ciclo degli eventi](05-avvio-e-frame.md#Il%20ciclo%20degli%20eventi), [handle_frame](05-avvio-e-frame.md#handle_frame%20—%20lo%20smistamento).
+5. **L'inoltro**: [Longest prefix match](06-inoltro.md#Longest%20prefix%20match), [La distanza amministrativa](06-inoltro.md#La%20distanza%20amministrativa%20—%20dove%20agisce%20davvero), [Il percorso di forward_ip](06-inoltro.md#Il%20percorso%20di%20forward_ip), [TTL e checksum](06-inoltro.md#TTL%20e%20checksum%20incrementale), [la cache ARP vuota](06-inoltro.md#Esempio%20con%20la%20cache%20inizialmente%20vuota%20%28reale%29).
+6. **RIP**: [L'idea distance vector](07-rip-e-frr.md#L'idea%20distance%20vector), [Da un annuncio alla tabella](07-rip-e-frr.md#Da%20un%20annuncio%20alla%20tabella%20—%20un%20aggiornamento%20reale), [Poisoned reverse](07-rip-e-frr.md#Split%20horizon%20e%20poisoned%20reverse), [I timer](07-rip-e-frr.md#I%20timer%20—%20180%20e%20120%20secondi), [Percorsi a costo uguale](07-rip-e-frr.md#Percorsi%20a%20costo%20uguale).
+7. **Orale**: [apertura](10-orale.md#1.%20Apertura%20%2860–90%20secondi%29), [demo narrata](10-orale.md#3.%20La%20demo%20narrata%20%285%20minuti%29), [i tre passaggi](10-orale.md#4.%20I%20tre%20passaggi%20da%20spiegare%20a%20voce), [versione con le figure](10-orale.md#5.%20Versione%20con%20le%20figure%20%28se%20il%20laboratorio%20non%20parte%29), [domande](10-orale.md#6.%20Domande%20di%20approfondimento).
+
+---
+
+## Dal codice al capitolo
+
+| Sorgente | Capitolo principale |
+|---|---|
+| [`main.c`](../src/main.c) | [05](05-avvio-e-frame.md), [09](09-codebase.md#main.c%20—%20l'orchestratore) |
+| [`config.c`](../src/config.c) | [05](05-avvio-e-frame.md#Il%20file%20di%20configurazione) |
+| [`netio.c`](../src/netio.c) | [02](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW), [05](05-avvio-e-frame.md#netio_open%20—%20apertura%20di%20un'interfaccia) |
+| [`common.h`](../src/common.h) | [02](02-c-per-reti.md#Sovrapporre%20una%20struct%20ai%20byte), [09](09-codebase.md#common.h%20—%20il%20vocabolario%20comune) |
+| [`parse.c`](../src/parse.c) | [01](01-protocolli-e-sistema.md#%2A%2A4.4.%20Il%20checksum%20Internet%2A%2A), [06](06-inoltro.md#TTL%20e%20checksum%20incrementale) |
+| [`rib.c`](../src/rib.c) | [06](06-inoltro.md#La%20tabella%20di%20routing) |
+| [`forward.c`](../src/forward.c) | [06](06-inoltro.md#Il%20percorso%20di%20forward_ip) |
+| [`arp.c`](../src/arp.c) | [06](06-inoltro.md#ARP%20—%20dal%20next%20hop%20al%20MAC) |
+| [`icmp.c`](../src/icmp.c) | [06](06-inoltro.md#I%20messaggi%20ICMP) |
+| [`ripd.c`](../src/ripd.c) | [07](07-rip-e-frr.md) |
+| [`log.c`](../src/log.c) | [09](09-codebase.md#log.c%2Fh%20—%20i%20messaggi%20a%20schermo) |
+| [`test/`](../test/topo.sh), [`Makefile`](../Makefile) | [04](04-laboratorio.md), [09](09-codebase.md#Il%20materiale%20intorno%20al%20codice) |
+
+---
+
+## Stato della ricostruzione
+
+La wiki è in ricostruzione da lunedì 7/12/2026 sera. Il capitolo 00 è completo; gli altri capitoli sono stati rinominati nell'ordine definitivo e restano leggibili con il contenuto precedente finché non vengono riscritti. Lo stato aggiornato, le decisioni e il prossimo passo sono in [`note/STATO_LAVORI.md`](../note/STATO_LAVORI.md). Per verificare link e ancore dopo ogni modifica: `python note/verifica_wiki.py`.

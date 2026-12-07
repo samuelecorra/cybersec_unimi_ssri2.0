@@ -8,11 +8,77 @@ Ultimo aggiornamento: **7 dicembre 2026, sera** (versione pubblicata su GitHub).
 |---|---|
 | Relazione (Markdown) | [`relazione/relazione.md`](../relazione/relazione.md) |
 | Relazione (PDF, 18 pagine A4) | [`relazione/relazione.pdf`](../relazione/relazione.pdf) |
-| Scaletta orale | [`wiki/08-orale.md`](../wiki/08-orale.md) |
-| Wiki (indice e percorso essenziale) | [`wiki/README.md`](../wiki/README.md) |
+| Scaletta orale | [`wiki/10-orale.md`](../wiki/10-orale.md) |
+| Wiki (indice, grafo dei prerequisiti, piano di sette giorni) | [`wiki/README.md`](../wiki/README.md) |
 | Evidenze della demo | [`relazione/cattura/`](../relazione/cattura/run1/riepilogo.txt): `run1/`, `run2/`, `misure_guasto.txt`, `statico.txt`, `robustezza.txt` |
 | Audit (con lo stato delle correzioni in testa) | [`AUDIT.md`](AUDIT.md) |
 
+## Ricostruzione della wiki come corso completo (in corso dal 7/12 sera)
+
+**Obiettivo.** Trasformare la wiki in un corso di sette giorni che parte dalle basi di reti e arriva alla codebase, ricucendo le lezioni di Reti e di Sistemi Operativi già presenti nel repository. Il codice, la topologia, la demo e la relazione **non** cambiano: sono fonti da leggere.
+
+**Branch:** `reti/crouter-wiki-corso`, da `main` a `1d797ea`. Ogni blocco coerente viene salvato con commit e push, poi PR con il check «Build and validate» e squash merge. Dopo ogni merge il branch si ricrea da `origin/main`.
+
+### Nuova struttura e corrispondenza con i vecchi file
+
+| Nuovo file | Origine | Stato |
+|---|---|---|
+| `00-fondamenti-reti.md` | nuovo; assorbe la parte concettuale di `02-ethernet-ipv4.md` e le definizioni utili di `00-glossario.md` | **completo** (blocco 1) |
+| `01-protocolli-e-sistema.md` | nuovo; ingloba header IPv4, TTL, checksum, ICMP e TTL scaduto dalla vecchia lezione 2 | **completo** (blocco 2) |
+| `02-c-per-reti.md` | `03-c-per-reti.md` rinominato | da ampliare |
+| `03-esercizi-byte.md` | — | da scrivere |
+| `04-laboratorio.md` | `01-ambiente.md` rinominato | da ampliare (IMUNES nella VM) |
+| `05-avvio-e-frame.md` | `04-avvio-e-frame.md` | da rivedere |
+| `06-inoltro.md` | `05-inoltro.md` | da rivedere |
+| `07-rip-e-frr.md` | `06-rip.md` | da rivedere |
+| `08-demo-e-guasto.md` | — (oggi il guasto è in `07`, la demo narrata in `10`) | da scrivere |
+| `09-codebase.md` | `07-codebase.md` | da rivedere |
+| `10-orale.md` | `08-orale.md` | da rivedere; il vecchio piano di studio rimanda ora a quello dell'indice |
+| `README.md` | riscritto: capitoli e stato, tronco e rami, **grafo dei prerequisiti** (tabelle F, P, S, C, E, L, R con link alle sezioni), mappa delle fonti, piano di sette giorni, percorso essenziale, codice → capitolo | completo per la struttura attuale |
+
+`00-glossario.md` e `02-ethernet-ipv4.md` sono stati rimossi; tutti i link che vi puntavano sono stati reindirizzati alla sezione che ora introduce il concetto.
+
+### Decisioni
+
+- **Ancore in formato Obsidian.** Obsidian risolve `file.md#ancora` confrontando l'ancora con il **testo letterale** del titolo, non con lo «slug» di GitHub (`#mio-titolo`). Quasi tutti i link della vecchia wiki erano slug e in Obsidian non portavano alla sezione. Ora i link usano il titolo con gli spazi codificati (`#Il%20next%20hop`, parentesi come `%28 %29`, barra come `%2F`). Nel sito del repository il link apre il capitolo giusto ma non scorre alla sezione, come già prima.
+- **Titoli e riquadri secondo AGENTS.md** (richiesta della review Codex sulla PR #56): titoli dei capitoli riscritti `### **N. Titolo**` e `#### **N.M. Titolo**`, riquadri con i marcatori 📌 ⚠️ 💡 ✅. Le soluzioni degli esercizi restano callout `> [!success] Soluzione` (convenzione della PR #55, richiesta esplicitamente); «Dal corso» ed «Esercizio» sono paragrafi normali. Niente `<details>`. Applicato ai capitoli 00 e 01; gli altri si convertono quando vengono riscritti.
+- **Ancore con il testo letterale del titolo, asterischi compresi** (`#%2A%2A1.%20Titolo%2A%2A`): funzionano sia se Obsidian confronta il titolo così com'è sia se ne toglie la formattazione. Niente apici inversi né «: » nei titoli. I titoli esistenti sono stati normalizzati (`` `handle_frame`: lo smistamento `` → `handle_frame — lo smistamento`).- **Figure al posto dei disegni ASCII** quando esistono: la topologia usa `../relazione/img/00_topologia.png`, servita da R2 sul sito.
+- **Fonti del corso** linkate con `%20` (convenzione prevalente nel repository) e citate per paragrafo (§).
+- **`manifest.json`** (radice del repository) non viene rigenerato: è un inventario fermo a settembre, il viewer non lo usa (l'albero è costruito al volo da `vite-plugin-lessons.js`) e rigenerarlo porterebbe nel diff mesi di modifiche estranee.
+- I numeri nelle etichette dei link sono stati aggiornati («lezione 5» → «capitolo 06») in wiki, relazione e note.
+
+### Fonti usate per il capitolo 00
+
+M1 UD1 L1, M1 UD2 L3–L4–L6, M1 UD3 L1, M1 UD4 L8 e L10, M2 UD1 L2, M2 UD2 L1–L3, M2 UD3 L1, RECAP 01 e 02; catture `relazione/cattura/run1/` (`00_stato_iniziale`, `01_convergenza`, `02_dataplane`, `02_pacchetto`); `test/topo.sh`, `conf/r1.conf`. Integrazioni segnalate nel testo: bit «amministrato localmente» dei MAC (IEEE 802), preambolo e CRC invisibili ai socket `AF_PACKET` (`packet(7)`), numerazione binaria da zero.
+
+### Verifiche del blocco 1
+
+- `python note/verifica_wiki.py`: tutti i link relativi del progetto puntano a file esistenti (o a immagini e PDF registrati su R2 in `src/data/r2-assets.json`, così il controllo passa anche su un clone pulito) e tutte le ancore verso `.md` coincidono con un titolo del file di destinazione (0 problemi).
+- Analisi di tutti i capitoli con i plugin del sito (remark-gfm, remark-math, remarkCallouts): 0 nodi HTML, callout riconosciuti, tabelle valide.
+- Capitolo 00 aperto nel viewer del repository (`npx vite`, route `#/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/wiki/00-fondamenti-reti.md`): titoli, callout, tabelle e figura della topologia mostrati correttamente.
+- **Obsidian non verificato a vista** (Computer Use non disponibile in modalità autonoma). Prova manuale di 30 secondi: in Obsidian apri `wiki/README.md`, clicca nel grafo il link di F12 «L'AND bit a bit» e controlla che si apra il capitolo 00 alla sezione giusta.
+
+### Fonti usate per il capitolo 01 (blocco 2)
+
+M1 UD3 L1–L2, M2 UD1 L1, M2 UD2 L1 e L3, M2 UD3 L1–L4, M2 UD6 L1–L2, M2 UD7 L1–L3, RECAP 02–04; Sistemi Operativi 1 M2 UD1 L1, L2, L4, M3 UD1 L1, M3 UD4 L7; Sistemi Operativi 2 M1 UD3 L1. Codice: `main.c` (`handle_frame`), `ripd.c` (`send_packet`: TTL 1 in multicast, 64 in unicast; UDP 520), `netio.c`, `icmp.c` (eccezioni RFC 1122), `parse.c`, `common.h`; `test/topo.sh` (inoltro del kernel abilitato solo su R2–R4), `conf/frr/*`; catture `run1/01_convergenza`, `02_pacchetto`, `03_rip_tcpdump`, `05_icmp_http`, `06_coda_arp`. Integrazioni segnalate: pseudo-header UDP (RFC 768), MAC multicast `01:00:5e` (RFC 1112), FRR e la metrica 20 delle rotte installate da zebra (documentazione e issue FRR #4034, #14656).
+
+Verificati prima di scriverli: checksum dell'header reale ricalcolato (`0x2843`, poi `0x2943` con TTL 63); `ip_forward` vale 0 in un namespace nuovo (prova in WSL); crouter **non** verifica il checksum UDP dei RIP ricevuti (lo calcola solo in uscita), e il testo lo dice.
+
+### Prossimo passo preciso
+
+Blocco 3: riscrivere e ampliare `02-c-per-reti.md` e scrivere `03-esercizi-byte.md`.
+
+- **02:** applicare titoli `### **N. …**` e marcatori come in 00 e 01. Per ogni macro, costante, tipo, funzione di libreria o API di rete usata in `src/` servono: header di origine, scopo, argomenti, valore restituito, effetti ed errori pertinenti, con un esempio piccolo prima della chiamata reale del router. Inventario di partenza:
+  - socket: `socket`, `bind`, `ioctl` (`SIOCGIFINDEX`, `SIOCGIFHWADDR`), `setsockopt` (`PACKET_ADD_MEMBERSHIP`), `recvfrom` (`MSG_DONTWAIT`, `PACKET_OUTGOING`), `send`, `select` con `FD_*`;
+  - segnali e tempo: `signal`, `gettimeofday`, `localtime_r`, `time`, `srand`/`rand`, `clock_gettime`;
+  - conversioni e stringhe: `htons`/`ntohs`/`htonl`/`ntohl`, `inet_pton`/`inet_ntop`, `memcpy`/`memset`/`memcmp`, `snprintf`, `strerror`/`errno`, `fopen`/`fgets`/`sscanf`;
+  - macro: `IN_MULTICAST`.
+
+  In fondo al capitolo va un indice dal simbolo alla sezione.
+- **03:** due esercizi guidati, ragionamento prima della soluzione: (a) trovare i byte di un campo nel dump reale di `02_pacchetto.txt` e nel Response RIP di `03_rip_tcpdump.txt`; (b) seguire un valore in memoria fino al risultato di una funzione (per esempio `ipv4_ttl_dec` o `rib_lookup`).
+- Poi aggiornare nel grafo dell'indice le righe C1–C9 ed E1 e la tabella dei capitoli; rieseguire `python note/verifica_wiki.py` e il controllo di resa.
+
+Blocchi successivi: 4) `04-laboratorio` (host/guest, WSL2 contro VirtualBox, clone canonico, IMUNES con il collaudo del 7/12); 5) `05`–`07` rivisti in ordine causale, con le definizioni già date in 00 e 01 sostituite da rimandi; nuovo `08-demo-e-guasto`; 6) `09` e `10`, piano di sette giorni rifinito, verifica finale.
 ## Punti con il docente
 
 1. **Ammissibilità della variante** — chiuso. La scheda ufficiale dell'insegnamento ammette progetti «proposti dal docente o dallo studente», e il perimetro era già stato discusso con il docente. Nella relazione crouter è descritto come variante in userspace con interoperabilità FRRouting.

@@ -1,8 +1,8 @@
-# Lezione 5 — Come il router decide e inoltra
+# Capitolo 06 — Come il router decide e inoltra
 
-[← Indice](README.md) · Prerequisiti: [lezione 2](02-ethernet-ipv4.md), [lezione 4](04-avvio-e-frame.md) · Tempo: ~120 min
+[← Indice](README.md) · Prerequisiti: [capitolo 00](00-fondamenti-reti.md), [capitolo 05](05-avvio-e-frame.md) · Tempo: ~120 min
 
-> **Prima lettura (40 minuti):** [Longest prefix match](#longest-prefix-match) → [Il percorso di `forward_ip`](#il-percorso-di-forward_ip) → [Scelta del next hop](#scelta-del-next-hop) → [TTL e checksum incrementale](#ttl-e-checksum-incrementale) → [ARP: dal next hop al MAC](#arp-dal-next-hop-al-mac). Distanza amministrativa e ICMP alla seconda lettura.
+> **Prima lettura (40 minuti):** [Longest prefix match](#Longest%20prefix%20match) → [Il percorso di `forward_ip`](#Il%20percorso%20di%20forward_ip) → [Scelta del next hop](#Scelta%20del%20next%20hop) → [TTL e checksum incrementale](#TTL%20e%20checksum%20incrementale) → [ARP: dal next hop al MAC](#ARP%20—%20dal%20next%20hop%20al%20MAC). Distanza amministrativa e ICMP alla seconda lettura.
 >
 > **Esercizio lampo.** Pacchetto da pc1 per `10.0.4.100`. Con la tabella della demo, scrivi: la rotta scelta, il next hop, l'interfaccia di uscita, il MAC sorgente e il MAC di destinazione del frame in uscita, e la funzione che scrive ciascuno dei due MAC.
 
@@ -38,7 +38,7 @@ struct rib_entry {
 };
 ```
 
-Gli ultimi tre campi servono a RIP ([lezione 6](06-rip.md)). Per l'inoltro contano `prefix`, `prefix_len`, `next_hop`, `ifidx` e `metric`.
+Gli ultimi tre campi servono a RIP ([capitolo 07](07-rip-e-frr.md)). Per l'inoltro contano `prefix`, `prefix_len`, `next_hop`, `ifidx` e `metric`.
 
 La tabella reale dopo la convergenza (dump con `SIGUSR1`, 7/12/2026, percorso via R2):
 
@@ -58,9 +58,9 @@ destinazione         next-hop        dev    met  org  eta'
 
 | Lettera | Origine | Da dove arriva | Next hop |
 |---|---|---|---|
-| `C` | **connessa** | dalla configurazione delle interfacce, all'avvio ([lezione 4](04-avvio-e-frame.md#le-rotte-iniziali)) | `-` (0): la destinazione è sul cavo |
+| `C` | **connessa** | dalla configurazione delle interfacce, all'avvio ([capitolo 05](05-avvio-e-frame.md#Le%20rotte%20iniziali)) | `-` (0): la destinazione è sul cavo |
 | `S` | **statica** | dalle righe `static … via …` della configurazione | il gateway scritto a mano |
-| `R` | **RIP** | dagli annunci dei vicini ([lezione 6](06-rip.md)) | il vicino che l'ha annunciata |
+| `R` | **RIP** | dagli annunci dei vicini ([capitolo 07](07-rip-e-frr.md)) | il vicino che l'ha annunciata |
 
 Le funzioni che modificano la tabella sono due:
 
@@ -101,7 +101,7 @@ struct rib_entry *rib_lookup(uint32_t dst)
 - **Riceve**: l'indirizzo di destinazione, in network byte order.
 - **Restituisce**: un puntatore alla voce migliore, oppure `NULL` se nessuna rotta contiene la destinazione.
 - **Salta**: gli slot vuoti e le rotte a metrica 16 (in cancellazione RIP: esistono ancora in tabella ma non si usano per inoltrare).
-- **Test di appartenenza**: `dst & maschera == prefisso`, lo stesso AND della [lezione 2](02-ethernet-ipv4.md#indirizzi-ip-subnet-e-prefissi).
+- **Test di appartenenza**: `dst & maschera == prefisso`, lo stesso AND della [capitolo 00](00-fondamenti-reti.md#%2A%2A5.%20Le%20sottoreti,%20prefisso%20e%20maschera%2A%2A).
 
 ### Esempio con due prefissi candidati
 
@@ -124,7 +124,7 @@ Pacchetto per `10.0.4.100`:
 
 Vince `10.0.4.0/24` via R2: è più specifica, anche se la statica è «più fidata». Un pacchetto per `10.0.99.1`, invece, è contenuto solo da `10.0.0.0/8` e quindi va verso R4. **La lunghezza del prefisso conta più dell'origine.**
 
-## La distanza amministrativa: dove agisce davvero
+## La distanza amministrativa — dove agisce davvero
 
 Il codice contiene anche due criteri di spareggio a parità di lunghezza: la **distanza amministrativa** (tabella `dist[] = {0, 1, 120}` per connessa, statica, RIP, valori in stile Cisco) e poi la metrica. Qui c'è un punto sottile, da capire bene perché è una domanda trabocchetto possibile.
 
@@ -143,13 +143,13 @@ Quando un vicino annuncia una rete che crouter ha già come connessa o statica, 
 
 > **Risposta pronta per l'orale.** «La distanza amministrativa è implementata nel filtro di `process_entry`: RIP non può sovrascrivere una rotta connessa o statica. Il confronto in `rib_lookup` è una generalizzazione difensiva che, con una voce per prefisso, non scatta mai. Lo terrei solo se un giorno permettessi più voci per lo stesso prefisso.» (Audit, problema P6.)
 
-### Perché un array e non un albero?
+### Perché un array e non un albero
 
 Il lookup è **lineare**: 128 confronti per pacchetto. Con le 6 rotte della demo è irrilevante. I router veri usano strutture ad albero (*trie*) per avere un costo proporzionale ai 32 bit dell'indirizzo invece che al numero di rotte. Per crouter è una possibile estensione, non un difetto: la scelta privilegia la leggibilità.
 
 ---
 
-## Il percorso di `forward_ip`
+## Il percorso di forward_ip
 
 [`forward_ip`](../src/forward.c#L16) riceve il router, l'interfaccia d'ingresso, il frame e la sua lunghezza. Il pacchetto è già stato validato da `ipv4_valid`. Non restituisce nulla: alla fine il pacchetto è stato trasmesso, accodato oppure scartato con un ICMP d'errore.
 
@@ -221,7 +221,7 @@ ih->checksum = htons((uint16_t)~sum);           /* complementa e riscrivi     */
 
 ### Il conto a mano sui byte veri
 
-Dalla cattura del 7/12/2026 ([lezione 2](02-ethernet-ipv4.md#lheader-ipv4)): in ingresso TTL `0x40`, protocollo `0x01`, checksum `0xca05`.
+Dalla cattura del 7/12/2026 ([capitolo 01](01-protocolli-e-sistema.md#%2A%2A4.2.%20L'header%20IPv4%20campo%20per%20campo%2A%2A)): in ingresso TTL `0x40`, protocollo `0x01`, checksum `0xca05`.
 
 | Passo | Valore |
 |---|---|
@@ -249,7 +249,7 @@ Si scrivono in due momenti diversi perché il secondo potrebbe non essere ancora
 
 ---
 
-## ARP: dal next hop al MAC
+## ARP — dal next hop al MAC
 
 [`arp_output`](../src/arp.c#L179) riceve il frame già pronto (manca solo il MAC di destinazione), l'interfaccia di uscita e l'IP del next hop:
 
@@ -315,7 +315,7 @@ Il ping non perde neanche un pacchetto: l'attesa dura meno di un millisecondo.
 
 ## I messaggi ICMP
 
-### Echo Reply: il ping verso il router
+### Echo Reply — il ping verso il router
 
 [`icmp_input`](../src/icmp.c#L11) gestisce un Echo Request diretto a un IP di crouter. Verifica il checksum ICMP e poi costruisce la risposta **riscrivendo lo stesso frame**:
 
@@ -326,7 +326,7 @@ Il ping non perde neanche un pacchetto: l'attesa dura meno di un millisecondo.
 
 Il contenuto (identificatore, numero di sequenza, dati) resta identico, come vuole la RFC 792: è così che `ping` abbina risposta e richiesta. Nella demo: `ping 10.0.1.1` → `64 bytes from 10.0.1.1: icmp_seq=1 ttl=64`.
 
-### Errori: Time Exceeded, Net Unreachable, Port Unreachable
+### Errori — Time Exceeded, Net Unreachable, Port Unreachable
 
 [`icmp_send_error`](../src/icmp.c#L62) costruisce un messaggio **nuovo** in un buffer locale:
 
