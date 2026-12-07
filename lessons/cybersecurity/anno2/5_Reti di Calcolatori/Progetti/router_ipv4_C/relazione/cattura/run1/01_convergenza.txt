@@ -1,0 +1,36 @@
+### Log di avvio di crouter (righe INFO):
+17:17:20.865 [INFO] crouter in avvio: 3 interfacce, 0 rotte statiche (pid 678)
+17:17:20.888 [INFO] interfaccia eth1: ifindex=39 mac=02:00:00:01:00:01 ip=10.0.1.1/24 [rip]
+17:17:20.912 [INFO] interfaccia eth2: ifindex=42 mac=02:00:00:01:00:02 ip=10.0.12.1/30 [rip]
+17:17:20.928 [INFO] interfaccia eth3: ifindex=44 mac=02:00:00:01:00:03 ip=10.0.14.1/30 [rip]
+17:17:20.928 [INFO] RIB: + 10.0.1.0/24 via - dev eth1 metrica 1 [C]
+17:17:20.928 [INFO] RIB: + 10.0.12.0/30 via - dev eth2 metrica 1 [C]
+17:17:20.928 [INFO] RIB: + 10.0.14.0/30 via - dev eth3 metrica 1 [C]
+17:17:20.928 [INFO] RIP: request iniziale su eth1
+17:17:20.928 [INFO] RIP: request iniziale su eth2
+17:17:20.928 [INFO] RIP: request iniziale su eth3
+17:17:20.928 [INFO] RIB: + 10.0.4.0/24 via 10.0.12.2 dev eth2 metrica 3 [R]
+17:17:20.928 [INFO] RIB: + 10.0.23.0/30 via 10.0.12.2 dev eth2 metrica 2 [R]
+17:17:20.928 [INFO] RIB: + 10.0.34.0/30 via 10.0.12.2 dev eth2 metrica 3 [R]
+17:17:21.930 [INFO] RIP: triggered update inviato
+
+### rotta 10.0.4.0/24 via R2 appresa dopo 0.2 s dall'avvio;
+### rotta di ritorno 10.0.1.0/24 via R2 presente su R3 dopo 1.2 s
+
+### RIB di crouter (kill -USR1):
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth1   1    C    -
+10.0.12.0/30         -               eth2   1    C    -
+10.0.14.0/30         -               eth3   1    C    -
+10.0.4.0/24          10.0.12.2       eth2   3    R    1s
+10.0.23.0/30         10.0.12.2       eth2   2    R    1s
+10.0.34.0/30         10.0.12.2       eth2   3    R    1s
+===============================================================
+$ ip netns exec r2 ip route           # ora R2 conosce la LAN di pc1 grazie a crouter
+10.0.1.0/24 nhid 9 via 10.0.12.1 dev eth0 proto rip metric 20 
+10.0.4.0/24 nhid 6 via 10.0.23.2 dev eth1 proto rip metric 20 
+10.0.12.0/30 dev eth0 proto kernel scope link src 10.0.12.2 
+10.0.14.0/30 nhid 9 via 10.0.12.1 dev eth0 proto rip metric 20 
+10.0.23.0/30 dev eth1 proto kernel scope link src 10.0.23.1 
+10.0.34.0/30 nhid 6 via 10.0.23.2 dev eth1 proto rip metric 20 

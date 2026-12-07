@@ -1,0 +1,34 @@
+### Modalita' statica: bash test/run_static.sh (2026-12-07 17:25)
+rotte statiche di ritorno verso 10.0.1.0/24 aggiunte su r2/r3/r4
+crouter avviato in modalità statica (pid 660)
+$ grep "RIB: +\|RIP" /tmp/crouter.log
+17:25:45.955 [INFO] RIB: + 10.0.1.0/24 via - dev eth1 metrica 1 [C]
+17:25:45.955 [INFO] RIB: + 10.0.12.0/30 via - dev eth2 metrica 1 [C]
+17:25:45.955 [INFO] RIB: + 10.0.14.0/30 via - dev eth3 metrica 1 [C]
+17:25:45.955 [INFO] RIB: + 10.0.4.0/24 via 10.0.12.2 dev eth2 metrica 1 [S]
+17:25:45.955 [INFO] RIB: + 10.0.23.0/30 via 10.0.12.2 dev eth2 metrica 1 [S]
+17:25:45.955 [INFO] RIB: + 10.0.34.0/30 via 10.0.14.2 dev eth3 metrica 1 [S]
+17:25:45.955 [INFO] RIP disabilitato (nessuna interfaccia con opzione rip)
+$ ip netns exec r2 ip route show 10.0.1.0/24
+10.0.1.0/24 via 10.0.12.1 dev eth0 
+$ ip netns exec pc1 ping -c 3 10.0.4.100
+64 bytes from 10.0.4.100: icmp_seq=1 ttl=61 time=0.223 ms
+64 bytes from 10.0.4.100: icmp_seq=2 ttl=61 time=0.186 ms
+64 bytes from 10.0.4.100: icmp_seq=3 ttl=61 time=0.117 ms
+3 packets transmitted, 3 received, 0% packet loss, time 2060ms
+$ ip netns exec pc1 traceroute -n 10.0.4.100
+ 1  10.0.1.1  0.089 ms
+ 2  10.0.12.2  0.227 ms
+ 3  10.0.23.2  0.262 ms
+ 4  10.0.4.100  0.267 ms
+
+### Ritorno alla modalita' RIP: bash test/run_rip.sh
+rotte statiche di ritorno rimosse da r2/r3/r4
+crouter avviato con RIP (pid 682)
+$ ip netns exec r2 ip route show 10.0.1.0/24     # ora appresa via RIP (proto rip)
+10.0.1.0/24 nhid 11 via 10.0.12.1 dev eth0 proto rip metric 20 
+$ ip netns exec pc1 ping -c 3 10.0.4.100
+64 bytes from 10.0.4.100: icmp_seq=1 ttl=61 time=0.171 ms
+64 bytes from 10.0.4.100: icmp_seq=2 ttl=61 time=0.136 ms
+64 bytes from 10.0.4.100: icmp_seq=3 ttl=61 time=0.173 ms
+3 packets transmitted, 3 received, 0% packet loss, time 2076ms

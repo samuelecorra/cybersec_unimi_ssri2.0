@@ -23,15 +23,15 @@ graph topo {
     R3 [shape=ellipse, style="filled", fillcolor="#dfe7ee", color="#8aa2b4",
         label="R3\nFRR"];
     R4 [shape=ellipse, style="filled", fillcolor="#dfe7ee", color="#8aa2b4",
-        label="R4\nFRR"];
+        label="R4\nFRR\n(riserva, offset +1)"];
 
     // LAN di estremità
     pc1 -- R1 [label="10.0.1.0/24"];
     R3  -- pc2 [label="10.0.4.0/24"];
 
-    // Nucleo con cammino ridondante: R1-R2-R3 e R1-R4-R3
-    R1 -- R2 [label="10.0.12.0/30"];
-    R2 -- R3 [label="10.0.23.0/30"];
-    R1 -- R4 [label="10.0.14.0/30"];
-    R4 -- R3 [label="10.0.34.0/30"];
+    // Nucleo: cammino principale R1-R2-R3 (blu), riserva R1-R4-R3 (tratteggio)
+    R1 -- R2 [label="10.0.12.0/30", penwidth=2.4, color="#2f80b8"];
+    R2 -- R3 [label="10.0.23.0/30", penwidth=2.4, color="#2f80b8"];
+    R1 -- R4 [label="10.0.14.0/30", style=dashed];
+    R4 -- R3 [label="10.0.34.0/30", style=dashed];
 }

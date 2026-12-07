@@ -1,0 +1,55 @@
+tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+17:17:30.733225 IP (tos 0xc0, ttl 1, id 47542, offset 0, flags [DF], proto UDP (17), length 52)
+    10.0.12.2.520 > 224.0.0.9.520: [udp sum ok] 
+	RIPv2, Request, length: 24, routes: 1 or less
+	  AFI 0,         0.0.0.0/0 , tag 0x0000, metric: 16, next-hop: self
+	0x0000:  0102 0000 0000 0000 0000 0000 0000 0000
+	0x0010:  0000 0000 0000 0010
+17:17:30.733318 IP (tos 0xc0, ttl 64, id 4105, offset 0, flags [none], proto UDP (17), length 152)
+    10.0.12.1.520 > 10.0.12.2.520: [udp sum ok] 
+	RIPv2, Response, length: 124, routes: 6 or less
+	  AFI IPv4,        10.0.1.0/24, tag 0x0000, metric: 1, next-hop: self
+	  AFI IPv4,       10.0.12.0/30, tag 0x0000, metric: 16, next-hop: self
+	  AFI IPv4,       10.0.14.0/30, tag 0x0000, metric: 1, next-hop: self
+	  AFI IPv4,        10.0.4.0/24, tag 0x0000, metric: 16, next-hop: self
+	  AFI IPv4,       10.0.23.0/30, tag 0x0000, metric: 16, next-hop: self
+	  AFI IPv4,       10.0.34.0/30, tag 0x0000, metric: 16, next-hop: self
+	0x0000:  0202 0000 0002 0000 0a00 0100 ffff ff00
+	0x0010:  0000 0000 0000 0001 0002 0000 0a00 0c00
+	0x0020:  ffff fffc 0000 0000 0000 0010 0002 0000
+	0x0030:  0a00 0e00 ffff fffc 0000 0000 0000 0001
+	0x0040:  0002 0000 0a00 0400 ffff ff00 0000 0000
+	0x0050:  0000 0010 0002 0000 0a00 1700 ffff fffc
+	0x0060:  0000 0000 0000 0010 0002 0000 0a00 2200
+	0x0070:  ffff fffc 0000 0000 0000 0010
+17:17:40.737530 IP (tos 0xc0, ttl 1, id 48724, offset 0, flags [DF], proto UDP (17), length 92)
+    10.0.12.2.520 > 224.0.0.9.520: [udp sum ok] 
+	RIPv2, Response, length: 64, routes: 3 or less
+	  AFI IPv4,        10.0.4.0/24, tag 0x0000, metric: 2, next-hop: self
+	  AFI IPv4,       10.0.23.0/30, tag 0x0000, metric: 1, next-hop: self
+	  AFI IPv4,       10.0.34.0/30, tag 0x0000, metric: 2, next-hop: self
+	0x0000:  0202 0000 0002 0000 0a00 0400 ffff ff00
+	0x0010:  0000 0000 0000 0002 0002 0000 0a00 1700
+	0x0020:  ffff fffc 0000 0000 0000 0001 0002 0000
+	0x0030:  0a00 2200 ffff fffc 0000 0000 0000 0002
+17:17:51.958199 IP (tos 0xc0, ttl 1, id 4107, offset 0, flags [none], proto UDP (17), length 152)
+    10.0.12.1.520 > 224.0.0.9.520: [udp sum ok] 
+	RIPv2, Response, length: 124, routes: 6 or less
+	  AFI IPv4,        10.0.1.0/24, tag 0x0000, metric: 1, next-hop: self
+	  AFI IPv4,       10.0.12.0/30, tag 0x0000, metric: 16, next-hop: self
+	  AFI IPv4,       10.0.14.0/30, tag 0x0000, metric: 1, next-hop: self
+	  AFI IPv4,        10.0.4.0/24, tag 0x0000, metric: 16, next-hop: self
+	  AFI IPv4,       10.0.23.0/30, tag 0x0000, metric: 16, next-hop: self
+	  AFI IPv4,       10.0.34.0/30, tag 0x0000, metric: 16, next-hop: self
+	0x0000:  0202 0000 0002 0000 0a00 0100 ffff ff00
+	0x0010:  0000 0000 0000 0001 0002 0000 0a00 0c00
+	0x0020:  ffff fffc 0000 0000 0000 0010 0002 0000
+	0x0030:  0a00 0e00 ffff fffc 0000 0000 0000 0001
+	0x0040:  0002 0000 0a00 0400 ffff ff00 0000 0000
+	0x0050:  0000 0010 0002 0000 0a00 1700 ffff fffc
+	0x0060:  0000 0000 0000 0010 0002 0000 0a00 2200
+	0x0070:  ffff fffc 0000 0000 0000 0010
+
+4 packets captured
+4 packets received by filter
+0 packets dropped by kernel

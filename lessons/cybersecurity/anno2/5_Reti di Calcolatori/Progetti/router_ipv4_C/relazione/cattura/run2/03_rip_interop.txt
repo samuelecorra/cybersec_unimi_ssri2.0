@@ -1,0 +1,24 @@
+### Annuncio periodico di crouter (10.0.12.1 -> 224.0.0.9) decodificato da tcpdump su R2:
+    10.0.12.1.520 > 224.0.0.9.520: [udp sum ok] 
+	RIPv2, Response, length: 124, routes: 6 or less
+	  AFI IPv4,        10.0.1.0/24, tag 0x0000, metric: 1, next-hop: self
+	  AFI IPv4,       10.0.12.0/30, tag 0x0000, metric: 16, next-hop: self
+	  AFI IPv4,       10.0.14.0/30, tag 0x0000, metric: 1, next-hop: self
+	  AFI IPv4,        10.0.4.0/24, tag 0x0000, metric: 16, next-hop: self
+	  AFI IPv4,       10.0.23.0/30, tag 0x0000, metric: 16, next-hop: self
+	  AFI IPv4,       10.0.34.0/30, tag 0x0000, metric: 16, next-hop: self
+
+
+$ vtysh -N r2 -c 'show ip rip'
+Codes: R - RIP, C - connected, S - Static, O - OSPF, B - BGP
+Sub-codes:
+      (n) - normal, (s) - static, (d) - default, (r) - redistribute,
+      (i) - interface
+
+     Network            Next Hop         Metric From            Tag Time
+R(n) 10.0.1.0/24        10.0.12.1             2 10.0.12.1         0 02:45
+R(n) 10.0.4.0/24        10.0.23.2             2 10.0.23.2         0 02:39
+C(i) 10.0.12.0/30       0.0.0.0               1 self              0
+R(n) 10.0.14.0/30       10.0.12.1             2 10.0.12.1         0 02:45
+C(i) 10.0.23.0/30       0.0.0.0               1 self              0
+R(n) 10.0.34.0/30       10.0.23.2             2 10.0.23.2         0 02:39

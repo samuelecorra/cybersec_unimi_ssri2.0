@@ -1,0 +1,429 @@
+17:17:20.865 [INFO] crouter in avvio: 3 interfacce, 0 rotte statiche (pid 678)
+17:17:20.888 [INFO] interfaccia eth1: ifindex=39 mac=02:00:00:01:00:01 ip=10.0.1.1/24 [rip]
+17:17:20.912 [INFO] interfaccia eth2: ifindex=42 mac=02:00:00:01:00:02 ip=10.0.12.1/30 [rip]
+17:17:20.928 [INFO] interfaccia eth3: ifindex=44 mac=02:00:00:01:00:03 ip=10.0.14.1/30 [rip]
+17:17:20.928 [INFO] RIB: + 10.0.1.0/24 via - dev eth1 metrica 1 [C]
+17:17:20.928 [INFO] RIB: + 10.0.12.0/30 via - dev eth2 metrica 1 [C]
+17:17:20.928 [INFO] RIB: + 10.0.14.0/30 via - dev eth3 metrica 1 [C]
+17:17:20.928 [INFO] RIP: request iniziale su eth1
+17:17:20.928 [INFO] RIP: request iniziale su eth2
+17:17:20.928 [INFO] RIP: request iniziale su eth3
+
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth1   1    C    -
+10.0.12.0/30         -               eth2   1    C    -
+10.0.14.0/30         -               eth3   1    C    -
+===============================================================
+
+17:17:20.928 [DBG ] ARP: appresa associazione 10.0.12.2 -> 02:00:00:02:00:00
+17:17:20.928 [DBG ] ARP: rispondo a 10.0.12.2 (10.0.12.1 is-at 02:00:00:01:00:02)
+17:17:20.928 [DBG ] RIP: response da 10.0.12.2 con 4 entry
+17:17:20.928 [INFO] RIB: + 10.0.4.0/24 via 10.0.12.2 dev eth2 metrica 3 [R]
+17:17:20.928 [INFO] RIB: + 10.0.23.0/30 via 10.0.12.2 dev eth2 metrica 2 [R]
+17:17:20.928 [INFO] RIB: + 10.0.34.0/30 via 10.0.12.2 dev eth2 metrica 3 [R]
+17:17:20.928 [DBG ] ARP: appresa associazione 10.0.14.2 -> 02:00:00:04:00:00
+17:17:20.928 [DBG ] ARP: rispondo a 10.0.14.2 (10.0.14.1 is-at 02:00:00:01:00:03)
+17:17:20.928 [DBG ] RIP: response da 10.0.14.2 con 4 entry
+17:17:21.930 [DBG ] RIP: 6 rotte inviate su eth1 (triggered)
+17:17:21.930 [DBG ] RIP: 6 rotte inviate su eth2 (triggered)
+17:17:21.930 [DBG ] RIP: 6 rotte inviate su eth3 (triggered)
+17:17:21.930 [INFO] RIP: triggered update inviato
+17:17:21.931 [DBG ] RIP: response da 10.0.14.2 con 3 entry
+
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth1   1    C    -
+10.0.12.0/30         -               eth2   1    C    -
+10.0.14.0/30         -               eth3   1    C    -
+10.0.4.0/24          10.0.12.2       eth2   3    R    1s
+10.0.23.0/30         10.0.12.2       eth2   2    R    1s
+10.0.34.0/30         10.0.12.2       eth2   3    R    1s
+===============================================================
+
+17:17:22.126 [DBG ] ARP: appresa associazione 10.0.1.100 -> 02:00:00:0a:00:01
+17:17:22.126 [DBG ] ARP: rispondo a 10.0.1.100 (10.0.1.1 is-at 02:00:00:01:00:01)
+17:17:22.126 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:17:22.126 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:23.134 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:17:23.134 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:24.137 [DBG ] RIP: 6 rotte inviate su eth1
+17:17:24.137 [DBG ] RIP: 6 rotte inviate su eth2
+17:17:24.137 [DBG ] RIP: 6 rotte inviate su eth3
+17:17:24.137 [DBG ] RIP: update periodico inviato
+17:17:24.158 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:17:24.158 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:25.183 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:17:25.183 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:25.187 [DBG ] TTL esaurito per 10.0.1.100 -> 10.0.4.100, genero Time Exceeded
+17:17:25.187 [DBG ] ICMP: errore tipo 11 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=1
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=2
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=3
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=4
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=5
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=6
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=7
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=8
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=9
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=10
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=11
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=12
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=13
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=14
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=15
+17:17:25.187 [DBG ] inoltro 10.0.12.2 -> 10.0.1.100 via diretto dev eth1 ttl=63
+17:17:25.187 [DBG ] inoltro 10.0.23.2 -> 10.0.1.100 via diretto dev eth1 ttl=62
+17:17:25.187 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:25.187 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:25.187 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:25.187 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:25.187 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:25.187 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:25.187 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=16
+17:17:26.699 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:17:26.699 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:17:30.733 [INFO] RIP: request della tabella completa da 10.0.12.2, rispondo
+17:17:30.733 [DBG ] RIP: 6 rotte inviate su eth2
+17:17:40.737 [DBG ] RIP: response da 10.0.12.2 con 3 entry
+17:17:40.844 [DBG ] RIP: response da 10.0.14.2 con 3 entry
+17:17:51.957 [DBG ] RIP: 6 rotte inviate su eth1
+17:17:51.958 [DBG ] RIP: 6 rotte inviate su eth2
+17:17:51.958 [DBG ] RIP: 6 rotte inviate su eth3
+17:17:51.958 [DBG ] RIP: update periodico inviato
+17:18:04.856 [DBG ] RIP: response da 10.0.14.2 con 3 entry
+
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth1   1    C    -
+10.0.12.0/30         -               eth2   1    C    -
+10.0.14.0/30         -               eth3   1    C    -
+10.0.4.0/24          10.0.12.2       eth2   3    R    27s
+10.0.23.0/30         10.0.12.2       eth2   2    R    27s
+10.0.34.0/30         10.0.12.2       eth2   3    R    27s
+===============================================================
+
+
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth1   1    C    -
+10.0.12.0/30         -               eth2   1    C    -
+10.0.14.0/30         -               eth3   1    C    -
+10.0.4.0/24          10.0.12.2       eth2   3    R    27s
+10.0.23.0/30         10.0.12.2       eth2   2    R    27s
+10.0.34.0/30         10.0.12.2       eth2   3    R    27s
+===============================================================
+
+17:18:06.903 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:06.903 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:07.104 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:07.104 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:07.308 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:07.308 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:07.512 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:07.512 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:07.716 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:07.716 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:07.737 [DBG ] RIP: response da 10.0.12.2 con 3 entry
+17:18:07.741 [INFO] RIP: request della tabella completa da 10.0.12.2, rispondo
+17:18:07.741 [DBG ] RIP: 6 rotte inviate su eth2
+17:18:07.920 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:07.920 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:08.124 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:08.124 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:08.328 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:08.328 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:08.532 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:08.532 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:08.736 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:08.736 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:08.940 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:08.940 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:09.144 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:09.144 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:09.348 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:09.348 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:09.552 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:09.552 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:09.756 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:09.756 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:09.914 [DBG ] RIP: response da 10.0.12.2 con 3 entry
+17:18:09.914 [INFO] RIP: 10.0.4.0/24 irraggiungibile (annuncio di 10.0.12.2)
+17:18:09.914 [INFO] RIP: 10.0.23.0/30 irraggiungibile (annuncio di 10.0.12.2)
+17:18:09.914 [INFO] RIP: 10.0.34.0/30 irraggiungibile (annuncio di 10.0.12.2)
+17:18:09.915 [DBG ] RIP: response da 10.0.14.2 con 1 entry
+17:18:09.964 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:09.964 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:10.168 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:10.168 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:10.372 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:10.372 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:10.576 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:10.576 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:10.780 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:10.780 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:10.984 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:10.984 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:10.984 [DBG ] RIP: 3 rotte inviate su eth1 (triggered)
+17:18:10.984 [DBG ] RIP: 3 rotte inviate su eth2 (triggered)
+17:18:10.984 [DBG ] RIP: 3 rotte inviate su eth3 (triggered)
+17:18:10.984 [INFO] RIP: triggered update inviato
+17:18:11.188 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:11.188 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:11.392 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:11.392 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:11.596 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:11.596 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:11.800 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:11.800 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:12.004 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:12.004 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:12.028 [DBG ] ARP: rispondo a 10.0.12.2 (10.0.12.1 is-at 02:00:00:01:00:02)
+17:18:12.208 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:12.208 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:12.412 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:12.412 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:12.616 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:12.616 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:12.796 [DBG ] ARP: rispondo a 10.0.1.100 (10.0.1.1 is-at 02:00:00:01:00:01)
+17:18:12.820 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:12.820 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:13.024 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:13.024 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:13.228 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:13.228 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:13.432 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:13.432 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:13.636 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:13.636 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:13.840 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:13.840 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:14.044 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:14.044 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:14.248 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:14.248 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:14.452 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:14.452 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:14.656 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:14.656 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:14.860 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:14.860 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:15.064 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:15.064 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:15.268 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:15.268 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:15.472 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:15.472 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:15.676 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:15.676 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:15.880 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:15.880 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:16.084 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:16.084 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:16.288 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:16.288 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:16.492 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:16.492 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:16.696 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:16.696 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:16.900 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:16.900 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:17.106 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:17.106 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:17.314 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:17.314 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:17.522 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:17.522 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:17.730 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:17.730 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:17.936 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:17.936 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:18.145 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:18.145 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:18.353 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:18.353 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:18.561 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:18.561 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:18.771 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:18.771 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:18.980 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:18.980 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:19.187 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:19.187 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:19.395 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:19.395 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:19.603 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:19.603 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:19.811 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:19.811 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:20.018 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:20.018 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:20.226 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:20.226 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:20.433 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:20.433 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:20.642 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:20.642 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:20.850 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:20.850 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:21.058 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:21.058 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:21.263 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:21.263 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:21.469 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:21.469 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:21.677 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:21.677 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:21.881 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:21.881 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:22.084 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:22.084 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:22.288 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:22.288 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:22.492 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:22.492 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:22.696 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:22.696 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:22.900 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:22.900 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:23.104 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:23.104 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:23.308 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:23.308 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:23.512 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:23.512 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:23.716 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:23.716 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:23.920 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:23.920 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:23.920 [DBG ] RIP: 6 rotte inviate su eth1
+17:18:23.920 [DBG ] RIP: 6 rotte inviate su eth2
+17:18:23.920 [DBG ] RIP: 6 rotte inviate su eth3
+17:18:23.920 [DBG ] RIP: update periodico inviato
+17:18:24.124 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:24.124 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:24.328 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:24.328 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:24.532 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:24.532 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:24.736 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:24.736 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:24.940 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:24.940 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:25.144 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:25.144 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:25.348 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:25.349 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:25.553 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:25.553 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:25.757 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:25.757 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:25.961 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:25.961 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:26.165 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:26.165 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:26.369 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:26.369 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:26.573 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:26.573 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:26.777 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:26.777 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:26.980 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:26.980 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:27.184 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:27.184 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:27.389 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:27.389 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:27.593 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:27.593 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:27.796 [DBG ] nessuna rotta per 10.0.4.100, genero Net Unreachable
+17:18:27.796 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:27.861 [DBG ] RIP: response da 10.0.14.2 con 3 entry
+17:18:27.861 [INFO] RIP: percorso migliore per 10.0.4.0/24 via 10.0.14.2 metrica 4 (era 16 via 10.0.12.2)
+17:18:27.861 [INFO] RIP: percorso migliore per 10.0.34.0/30 via 10.0.14.2 metrica 3 (era 16 via 10.0.12.2)
+17:18:28.000 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:28.000 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:28.206 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:28.206 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:28.410 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:28.410 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:28.614 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:28.614 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:28.817 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:28.817 [DBG ] RIP: 2 rotte inviate su eth1 (triggered)
+17:18:28.817 [DBG ] RIP: 2 rotte inviate su eth2 (triggered)
+17:18:28.817 [DBG ] RIP: 2 rotte inviate su eth3 (triggered)
+17:18:28.817 [INFO] RIP: triggered update inviato
+17:18:28.817 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:29.022 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:29.022 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:29.226 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:29.226 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:29.430 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:29.430 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:29.634 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:29.634 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:29.837 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:29.837 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:30.040 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:30.040 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:30.244 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:30.244 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:30.448 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:30.448 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:30.649 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:30.649 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:30.852 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.14.2 dev eth3 ttl=63
+17:18:30.852 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth1   1    C    -
+10.0.12.0/30         -               eth2   1    C    -
+10.0.14.0/30         -               eth3   1    C    -
+10.0.4.0/24          10.0.14.2       eth3   4    R    3s
+10.0.23.0/30         10.0.12.2       eth2   16   R    24s (gc)
+10.0.34.0/30         10.0.14.2       eth3   3    R    3s
+===============================================================
+
+17:18:31.818 [DBG ] RIP: response da 10.0.12.2 con 1 entry
+17:18:31.818 [INFO] RIP: metrica di 10.0.23.0/30 aggiornata 16 -> 2
+17:18:32.862 [DBG ] RIP: response da 10.0.14.2 con 1 entry
+17:18:33.020 [DBG ] ARP: rispondo a 10.0.14.2 (10.0.14.1 is-at 02:00:00:01:00:03)
+17:18:36.033 [DBG ] RIP: 1 rotte inviate su eth1 (triggered)
+17:18:36.034 [DBG ] RIP: 1 rotte inviate su eth2 (triggered)
+17:18:36.034 [DBG ] RIP: 1 rotte inviate su eth3 (triggered)
+17:18:36.034 [INFO] RIP: triggered update inviato
+17:18:44.750 [DBG ] RIP: response da 10.0.12.2 con 1 entry
+17:18:47.784 [DBG ] RIP: response da 10.0.12.2 con 2 entry
+17:18:47.784 [INFO] RIP: percorso migliore per 10.0.4.0/24 via 10.0.12.2 metrica 3 (era 4 via 10.0.14.2)
+
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth1   1    C    -
+10.0.12.0/30         -               eth2   1    C    -
+10.0.14.0/30         -               eth3   1    C    -
+10.0.4.0/24          10.0.12.2       eth2   3    R    0s
+10.0.23.0/30         10.0.12.2       eth2   2    R    3s
+10.0.34.0/30         10.0.14.2       eth3   3    R    19s
+===============================================================
+
+17:18:48.853 [DBG ] TTL esaurito per 10.0.1.100 -> 10.0.4.100, genero Time Exceeded
+17:18:48.854 [DBG ] ICMP: errore tipo 11 codice 0 a 10.0.1.100 (originale verso 10.0.4.100)
+17:18:48.854 [DBG ] RIP: 1 rotte inviate su eth1 (triggered)
+17:18:48.854 [DBG ] RIP: 1 rotte inviate su eth2 (triggered)
+17:18:48.854 [DBG ] RIP: 1 rotte inviate su eth3 (triggered)
+17:18:48.854 [INFO] RIP: triggered update inviato
+17:18:48.855 [DBG ] nessuna rotta per 10.9.9.9, genero Net Unreachable
+17:18:48.855 [DBG ] ICMP: errore tipo 3 codice 0 a 10.0.1.100 (originale verso 10.9.9.9)
+17:18:48.862 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:48.862 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:48.862 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:48.862 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:48.862 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:48.871 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:48.871 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:48.871 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:48.871 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:48.871 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:18:48.871 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61

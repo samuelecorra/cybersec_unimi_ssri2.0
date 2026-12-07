@@ -35,7 +35,7 @@ Aperto un **secondo terminale** (crouter nel primo resta in foreground e mostra 
 
 ```sh
 cd router_ipv4_C
-sudo ip netns exec pc1 ping -c 4 10.0.4.100                # 4. ping attraverso il router (aspetta ~15-20s dopo l'avvio di crouter per la convergenza)
+sudo ip netns exec pc1 ping -c 4 10.0.4.100                # 4. ping attraverso il router (bastano pochi secondi dopo l'avvio di crouter, vedi sotto)
 sudo ip netns exec pc1 traceroute -n 10.0.4.100            # 5. crouter (10.0.1.1) come primo hop
 ```
 
@@ -46,7 +46,7 @@ Per fermare tutto a fine esposizione:
 sudo bash test/topo.sh down
 ```
 
-> ⚠️ **Aspetta la convergenza prima del ping.** Appena avviato, crouter manda le Request RIP e in genere in **10-15 secondi** la RIB è popolata (lo vedi scorrere nel log con `-v`, o lo confermi con `SIGUSR1`, §3). Se fai il ping troppo presto, `10.0.4.0/24` potrebbe non essere ancora in tabella e il ping fallirebbe — non è un bug, è solo che la convergenza non è istantanea.
+> ⚠️ **Aspetta la convergenza prima del ping.** Appena avviato, crouter manda le Request RIP. Nelle prove del 7/12/2026 la rotta verso `10.0.4.0/24` via R2 era in tabella dopo 0,2 s, mentre la rotta di ritorno verso pc1 su R3 è arrivata dopo 1–3 s, cioè dopo il triggered update di crouter. Lo vedi scorrere nel log con `-v`, oppure lo confermi con `SIGUSR1` (§3). Se fai il ping nei primissimi secondi potrebbe andare perso: non è un bug, la convergenza non è istantanea. `test/demo.sh` aspetta esplicitamente entrambe le rotte.
 
 ---
 
@@ -223,22 +223,26 @@ R(n) 10.0.1.0/24        10.0.12.1             2 10.0.12.1         0 02:42
 
 ## 7. Simulare un guasto dal vivo
 
-**Opzione A — riprodurre esattamente lo Scenario 4** (link R2↔R3, quello scriptato e testato):
+**Opzione A — guasto del link R2↔R3** (quello scriptato e misurato; R4 è il percorso di riserva grazie all'`offset-list` in `conf/frr/r4/ripd.conf`):
 
 ```sh
 sudo ip netns exec pc1 ping -i 0.5 -W 1 10.0.4.100 > /tmp/ping_guasto.txt 2>&1 &   # ping continuo in background
 sudo ip netns exec r2 ip link set eth1 down     # ABBATTI il link R2<->R3
-# ... aspetta 10-20s, poi guarda il log di crouter: vedrai "irraggiungibile", "triggered update",
-#     "percorso migliore ... via 10.0.14.2" (reinstradato via R4)
+# ... aspetta fino a ~30 s, poi guarda il log di crouter: vedrai "irraggiungibile", "triggered update",
+#     "percorso migliore ... via 10.0.14.2 metrica 4" (reinstradato via R4)
 sudo ip netns exec r2 ip link set eth1 up       # ripristina
 kill %1                                          # ferma il ping in background quando hai finito
 ```
 
-Oppure, tutto insieme, lo script già pronto (ping continuo + guasto + log + RIB finale, in un colpo solo):
+Oppure, tutto insieme, lo script già pronto. Verifica che la rotta parta via R2, lancia il ping continuo, abbatte il link, misura il cambio di rotta e l'interruzione, ripristina e aspetta il ritorno via R2. Richiede crouter avviato con il log su file:
 
 ```sh
-sudo bash test/scenari/guasto_link.sh
+sudo ip netns exec r1 ./build/crouter -c conf/r1.conf -v > /tmp/crouter.log 2>&1 &
+sudo bash test/scenari/guasto_link.sh            # legge /tmp/crouter.log
+sudo bash test/scenari/misura_guasto.sh 5        # (facoltativo) 5 ripetizioni con tabella dei tempi
 ```
+
+> 💡 **Quanto dura l'interruzione?** Non è un numero fisso. Nelle misure del 7/12/2026 è andata da 1,2 a 20,3 s: dipende da quando arriva il successivo annuncio **periodico** di R4, che parte ogni 30 s circa. Durante l'attesa crouter risponde ai ping con `Destination Net Unreachable`, perché la rotta è a metrica 16.
 
 **Opzione B — se il professore chiede di abbattere un link DIRETTAMENTE attaccato a crouter** (es. R1↔R2, `eth2` di R1):
 
@@ -246,7 +250,7 @@ sudo bash test/scenari/guasto_link.sh
 sudo ip netns exec r1 ip link set eth2 down
 ```
 
-> ⚠️ **Attenzione, comportamento diverso e va spiegato a voce.** crouter non ha alcun meccanismo di notifica "link down" dal kernel (non fa netlink monitoring: è una scelta di design, resta fedele all'idea "tutto passa dai socket e dal timer di RIP"). Se si stacca un link **su cui crouter stesso è affacciato**, lui se ne accorge SOLO quando il timeout RIP di quella rotta scade — **180 secondi**, non pochi secondi come nello Scenario 4 scriptato. Nello Scenario 4 la riconvergenza è rapida perché a notare il guasto per primo è **FRR su R2** (che ha la sua propria detection) e ad annunciare subito la rotta avvelenata a crouter; se il guasto è sul lato di crouter, è crouter stesso che deve accorgersene, e lo fa solo col timeout. Se il professore insiste su questa variante, vale la pena dirlo esplicitamente **prima** di lanciare il comando, così un'attesa di 3 minuti non sembra un blocco imprevisto ma una conseguenza prevista e spiegabile della scelta implementativa.
+> ⚠️ **Attenzione, comportamento diverso e va spiegato a voce.** crouter non ha alcun meccanismo di notifica "link down" dal kernel: non fa netlink monitoring, ed è una scelta di design che resta fedele all'idea «tutto passa dai socket e dal timer di RIP». Se si stacca un link **su cui crouter stesso è affacciato**, crouter se ne accorge SOLO quando il timeout RIP di quella rotta scade, cioè dopo **180 secondi**, non pochi secondi come nell'Opzione A. Nell'Opzione A la riconvergenza è rapida perché a notare il guasto per primo è **FRR su R2**, che ha la sua detection e annuncia subito la rotta avvelenata a crouter. Se il guasto è sul lato di crouter, è crouter stesso che deve accorgersene, e lo fa solo col timeout. Se il professore insiste su questa variante, vale la pena dirlo esplicitamente **prima** di lanciare il comando: così un'attesa di 3 minuti non sembra un blocco imprevisto, ma una conseguenza prevista e spiegabile della scelta implementativa.
 
 ---
 
@@ -282,26 +286,39 @@ sudo ip netns exec r1 valgrind --leak-check=full --track-origins=yes \
 # poi Ctrl-C: valgrind stampa il riepilogo finale ("ERROR SUMMARY: 0 errors from 0 contexts")
 ```
 
+> ⚠️ **Limite del fuzzing, da dire se chiesto.** I frame IPv4/UDP del fuzzer hanno il checksum IP a zero, quindi si fermano tutti a `ipv4_valid`: la prova verifica la validazione IPv4, ARP e il demultiplexing, ma **non** il parser RIP. Sotto Valgrind crouter è più lento e molti frame del fuzzer si perdono prima di arrivargli: la robustezza al fuzzing va mostrata con crouter eseguito normalmente.
+
 > ⚠️ Dopo `make debug` il binario non è più ottimizzato (`-O0 -g`): va bene per una dimostrazione mirata di Valgrind, ma se poi si torna alla demo normale conviene ricompilare con `make` (che pulisce e ricostruisce in `-O2`).
 
 ---
 
-## 10. Rieseguire l'intera demo automatica (i 5 scenari in sequenza)
+## 10. Rieseguire l'intera demo automatica
 
-Se il professore chiede "fammeli vedere tutti e cinque di seguito": questo script **ricrea la topologia da zero**, esegue i cinque scenari del walkthrough in ordine e salva ogni output testuale in `relazione/cattura/`. Ci mette un paio di minuti (ha `sleep` interni per lasciar convergere/riconvergere il protocollo).
+Se il professore chiede di vedere tutto di seguito, `demo.sh`:
+
+1. compila;
+2. **ricrea la topologia da zero**;
+3. aspetta esplicitamente la rotta via R2 e il ritorno via R2 su R3;
+4. esegue la dimostrazione principale: stato iniziale, convergenza, pacchetto da pc1 a pc2 catturato prima e dopo R1, annuncio RIP visto da R2;
+5. esegue gli approfondimenti: guasto con ripristino, errori ICMP e HTTP, coda ARP;
+6. salva ogni output e alla fine smonta il laboratorio.
+
+Ci mette circa 3 minuti.
 
 ```sh
-sudo bash test/demo.sh
+sudo bash test/demo.sh                 # output in relazione/cattura/ultima/, poi smonta tutto
+sudo bash test/demo.sh --keep          # come sopra, ma lascia topologia e crouter attivi
 ```
 
-Alla fine elenca i file prodotti; per rivederne uno al volo:
+Per rivedere al volo le evidenze usate nella relazione:
 
 ```sh
-cat relazione/cattura/01_convergenza_rib.txt
-cat relazione/cattura/02_dataplane.txt
-cat relazione/cattura/03_rip_interop.txt
-cat relazione/cattura/04_guasto.txt
-cat relazione/cattura/05_http.txt
+cat relazione/cattura/run1/riepilogo.txt
+cat relazione/cattura/run1/01_convergenza.txt
+cat relazione/cattura/run1/02_pacchetto.txt
+cat relazione/cattura/run1/03_rip_interop.txt
+cat relazione/cattura/run1/04_guasto.txt
+cat relazione/cattura/misure_guasto.txt
 ```
 
 ---
@@ -319,10 +336,12 @@ sudo imunes -p
 # Ogni volta:
 cd router_ipv4_C
 make                                   # assicurati che build/crouter esista
-sudo imunes imunes/topo.imn            # apre la GUI con la topologia
+sudo imunes imunes/topo.imn            # apre la GUI con la topologia (oppure: sudo imunes -b imunes/topo.imn, senza GUI)
 # nella GUI: pulsante Execute (▶) per istanziare l'esperimento
-bash imunes/deploy_crouter.sh          # copia crouter + r1.conf nel nodo R1, imposta le rotte di default su pc1/pc2
+bash imunes/deploy_crouter.sh          # crouter STATICO + r1.conf in R1, rotte di default su pc1/pc2, offset-list su R4 via vtysh
 ```
+
+> 💡 In IMUNES la preferenza su R4 non si può scrivere nel file `.imn`, perché IMUNES rigenera da sé la configurazione RIP di FRR. Per questo la applica `deploy_crouter.sh`, che stampa `R4: offset-list ALL out 1 attiva`. Per simulare un guasto in IMUNES spegni **entrambi** i capi del link: `ip link set eth1 down` su R2 **e** `ip link set eth0 down` su R3. Spegnendone uno solo, R3 non se ne accorge e il traffico riprende solo dopo il timeout RIP di 180 s.
 
 Poi, **dentro la GUI**: doppio clic su **R1-crouter** → nel terminale del nodo, lanciare **una sola volta**:
 
@@ -362,4 +381,4 @@ sudo bash test/topo.sh down
 | `crouter: command not found` / file non trovato | Non compilato, o percorso relativo sbagliato | `make` dalla cartella del progetto; lancialo sempre con `./build/crouter` dalla cartella `router_ipv4_C` |
 | Due processi `crouter` in esecuzione, traffico duplicato | Una vecchia istanza non terminata | `pgrep -x crouter` per vederli, `sudo pkill -x crouter`, poi rilancia una sola istanza |
 | `vtysh` non risponde / dice errore di connessione | FRR non avviato in quel namespace | Verifica con `sudo bash test/topo.sh status`; se assente, `topo.sh up` non è stato eseguito o è fallito a metà — `down` e riprova |
-| Serve rifare tutto da capissimo, senza pensarci | — | `sudo bash test/demo.sh` ricrea tutto e riesegue i 5 scenari da solo |
+| Serve rifare tutto da capissimo, senza pensarci | — | `sudo bash test/demo.sh` ricrea tutto, riesegue demo e approfondimenti da solo e smonta alla fine |

@@ -1,0 +1,17 @@
+$ ip netns exec pc1 ping -c 4 10.0.4.100
+PING 10.0.4.100 (10.0.4.100) 56(84) bytes of data.
+64 bytes from 10.0.4.100: icmp_seq=1 ttl=61 time=0.185 ms
+64 bytes from 10.0.4.100: icmp_seq=2 ttl=61 time=0.246 ms
+64 bytes from 10.0.4.100: icmp_seq=3 ttl=61 time=0.147 ms
+64 bytes from 10.0.4.100: icmp_seq=4 ttl=61 time=0.501 ms
+
+--- 10.0.4.100 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3049ms
+rtt min/avg/max/mdev = 0.147/0.269/0.501/0.138 ms
+
+$ ip netns exec pc1 traceroute -n 10.0.4.100
+traceroute to 10.0.4.100 (10.0.4.100), 30 hops max, 60 byte packets
+ 1  10.0.1.1  0.138 ms
+ 2  10.0.12.2  0.210 ms
+ 3  10.0.23.2  0.200 ms
+ 4  10.0.4.100  0.198 ms

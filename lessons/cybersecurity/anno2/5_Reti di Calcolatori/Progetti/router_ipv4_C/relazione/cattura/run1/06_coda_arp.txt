@@ -1,0 +1,11 @@
+### ping pc2 -> pc1 subito dopo il riavvio: crouter non conosce ancora il MAC di pc1
+### --- tcpdump su r1/eth1 ---
+17:18:51.178799 02:00:00:01:00:01 > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.0.1.100 tell 10.0.1.1, length 28
+17:18:51.178807 02:00:00:0a:00:01 > 02:00:00:01:00:01, ethertype ARP (0x0806), length 42: Reply 10.0.1.100 is-at 02:00:00:0a:00:01, length 28
+17:18:51.178814 02:00:00:01:00:01 > 02:00:00:0a:00:01, ethertype IPv4 (0x0800), length 98: 10.0.4.100 > 10.0.1.100: ICMP echo request, id 12027, seq 1, length 64
+17:18:51.178820 02:00:00:0a:00:01 > 02:00:00:01:00:01, ethertype IPv4 (0x0800), length 98: 10.0.1.100 > 10.0.4.100: ICMP echo reply, id 12027, seq 1, length 64
+### --- log di crouter ---
+17:18:51.178 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
+17:18:51.178 [DBG ] ARP: who-has 10.0.1.100 su eth1
+17:18:51.178 [DBG ] ARP: appresa associazione 10.0.1.100 -> 02:00:00:0a:00:01
+17:18:51.178 [DBG ] ARP: inoltrato pacchetto in coda verso 10.0.1.100
