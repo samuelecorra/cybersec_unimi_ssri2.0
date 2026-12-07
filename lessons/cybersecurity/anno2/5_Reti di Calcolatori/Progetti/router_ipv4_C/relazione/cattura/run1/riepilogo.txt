@@ -1,0 +1,8 @@
+rotta 10.0.4.0/24 appresa dopo:        0.2 s
+ritorno 10.0.1.0/24 su R3 dopo:        1.2 s
+percorso iniziale:                     10.0.4.0/24          10.0.12.2       eth2   3    R    1s
+traceroute:                            10.0.1.1 10.0.12.2 10.0.23.2 10.0.4.100 
+17:18:27.918 - nuova rotta installata dopo 18.0 s dal guasto
+118 packets transmitted, 30 received, +88 errors, 74.5763% packet loss, time 23918ms
+interruzione del traffico (massimo intervallo fra due risposte): 18.2 s
+rotta di nuovo via R2 dopo 16.9 s

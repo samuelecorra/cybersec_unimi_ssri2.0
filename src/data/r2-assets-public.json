@@ -14991,6 +14991,24 @@
     },
     "lessons/cybersecurity/extra/1_Intelligent_Systems/Lezione24/imgs/Pasted image 20261126010141.png": {
       "key": "lessons/cybersecurity/extra/1_Intelligent_Systems/Lezione24/imgs/Pasted image 20261126010141.webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_01_convergenza.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_01_convergenza.webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_02_dataplane.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_02_dataplane.webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_03_pacchetto.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_03_pacchetto.webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_04_interop.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_04_interop.webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_05_guasto.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_05_guasto.webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_06_coda_arp.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_06_coda_arp.webp"
     }
   }
 }

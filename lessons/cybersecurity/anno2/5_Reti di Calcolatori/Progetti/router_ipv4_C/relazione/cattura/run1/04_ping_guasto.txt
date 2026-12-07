@@ -1,0 +1,123 @@
+PING 10.0.4.100 (10.0.4.100) 56(84) bytes of data.
+[1796660286.903482] 64 bytes from 10.0.4.100: icmp_seq=1 ttl=61 time=0.092 ms
+[1796660287.104360] 64 bytes from 10.0.4.100: icmp_seq=2 ttl=61 time=0.134 ms
+[1796660287.308353] 64 bytes from 10.0.4.100: icmp_seq=3 ttl=61 time=0.117 ms
+[1796660287.512370] 64 bytes from 10.0.4.100: icmp_seq=4 ttl=61 time=0.141 ms
+[1796660287.716499] 64 bytes from 10.0.4.100: icmp_seq=5 ttl=61 time=0.146 ms
+[1796660287.920465] 64 bytes from 10.0.4.100: icmp_seq=6 ttl=61 time=0.169 ms
+[1796660288.124503] 64 bytes from 10.0.4.100: icmp_seq=7 ttl=61 time=0.139 ms
+[1796660288.328416] 64 bytes from 10.0.4.100: icmp_seq=8 ttl=61 time=0.136 ms
+[1796660288.532361] 64 bytes from 10.0.4.100: icmp_seq=9 ttl=61 time=0.128 ms
+[1796660288.736594] 64 bytes from 10.0.4.100: icmp_seq=10 ttl=61 time=0.140 ms
+[1796660288.940973] 64 bytes from 10.0.4.100: icmp_seq=11 ttl=61 time=0.145 ms
+[1796660289.144819] 64 bytes from 10.0.4.100: icmp_seq=12 ttl=61 time=0.137 ms
+[1796660289.348830] 64 bytes from 10.0.4.100: icmp_seq=13 ttl=61 time=0.158 ms
+[1796660289.553037] 64 bytes from 10.0.4.100: icmp_seq=14 ttl=61 time=0.146 ms
+[1796660289.756607] 64 bytes from 10.0.4.100: icmp_seq=15 ttl=61 time=0.153 ms
+[1796660289.964363] From 10.0.1.1 icmp_seq=16 Destination Net Unreachable
+[1796660290.168814] From 10.0.1.1 icmp_seq=17 Destination Net Unreachable
+[1796660290.372659] From 10.0.1.1 icmp_seq=18 Destination Net Unreachable
+[1796660290.576663] From 10.0.1.1 icmp_seq=19 Destination Net Unreachable
+[1796660290.780631] From 10.0.1.1 icmp_seq=20 Destination Net Unreachable
+[1796660290.984734] From 10.0.1.1 icmp_seq=21 Destination Net Unreachable
+[1796660291.188875] From 10.0.1.1 icmp_seq=22 Destination Net Unreachable
+[1796660291.392606] From 10.0.1.1 icmp_seq=23 Destination Net Unreachable
+[1796660291.596594] From 10.0.1.1 icmp_seq=24 Destination Net Unreachable
+[1796660291.800665] From 10.0.1.1 icmp_seq=25 Destination Net Unreachable
+[1796660292.004604] From 10.0.1.1 icmp_seq=26 Destination Net Unreachable
+[1796660292.208698] From 10.0.1.1 icmp_seq=27 Destination Net Unreachable
+[1796660292.412591] From 10.0.1.1 icmp_seq=28 Destination Net Unreachable
+[1796660292.616688] From 10.0.1.1 icmp_seq=29 Destination Net Unreachable
+[1796660292.820455] From 10.0.1.1 icmp_seq=30 Destination Net Unreachable
+[1796660293.024569] From 10.0.1.1 icmp_seq=31 Destination Net Unreachable
+[1796660293.228563] From 10.0.1.1 icmp_seq=32 Destination Net Unreachable
+[1796660293.432515] From 10.0.1.1 icmp_seq=33 Destination Net Unreachable
+[1796660293.636659] From 10.0.1.1 icmp_seq=34 Destination Net Unreachable
+[1796660293.840317] From 10.0.1.1 icmp_seq=35 Destination Net Unreachable
+[1796660294.044320] From 10.0.1.1 icmp_seq=36 Destination Net Unreachable
+[1796660294.248496] From 10.0.1.1 icmp_seq=37 Destination Net Unreachable
+[1796660294.452338] From 10.0.1.1 icmp_seq=38 Destination Net Unreachable
+[1796660294.656499] From 10.0.1.1 icmp_seq=39 Destination Net Unreachable
+[1796660294.860406] From 10.0.1.1 icmp_seq=40 Destination Net Unreachable
+[1796660295.064465] From 10.0.1.1 icmp_seq=41 Destination Net Unreachable
+[1796660295.268323] From 10.0.1.1 icmp_seq=42 Destination Net Unreachable
+[1796660295.472299] From 10.0.1.1 icmp_seq=43 Destination Net Unreachable
+[1796660295.676358] From 10.0.1.1 icmp_seq=44 Destination Net Unreachable
+[1796660295.880508] From 10.0.1.1 icmp_seq=45 Destination Net Unreachable
+[1796660296.084303] From 10.0.1.1 icmp_seq=46 Destination Net Unreachable
+[1796660296.288409] From 10.0.1.1 icmp_seq=47 Destination Net Unreachable
+[1796660296.492336] From 10.0.1.1 icmp_seq=48 Destination Net Unreachable
+[1796660296.696350] From 10.0.1.1 icmp_seq=49 Destination Net Unreachable
+[1796660296.900593] From 10.0.1.1 icmp_seq=50 Destination Net Unreachable
+[1796660297.106457] From 10.0.1.1 icmp_seq=51 Destination Net Unreachable
+[1796660297.314322] From 10.0.1.1 icmp_seq=52 Destination Net Unreachable
+[1796660297.522392] From 10.0.1.1 icmp_seq=53 Destination Net Unreachable
+[1796660297.730223] From 10.0.1.1 icmp_seq=54 Destination Net Unreachable
+[1796660297.936832] From 10.0.1.1 icmp_seq=55 Destination Net Unreachable
+[1796660298.145686] From 10.0.1.1 icmp_seq=56 Destination Net Unreachable
+[1796660298.353295] From 10.0.1.1 icmp_seq=57 Destination Net Unreachable
+[1796660298.561111] From 10.0.1.1 icmp_seq=58 Destination Net Unreachable
+[1796660298.771072] From 10.0.1.1 icmp_seq=59 Destination Net Unreachable
+[1796660298.980121] From 10.0.1.1 icmp_seq=60 Destination Net Unreachable
+[1796660299.187341] From 10.0.1.1 icmp_seq=61 Destination Net Unreachable
+[1796660299.395078] From 10.0.1.1 icmp_seq=62 Destination Net Unreachable
+[1796660299.603228] From 10.0.1.1 icmp_seq=63 Destination Net Unreachable
+[1796660299.811265] From 10.0.1.1 icmp_seq=64 Destination Net Unreachable
+[1796660300.018980] From 10.0.1.1 icmp_seq=65 Destination Net Unreachable
+[1796660300.226487] From 10.0.1.1 icmp_seq=66 Destination Net Unreachable
+[1796660300.433465] From 10.0.1.1 icmp_seq=67 Destination Net Unreachable
+[1796660300.642257] From 10.0.1.1 icmp_seq=68 Destination Net Unreachable
+[1796660300.850257] From 10.0.1.1 icmp_seq=69 Destination Net Unreachable
+[1796660301.058205] From 10.0.1.1 icmp_seq=70 Destination Net Unreachable
+[1796660301.263709] From 10.0.1.1 icmp_seq=71 Destination Net Unreachable
+[1796660301.469520] From 10.0.1.1 icmp_seq=72 Destination Net Unreachable
+[1796660301.677736] From 10.0.1.1 icmp_seq=73 Destination Net Unreachable
+[1796660301.881772] From 10.0.1.1 icmp_seq=74 Destination Net Unreachable
+[1796660302.084792] From 10.0.1.1 icmp_seq=75 Destination Net Unreachable
+[1796660302.288415] From 10.0.1.1 icmp_seq=76 Destination Net Unreachable
+[1796660302.492586] From 10.0.1.1 icmp_seq=77 Destination Net Unreachable
+[1796660302.696657] From 10.0.1.1 icmp_seq=78 Destination Net Unreachable
+[1796660302.900589] From 10.0.1.1 icmp_seq=79 Destination Net Unreachable
+[1796660303.104409] From 10.0.1.1 icmp_seq=80 Destination Net Unreachable
+[1796660303.308435] From 10.0.1.1 icmp_seq=81 Destination Net Unreachable
+[1796660303.512547] From 10.0.1.1 icmp_seq=82 Destination Net Unreachable
+[1796660303.716360] From 10.0.1.1 icmp_seq=83 Destination Net Unreachable
+[1796660303.920378] From 10.0.1.1 icmp_seq=84 Destination Net Unreachable
+[1796660304.124548] From 10.0.1.1 icmp_seq=85 Destination Net Unreachable
+[1796660304.328345] From 10.0.1.1 icmp_seq=86 Destination Net Unreachable
+[1796660304.532394] From 10.0.1.1 icmp_seq=87 Destination Net Unreachable
+[1796660304.736347] From 10.0.1.1 icmp_seq=88 Destination Net Unreachable
+[1796660304.940361] From 10.0.1.1 icmp_seq=89 Destination Net Unreachable
+[1796660305.144437] From 10.0.1.1 icmp_seq=90 Destination Net Unreachable
+[1796660305.349021] From 10.0.1.1 icmp_seq=91 Destination Net Unreachable
+[1796660305.553619] From 10.0.1.1 icmp_seq=92 Destination Net Unreachable
+[1796660305.757505] From 10.0.1.1 icmp_seq=93 Destination Net Unreachable
+[1796660305.961904] From 10.0.1.1 icmp_seq=94 Destination Net Unreachable
+[1796660306.165394] From 10.0.1.1 icmp_seq=95 Destination Net Unreachable
+[1796660306.369159] From 10.0.1.1 icmp_seq=96 Destination Net Unreachable
+[1796660306.573235] From 10.0.1.1 icmp_seq=97 Destination Net Unreachable
+[1796660306.777318] From 10.0.1.1 icmp_seq=98 Destination Net Unreachable
+[1796660306.980918] From 10.0.1.1 icmp_seq=99 Destination Net Unreachable
+[1796660307.184874] From 10.0.1.1 icmp_seq=100 Destination Net Unreachable
+[1796660307.389249] From 10.0.1.1 icmp_seq=101 Destination Net Unreachable
+[1796660307.593254] From 10.0.1.1 icmp_seq=102 Destination Net Unreachable
+[1796660307.796827] From 10.0.1.1 icmp_seq=103 Destination Net Unreachable
+[1796660308.000926] 64 bytes from 10.0.4.100: icmp_seq=104 ttl=61 time=0.146 ms
+[1796660308.206588] 64 bytes from 10.0.4.100: icmp_seq=105 ttl=61 time=0.143 ms
+[1796660308.410509] 64 bytes from 10.0.4.100: icmp_seq=106 ttl=61 time=0.210 ms
+[1796660308.614463] 64 bytes from 10.0.4.100: icmp_seq=107 ttl=61 time=0.140 ms
+[1796660308.817633] 64 bytes from 10.0.4.100: icmp_seq=108 ttl=61 time=0.186 ms
+[1796660309.022683] 64 bytes from 10.0.4.100: icmp_seq=109 ttl=61 time=0.144 ms
+[1796660309.226233] 64 bytes from 10.0.4.100: icmp_seq=110 ttl=61 time=0.147 ms
+[1796660309.430167] 64 bytes from 10.0.4.100: icmp_seq=111 ttl=61 time=0.142 ms
+[1796660309.634471] 64 bytes from 10.0.4.100: icmp_seq=112 ttl=61 time=0.143 ms
+[1796660309.837371] 64 bytes from 10.0.4.100: icmp_seq=113 ttl=61 time=0.139 ms
+[1796660310.040394] 64 bytes from 10.0.4.100: icmp_seq=114 ttl=61 time=0.124 ms
+[1796660310.244429] 64 bytes from 10.0.4.100: icmp_seq=115 ttl=61 time=0.131 ms
+[1796660310.448668] 64 bytes from 10.0.4.100: icmp_seq=116 ttl=61 time=0.161 ms
+[1796660310.649106] 64 bytes from 10.0.4.100: icmp_seq=117 ttl=61 time=0.127 ms
+[1796660310.852457] 64 bytes from 10.0.4.100: icmp_seq=118 ttl=61 time=0.123 ms
+
+--- 10.0.4.100 ping statistics ---
+118 packets transmitted, 30 received, +88 errors, 74.5763% packet loss, time 23918ms
+rtt min/avg/max/mdev = 0.092/0.142/0.210/0.020 ms

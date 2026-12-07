@@ -1,0 +1,4 @@
+data:   2026-12-07 17:17:13 CET
+kernel: 6.6.87.2-microsoft-standard-WSL2
+gcc:    gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+frr:    8.1-1ubuntu1.16

@@ -1,0 +1,185 @@
+### NOTA (aggiunta dopo la prova): la sezione [7] NON e' una misura valida. Lo script fermava il ping 3 s dopo
+### il cambio di rotta di crouter, prima che il traffico riprendesse, e il filtro "eventi dopo il guasto" partiva
+### dalla riga 1 del log (errore di redirezione). Le misure valide sono [9] (guasto di un solo capo del link)
+### e [11] (entrambi i capi), con il ping lasciato attivo fino alla ripresa del traffico.
+### Gli orari nel log di crouter sono UTC (orologio del container); quelli dello script sono ora locale (UTC+1).
+### Collaudo IMUNES 2026-12-07 18:07 - VM Ubuntu-SSRI-Laboratorio, IMUNES git 1617d93, FRR 10.5.2, esperimento ibb5
+### topologia: copia di imunes/topo.imn del workspace (topo_test.imn, offset-list nel network-config di n4 -> ignorata da IMUNES)
+
+### [1] preferenza di percorso applicata a runtime su R4 (n4) con vtysh
+router rip
+ network 0.0.0.0/0
+ offset-list ALL out 1
+ redistribute static
+ redistribute connected
+ redistribute ospf
+exit
+access-list ALL seq 5 permit any
+
+### [2] deploy di crouter (binario statico) e rotte di default di pc1/pc2
+copiati /crouter e /r1.conf in R1
+rotta 10.0.4.0/24 via R2 dopo 0,3 s
+R3: ritorno 10.0.1.0/24 via R2 presente
+
+### [3] log di avvio di crouter (INFO)
+17:07:51.574 [INFO] crouter in avvio: 3 interfacce, 0 rotte statiche (pid 108)
+17:07:51.598 [INFO] interfaccia eth0: ifindex=3 mac=2e:7c:20:00:c7:06 ip=10.0.1.1/24 [rip]
+17:07:51.601 [INFO] interfaccia eth1: ifindex=4 mac=5e:cc:67:04:79:c9 ip=10.0.12.1/30 [rip]
+17:07:51.609 [INFO] interfaccia eth2: ifindex=5 mac=06:47:c2:7d:9a:d6 ip=10.0.14.1/30 [rip]
+17:07:51.609 [INFO] RIB: + 10.0.1.0/24 via - dev eth0 metrica 1 [C]
+17:07:51.609 [INFO] RIB: + 10.0.12.0/30 via - dev eth1 metrica 1 [C]
+17:07:51.609 [INFO] RIB: + 10.0.14.0/30 via - dev eth2 metrica 1 [C]
+17:07:51.609 [INFO] RIP: request iniziale su eth0
+17:07:51.610 [INFO] RIP: request iniziale su eth1
+17:07:51.610 [INFO] RIP: request iniziale su eth2
+17:07:51.611 [INFO] RIB: + 10.0.4.0/24 via 10.0.12.2 dev eth1 metrica 3 [R]
+17:07:51.611 [INFO] RIB: + 10.0.23.0/30 via 10.0.12.2 dev eth1 metrica 2 [R]
+17:07:51.611 [INFO] RIB: + 10.0.34.0/30 via 10.0.12.2 dev eth1 metrica 3 [R]
+17:07:55.730 [INFO] RIP: triggered update inviato
+
+### [4] RIB di crouter
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth0   1    C    -
+10.0.12.0/30         -               eth1   1    C    -
+10.0.14.0/30         -               eth2   1    C    -
+10.0.4.0/24          10.0.12.2       eth1   3    R    5s
+10.0.23.0/30         10.0.12.2       eth1   2    R    5s
+10.0.34.0/30         10.0.12.2       eth1   3    R    5s
+===============================================================
+
+### [5] traffico pc1 -> pc2
+PING 10.0.4.100 (10.0.4.100) 56(84) bytes of data.
+64 bytes from 10.0.4.100: icmp_seq=1 ttl=61 time=1.12 ms
+64 bytes from 10.0.4.100: icmp_seq=2 ttl=61 time=0.359 ms
+64 bytes from 10.0.4.100: icmp_seq=3 ttl=61 time=0.194 ms
+64 bytes from 10.0.4.100: icmp_seq=4 ttl=61 time=0.203 ms
+
+--- 10.0.4.100 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3087ms
+rtt min/avg/max/mdev = 0.194/0.469/1.122/0.382 ms
+traceroute to 10.0.4.100 (10.0.4.100), 30 hops max, 60 byte packets
+ 1  10.0.1.1  0.574 ms
+ 2  10.0.12.2  4.878 ms
+ 3  10.0.23.2  4.956 ms
+ 4  10.0.4.100  4.965 ms
+
+### [6] tabella RIP di R2 (FRR)
+Codes: K - kernel route, C - connected, L - local, S - static,
+     Network            Next Hop         Metric From            Tag Time
+R(n) 10.0.1.0/24        10.0.12.1             2 10.0.12.1         0 02:55
+R(n) 10.0.4.0/24        10.0.23.2             2 10.0.23.2         0 02:51
+C(i) 10.0.12.0/30       0.0.0.0               1 self              0
+R(n) 10.0.14.0/30       10.0.12.1             2 10.0.12.1         0 02:55
+C(i) 10.0.23.0/30       0.0.0.0               1 self              0
+R(n) 10.0.34.0/30       10.0.23.2             2 10.0.23.2         0 02:51
+
+### [7] guasto del link R2-R3 (eth1 di R2) con ping continuo pc1 -> pc2 ogni 0,2 s
+bash: riga 13: /tmp/crouter.log: File o directory non esistente
+18:08:25.492437081 - GIU' il link R2<->R3
+nuova rotta via R4 dopo 12,0 s dal guasto
+83 packets transmitted, 15 received, +53 errors, 81.9277% packet loss, time 18359ms
+risposte 'Net Unreachable' da crouter: 53
+interruzione del traffico (massimo intervallo fra due risposte): 1,0 s
+eventi RIP di crouter dopo il guasto (orari UTC del container):
+17:07:55.730 [INFO] RIP: triggered update inviato
+17:08:25.834 [INFO] RIP: 10.0.4.0/24 irraggiungibile (annuncio di 10.0.12.2)
+17:08:25.834 [INFO] RIP: 10.0.23.0/30 irraggiungibile (annuncio di 10.0.12.2)
+17:08:25.834 [INFO] RIP: 10.0.34.0/30 irraggiungibile (annuncio di 10.0.12.2)
+17:08:26.548 [INFO] RIP: triggered update inviato
+17:08:37.136 [INFO] RIP: percorso migliore per 10.0.4.0/24 via 10.0.14.2 metrica 4 (era 16 via 10.0.12.2)
+17:08:37.136 [INFO] RIP: percorso migliore per 10.0.23.0/30 via 10.0.14.2 metrica 4 (era 16 via 10.0.12.2)
+17:08:37.136 [INFO] RIP: percorso migliore per 10.0.34.0/30 via 10.0.14.2 metrica 3 (era 16 via 10.0.12.2)
+17:08:40.907 [INFO] RIP: triggered update inviato
+RIB dopo la riconvergenza:
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth0   1    C    -
+10.0.12.0/30         -               eth1   1    C    -
+10.0.14.0/30         -               eth2   1    C    -
+10.0.4.0/24          10.0.14.2       eth2   4    R    5s
+10.0.23.0/30         10.0.14.2       eth2   4    R    5s
+10.0.34.0/30         10.0.14.2       eth2   3    R    5s
+===============================================================
+traceroute durante il guasto:
+traceroute to 10.0.4.100 (10.0.4.100), 30 hops max, 60 byte packets
+ 1  10.0.1.1  0.669 ms
+ 2  10.0.14.2  0.433 ms
+ 3  *
+ 4  *
+ 5  *
+ 6  *
+ 7  *
+ 8  *
+ 9  *
+10  *
+11  *
+12  *
+13  *
+14  *
+15  *
+16  *
+17  *
+18  *
+19  *
+20  *
+21  *
+22  *
+23  *
+24  *
+25  *
+26  *
+27  *
+28  *
+29  *
+30  *
+
+### [8] ripristino del link R2-R3
+bash: riga 30: /tmp/crouter.log: File o directory non esistente
+rotta di nuovo via R2 dopo 4,3 s
+10.0.4.0/24          10.0.12.2       eth1   3    R    0s
+2 packets transmitted, 2 received, 0% packet loss, time 2289ms
+
+### [9] guasto R2-R3 ripetuto con misura completa (ping fino alla ripresa del traffico)
+18:09:55.626033557 - GIU' il link R2<->R3
+crouter: rotta via R4 dopo 3,5 s | R3: ritorno 10.0.1.0/24 via R4 dopo 180,6 s | prima risposta di pc2 dopo il guasto: 180,6 s
+660 packets transmitted, 27 received, +17 errors, 95.9091% packet loss, time 186194ms
+risposte 'Net Unreachable' da crouter: 17
+interruzione del traffico (massimo intervallo fra due risposte): 181,0 s
+eventi RIP di crouter dopo il guasto (orari UTC del container):
+17:09:55.693 [INFO] RIP: 10.0.4.0/24 irraggiungibile (annuncio di 10.0.12.2)
+17:09:55.693 [INFO] RIP: 10.0.23.0/30 irraggiungibile (annuncio di 10.0.12.2)
+17:09:58.524 [INFO] RIP: triggered update inviato
+17:09:59.151 [INFO] RIP: percorso migliore per 10.0.4.0/24 via 10.0.14.2 metrica 4 (era 16 via 10.0.12.2)
+17:09:59.151 [INFO] RIP: percorso migliore per 10.0.23.0/30 via 10.0.14.2 metrica 4 (era 16 via 10.0.12.2)
+17:10:01.487 [INFO] RIP: triggered update inviato
+traceroute a riconvergenza completata:
+traceroute to 10.0.4.100 (10.0.4.100), 6 hops max, 60 byte packets
+ 1  10.0.1.1  0.915 ms
+ 2  10.0.14.2  7.663 ms
+ 3  10.0.34.2  7.694 ms
+ 4  10.0.4.100  7.478 ms
+
+### [10] ripristino
+rotta di nuovo via R2 dopo 3,5 s
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+traceroute to 10.0.4.100 (10.0.4.100), 6 hops max, 60 byte packets
+ 1  10.0.1.1  2.196 ms
+ 2  10.0.12.2  7.679 ms
+ 3  10.0.34.2  7.456 ms
+ 4  10.0.4.100  0.614 ms
+
+### [11] variante 'cavo tagliato': giu' entrambi i capi del link (eth1 di R2 ed eth0 di R3)
+stato iniziale: R3 -> 10.0.1.0/24 nhid 19 via 10.0.23.1
+18:14:29.484149976 - GIU' eth1 di R2 ed eth0 di R3
+crouter: rotta via R4 dopo 10,5 s | R3: ritorno via R4 dopo 10,5 s | prima risposta di pc2 dopo il guasto: 10,5 s
+75 packets transmitted, 25 received, +50 errors, 66.6667% packet loss, time 16633ms
+interruzione del traffico (massimo intervallo fra due risposte): 11,0 s
+traceroute to 10.0.4.100 (10.0.4.100), 6 hops max, 60 byte packets
+ 1  10.0.1.1  0.249 ms
+ 2  10.0.14.2  0.504 ms
+ 3  10.0.34.2  0.497 ms
+ 4  10.0.4.100  0.497 ms
+### ripristino di entrambi i capi
+crouter: rotta di nuovo via R2
+2 packets transmitted, 2 received, 0% packet loss, time 1063ms

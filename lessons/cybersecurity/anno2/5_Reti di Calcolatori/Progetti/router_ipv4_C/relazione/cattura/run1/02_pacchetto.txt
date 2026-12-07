@@ -1,0 +1,15 @@
+### Lo stesso Echo Request catturato su R1, prima e dopo crouter
+### --- in ingresso su eth1 (da pc1) ---
+17:17:26.699476 02:00:00:0a:00:01 > 02:00:00:01:00:01, ethertype IPv4 (0x0800), length 98: (tos 0x0, ttl 64, id 63646, offset 0, flags [DF], proto ICMP (1), length 84)
+    10.0.1.100 > 10.0.4.100: ICMP echo request, id 24607, seq 1, length 64
+	0x0000:  4500 0054 f89e 4000 4001 2843 0a00 0164
+	0x0010:  0a00 0464 0800 5919 601f 0001 16dc 166b
+### --- in uscita su eth2 (verso R2) ---
+17:17:26.699543 02:00:00:01:00:02 > 02:00:00:02:00:00, ethertype IPv4 (0x0800), length 98: (tos 0x0, ttl 63, id 63646, offset 0, flags [DF], proto ICMP (1), length 84)
+    10.0.1.100 > 10.0.4.100: ICMP echo request, id 24607, seq 1, length 64
+	0x0000:  4500 0054 f89e 4000 3f01 2943 0a00 0164
+	0x0010:  0a00 0464 0800 5919 601f 0001 16dc 166b
+
+### Log di crouter per quel ping (-v):
+17:17:26.699 [DBG ] inoltro 10.0.1.100 -> 10.0.4.100 via 10.0.12.2 dev eth2 ttl=63
+17:17:26.699 [DBG ] inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61

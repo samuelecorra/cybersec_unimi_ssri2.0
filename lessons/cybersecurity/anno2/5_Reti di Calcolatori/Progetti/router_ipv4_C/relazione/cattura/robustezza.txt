@@ -1,0 +1,33 @@
+### Valgrind su crouter durante ping, traceroute e fuzzing (2026-12-07 17:26)
+$ ip netns exec r1 valgrind --leak-check=full ./build/crouter -c conf/r1.conf -v
+$ ping -c 3 / traceroute pc1 -> pc2
+3 packets transmitted, 3 received, 0% packet loss, time 2036ms
+ 1  10.0.1.1  1.534 ms
+ 2  10.0.12.2  2.798 ms
+ 3  10.0.23.2  2.817 ms
+ 4  10.0.4.100  2.846 ms
+$ ip netns exec pc1 python3 test/scenari/fuzz.py
+inviati 2200 frame malformati verso il router
+### esito del fuzzing nel log di crouter (righe dopo l'avvio del fuzzer, IP sostituiti con IP):
+    376 [DBG ] IPv4 non valido su eth1, scarto silenzioso
+      1 [DBG ] inoltro IP -> IP via IP dev eth2 ttl=18
+### righe RIP generate da pacchetti del fuzzer (mittente 10.0.1.100): 0
+$ ping -c 2 dopo il fuzzing
+2 packets transmitted, 2 received, 0% packet loss, time 1047ms
+### riepilogo di Valgrind all'arresto (SIGTERM):
+==696== HEAP SUMMARY:
+==696==     in use at exit: 0 bytes in 0 blocks
+==696==   total heap usage: 11 allocs, 11 frees, 11,382 bytes allocated
+==696== All heap blocks were freed -- no leaks are possible
+==696== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+
+### Fuzzing con crouter eseguito nativamente (senza Valgrind), log -v (2026-12-07 17:27)
+$ ip netns exec pc1 python3 test/scenari/fuzz.py
+inviati 2200 frame malformati verso il router
+crouter ancora in esecuzione: si
+### esito nel log di crouter (IP sostituiti con IP):
+   1500 [DBG ] IPv4 non valido su eth1, scarto silenzioso
+      1 [DBG ] RIP: response da IP con 2 entry
+### righe RIP generate da pacchetti del fuzzer (mittente 10.0.1.100): 0
+$ ping -c 2 dopo il fuzzing
+2 packets transmitted, 2 received, 0% packet loss, time 1027ms

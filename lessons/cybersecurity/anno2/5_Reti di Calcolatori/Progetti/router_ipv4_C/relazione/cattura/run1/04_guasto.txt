@@ -1,0 +1,42 @@
+[1] RIB prima del guasto:
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth1   1    C    -
+10.0.12.0/30         -               eth2   1    C    -
+10.0.14.0/30         -               eth3   1    C    -
+10.0.4.0/24          10.0.12.2       eth2   3    R    27s
+10.0.23.0/30         10.0.12.2       eth2   2    R    27s
+10.0.34.0/30         10.0.12.2       eth2   3    R    27s
+===============================================================
+    -> 10.0.4.0/24 via 10.0.12.2 3   (next-hop, metrica)
+[2] ping continuo pc1 -> pc2 (ogni 0,2 s)
+[3] 17:18:09.912 - GIU' il link R2<->R3 (ip link set eth1 down su R2)
+[4] attendo che crouter passi al percorso di riserva via R4 (max 60 s)...
+    17:18:27.918 - nuova rotta installata dopo 18.0 s dal guasto
+[5] traffico durante il guasto:
+    118 packets transmitted, 30 received, +88 errors, 74.5763% packet loss, time 23918ms
+    risposte 'Destination Net Unreachable' ricevute da crouter: 88
+    interruzione del traffico (massimo intervallo fra due risposte): 18.2 s
+
+    eventi RIP registrati da crouter dopo il guasto:
+    17:18:09.914 [INFO] RIP: 10.0.4.0/24 irraggiungibile (annuncio di 10.0.12.2)
+    17:18:09.914 [INFO] RIP: 10.0.23.0/30 irraggiungibile (annuncio di 10.0.12.2)
+    17:18:09.914 [INFO] RIP: 10.0.34.0/30 irraggiungibile (annuncio di 10.0.12.2)
+    17:18:10.984 [INFO] RIP: triggered update inviato
+    17:18:27.861 [INFO] RIP: percorso migliore per 10.0.4.0/24 via 10.0.14.2 metrica 4 (era 16 via 10.0.12.2)
+    17:18:27.861 [INFO] RIP: percorso migliore per 10.0.34.0/30 via 10.0.14.2 metrica 3 (era 16 via 10.0.12.2)
+    17:18:28.817 [INFO] RIP: triggered update inviato
+
+    RIB dopo la riconvergenza:
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth1   1    C    -
+10.0.12.0/30         -               eth2   1    C    -
+10.0.14.0/30         -               eth3   1    C    -
+10.0.4.0/24          10.0.14.2       eth3   4    R    3s
+10.0.23.0/30         10.0.12.2       eth2   16   R    24s (gc)
+10.0.34.0/30         10.0.14.2       eth3   3    R    3s
+===============================================================
+[6] 17:18:30.946 - ripristino del link R2<->R3 (ip link set eth1 up su R2)
+    rotta di nuovo via R2 dopo 16.9 s
+    -> 10.0.4.0/24 via 10.0.12.2 3   (next-hop, metrica)

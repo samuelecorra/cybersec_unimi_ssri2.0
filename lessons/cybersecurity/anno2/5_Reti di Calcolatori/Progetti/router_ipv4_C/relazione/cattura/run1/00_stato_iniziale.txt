@@ -1,0 +1,12 @@
+$ ip netns exec r1 ip -br addr        # il kernel di R1 NON ha indirizzi IPv4
+lo               UNKNOWN        127.0.0.1/8 
+eth1@if40        UP             
+eth2@if41        UP             
+eth3@if43        UP             
+
+$ ip netns exec r2 ip route           # R2 non conosce ancora la LAN di pc1
+10.0.4.0/24 nhid 6 via 10.0.23.2 dev eth1 proto rip metric 20 
+10.0.12.0/30 dev eth0 proto kernel scope link src 10.0.12.2 
+10.0.14.0/30 nhid 6 via 10.0.23.2 dev eth1 proto rip metric 20 
+10.0.23.0/30 dev eth1 proto kernel scope link src 10.0.23.1 
+10.0.34.0/30 nhid 6 via 10.0.23.2 dev eth1 proto rip metric 20 

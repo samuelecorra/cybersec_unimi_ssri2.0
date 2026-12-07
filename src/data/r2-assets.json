@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-26T00:11:52.674Z",
+  "generatedAt": "2026-12-07T17:46:20.809Z",
   "stageRoot": ".cache/r2-upload",
-  "totalObjects": 4997,
-  "originalBytes": 2332192073,
-  "stagedBytes": 1642315334,
+  "totalObjects": 5003,
+  "originalBytes": 2345431593,
+  "stagedBytes": 1642966074,
   "losslessWebpCount": 3914,
   "losslessWebpBytesSaved": 621466890,
   "assets": {
@@ -13290,10 +13290,10 @@
     },
     "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/relazione.pdf": {
       "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/relazione.pdf",
-      "size": 1113009,
-      "originalSize": 1113009,
-      "sourceSha256": "1c633507860b73202cd2b94f9a4a88f58f4890c77fbed0bd490593af14dbf9bd",
-      "sha256": "1c633507860b73202cd2b94f9a4a88f58f4890c77fbed0bd490593af14dbf9bd",
+      "size": 1644457,
+      "originalSize": 1644457,
+      "sourceSha256": "b9aaa846dc1b07f85a637a07116bbaf8b569359e615243c14fda55d394c2adb8",
+      "sha256": "b9aaa846dc1b07f85a637a07116bbaf8b569359e615243c14fda55d394c2adb8",
       "contentType": "application/pdf"
     },
     "lessons/cybersecurity/anno2/6_Crittografia/M1_Crittografia_Classica/UD1/imgs/Pasted image 20251124223334.png": {
@@ -14050,10 +14050,10 @@
     },
     "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/00_topologia.png": {
       "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/00_topologia.webp",
-      "size": 17208,
-      "originalSize": 50583,
-      "sourceSha256": "39b54c275991f5edd6e0cdc50302bfd62644e46b41cb32673c747ebb1e118ffe",
-      "sha256": "274fb04fd7de0dd37b6654613633398c5a87dac4c17c1b40be16107f5115cdc3",
+      "size": 22486,
+      "originalSize": 64074,
+      "sourceSha256": "217d334794897c7c06ba0a0e93aa04b1e90647592bd23fa55e8baa3c5a8588e9",
+      "sha256": "a6ca489c0fd7ee6fc4819b3be47aa9f1c09642bf94c6be69f7ccd3e623777721",
       "contentType": "image/webp"
     },
     "lessons/cybersecurity/anno2/6_Crittografia/M2_Cifrature_Simmetriche_Moderne/UD2/imgs/Pasted image 20260222111220.png": {
@@ -39982,6 +39982,54 @@
       "originalSize": 340113,
       "sourceSha256": "23776ea9b5c61ca7fe6ec2e89e90201c2a01ad39ca352262244c991a94cf3119",
       "sha256": "8c25179be4e7a7d3fea897a8466154a77b4b26763d25362c6f4a4d5419903808",
+      "contentType": "image/webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_01_convergenza.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_01_convergenza.webp",
+      "size": 25992,
+      "originalSize": 3028459,
+      "sourceSha256": "c09cf0772fd47c5224b40c26f09dfcc0f9412eb4fbc749883ca5458a1bf90e4e",
+      "sha256": "4b76293ad862005f33a64cd02c2b6167440e48461c4a19d43f40e5de73d3b9cd",
+      "contentType": "image/webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_02_dataplane.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_02_dataplane.webp",
+      "size": 13432,
+      "originalSize": 1312968,
+      "sourceSha256": "59acbae7e34db07725ab153ebe4797186d400b34cdfc3521bc7fa00c428030ff",
+      "sha256": "7514b313e38bdeb0c33823280938f5e009a0e2c2b17cdcebf5b1cce17aeffa2f",
+      "contentType": "image/webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_03_pacchetto.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_03_pacchetto.webp",
+      "size": 16700,
+      "originalSize": 1458792,
+      "sourceSha256": "ba4ed4a17a718acc89b0ebc04b9ff9a3ed5066309411c46d4af1d005a988d307",
+      "sha256": "c522889e547edde41291f412555ba29d39fad1ac081cffa1ead0d0a26a768c0a",
+      "contentType": "image/webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_04_interop.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_04_interop.webp",
+      "size": 17500,
+      "originalSize": 1935677,
+      "sourceSha256": "133ef98292fce6b12031251f45a766ff0b05d8b82cdff96146e5949d379f9195",
+      "sha256": "a9813a5044e63d451ca959be3c1a519c329d2ca1dc34233e58bd98414125046e",
+      "contentType": "image/webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_05_guasto.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_05_guasto.webp",
+      "size": 23790,
+      "originalSize": 3636139,
+      "sourceSha256": "af7ab8271d2f1a805b13bfda7930a710e51bd34bdfffbb309a08ce38f7a14aa5",
+      "sha256": "9d55b4dbf5c6cce5a02914e62c20d9b14729a323b3f63cdddfea7e94263655c7",
+      "contentType": "image/webp"
+    },
+    "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_06_coda_arp.png": {
+      "key": "lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C/relazione/img/demo_06_coda_arp.webp",
+      "size": 16600,
+      "originalSize": 1322546,
+      "sourceSha256": "358ad6be7b47e19aee0b250dff6ad2a8f8b4b788a2000e4fd9a2dfbb266f8254",
+      "sha256": "710101fb0afb0a372da5630a223ed9c7cfddbd3b571d9c2bea259334571e83ad",
       "contentType": "image/webp"
     }
   }

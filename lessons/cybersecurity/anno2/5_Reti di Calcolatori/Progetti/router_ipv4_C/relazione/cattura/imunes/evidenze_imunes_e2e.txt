@@ -1,0 +1,53 @@
+### NOTA: il percorso della copia di lavoro nella VM e' stato abbreviato in <progetto>/ per la pubblicazione.
+### Collaudo end-to-end IMUNES 2026-12-07 18:21: imunes/topo.imn del workspace (identico a luglio) + imunes/deploy_crouter.sh aggiornato
+### esperimento ia6c (sudo imunes -b imunes/topo.imn), IMUNES git 1617d93, FRR 10.5.2
+
+$ bash imunes/deploy_crouter.sh
+creato <progetto>/imunes/../build/crouter_static (statico)
+Container:  R1=ia6c.n1  R4=ia6c.n4  PC1=ia6c.n0  PC2=ia6c.n5
+R4: offset-list ALL out 1 attiva (percorso di riserva)
+DEPLOY-OK — crouter e r1.conf copiati in R1; rotte di default impostate.
+Ora nel terminale di R1-crouter lancia UNA sola volta:
+    /crouter -c /r1.conf -v
+
+$ /crouter -c /r1.conf -v   (nel nodo R1, log in /tmp/crouter.log)
+17:21:06.027 [INFO] RIB: + 10.0.4.0/24 via 10.0.12.2 dev eth1 metrica 3 [R]
+================== RIB (tabella di routing) ==================
+destinazione         next-hop        dev    met  org  eta'
+10.0.1.0/24          -               eth0   1    C    -
+10.0.12.0/30         -               eth1   1    C    -
+10.0.14.0/30         -               eth2   1    C    -
+10.0.4.0/24          10.0.12.2       eth1   3    R    1s
+10.0.23.0/30         10.0.12.2       eth1   2    R    1s
+10.0.34.0/30         10.0.12.2       eth1   3    R    1s
+===============================================================
+17:21:07.408 [DBG ] RIP: response da 10.0.12.2 con 3 entry
+17:21:09.929 [DBG ] RIP: 6 rotte inviate su eth0
+17:21:09.929 [DBG ] RIP: 6 rotte inviate su eth1
+
+$ ping -c 3 10.0.4.100 ; traceroute -n -I 10.0.4.100   (da pc1)
+64 bytes from 10.0.4.100: icmp_seq=1 ttl=61 time=6.94 ms
+64 bytes from 10.0.4.100: icmp_seq=2 ttl=61 time=0.396 ms
+64 bytes from 10.0.4.100: icmp_seq=3 ttl=61 time=0.907 ms
+3 packets transmitted, 3 received, 0% packet loss, time 2067ms
+traceroute to 10.0.4.100 (10.0.4.100), 6 hops max, 60 byte packets
+ 1  10.0.1.1  0.465 ms
+ 2  10.0.12.2  1.239 ms
+ 3  10.0.23.2  1.308 ms
+ 4  10.0.4.100  1.280 ms
+
+### guasto: giu' entrambi i capi del link R2-R3 (eth1 di R2, eth0 di R3), ping continuo ogni 0,2 s
+crouter: rotta via R4 dopo 27,4 s | R3: ritorno via R4 dopo 27,4 s | prima risposta di pc2: 27,4 s
+156 packets transmitted, 31 received, +125 errors, 80.1282% packet loss, time 33962ms
+interruzione del traffico (massimo intervallo fra due risposte): 27,0 s
+destinazione         next-hop        dev    met  org  eta'
+10.0.4.0/24          10.0.14.2       eth2   4    R    5s
+traceroute to 10.0.4.100 (10.0.4.100), 6 hops max, 60 byte packets
+ 1  10.0.1.1  0.574 ms
+ 2  10.0.14.2  2.772 ms
+ 3  10.0.34.2  2.778 ms
+ 4  10.0.4.100  2.777 ms
+### ripristino
+crouter: rotta di nuovo via R2
+10.0.4.0/24          10.0.12.2       eth1   3    R    1s
+2 packets transmitted, 2 received, 0% packet loss, time 1027ms

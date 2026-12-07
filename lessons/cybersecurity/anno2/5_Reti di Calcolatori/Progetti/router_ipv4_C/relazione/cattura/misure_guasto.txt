@@ -1,0 +1,11 @@
+Serie di guasti R2-R3 ripetuti sulla stessa topologia (2026-12-07 17:20, WSL2)
+comando: bash test/scenari/misura_guasto.sh 8
+#    cambio rotta   interruzione   ritorno a R2  
+1    13.9 s         14.6 s         2.3 s         
+2    20.2 s         20.3 s         5.1 s         
+3    14.2 s         14.4 s         2.9 s         
+4    11.6 s         11.8 s         7.2 s         
+5    15.2 s         15.4 s         3.3 s         
+6    17.1 s         17.3 s         5.1 s         
+7    14.4 s         14.5 s         29.4 s        
+8    19.0 s         19.2 s         4.9 s         
