@@ -28,11 +28,15 @@ wait_for() {
 
 # rib_dump <log> : chiede a crouter la RIB (SIGUSR1) e stampa SOLO il nuovo
 # dump comparso nel suo log (dalla riga "RIB (tabella" alla riga di chiusura).
+# _dump_oltre <log> <n> : vero se nel log ci sono più di <n> dump della RIB.
+# È una funzione perché wait_for deve ricontare a ogni tentativo.
+_dump_oltre() { [ "$(grep -c "RIB (tabella" "$1")" -gt "$2" ]; }
+
 rib_dump() {
     local log="$1" n
     n=$(grep -c "RIB (tabella" "$log")
     pkill -USR1 -x crouter || return 1
-    wait_for 3 test "$(grep -c "RIB (tabella" "$log")" -gt "$n"
+    wait_for 3 _dump_oltre "$log" "$n" || return 1
     awk -v n="$n" '/RIB \(tabella/ {c++}
                    c > n          {print}
                    c > n && /^=+$/ {exit}' "$log"

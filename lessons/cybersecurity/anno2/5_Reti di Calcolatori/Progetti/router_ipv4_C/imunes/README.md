@@ -45,7 +45,7 @@ sudo imunes -p          # scarica l'immagine Docker dei nodi (imunes/template, c
    bash imunes/deploy_crouter.sh
    ```
    Lo script:
-   - compila, se manca, un crouter **statico** (`build/crouter_static`), perché i nodi sono container Debian 13 con glibc 2.41;
+   - ricompila con `make` i sorgenti modificati e ricollega ogni volta un crouter **statico** (`build/crouter_static`), perché i nodi sono container Debian 13 con glibc 2.41;
    - lo copia in R1 con `r1.conf`;
    - imposta le rotte di default di pc1 e pc2;
    - applica `offset-list ALL out 1` su R4 e stampa `R4: offset-list ALL out 1 attiva`.

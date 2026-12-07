@@ -45,7 +45,7 @@ wsl -d Ubuntu-22.04 -u root
 poi:
 
 ```sh
-cd /mnt/c/Users/nabis/Scrivania/progetto_reti/router_ipv4_C
+cd "/mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C"
 ```
 
 | Passo | Finestra | Comando | Che cosa ti aspetti |
