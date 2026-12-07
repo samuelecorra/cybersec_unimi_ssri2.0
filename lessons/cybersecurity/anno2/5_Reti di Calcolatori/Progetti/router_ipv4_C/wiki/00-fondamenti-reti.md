@@ -755,7 +755,7 @@ $ ip netns exec pc1 traceroute -n 10.0.4.100
 > `10.0.1.0/24` è una rete **collegata direttamente** a crouter (riga `C`, scheda `eth1`): per le sue destinazioni la consegna è diretta e il next hop è la destinazione stessa, quindi la colonna resta vuota (`-`). `10.0.4.0/24` invece non è collegata a crouter: crouter l'ha imparata con RIP da R2 (riga `R`), e per raggiungerla deve consegnare i pacchetti a R2, cioè a `10.0.12.2`.
 
 > [!success] Soluzione 8
-> `10.0.14.2` è R4 sul collegamento `10.0.14.0/30` con crouter: il pacchetto avrebbe preso il percorso di **riserva**, R1 → R4 → R3. Con la configurazione attuale succede solo quando la strada via R2 non è disponibile, per esempio durante la prova del guasto del collegamento R2–R3, che vedrai nel [capitolo 07](07-rip-e-frr.md#Il%20guasto,%20con%20la%20configurazione%20definitiva).
+> `10.0.14.2` è R4 sul collegamento `10.0.14.0/30` con crouter: il pacchetto avrebbe preso il percorso di **riserva**, R1 → R4 → R3. Con la configurazione attuale succede solo quando la strada via R2 non è disponibile, per esempio durante la prova del guasto del collegamento R2–R3, che vedrai nel [capitolo 07](08-demo-e-guasto.md).
 
 ---
 

@@ -1,19 +1,40 @@
-# Capitolo 09 — Lettura guidata dell'intera codebase
+# **Capitolo 09 — Lettura guidata dell'intera codebase**
 
-[← Indice](README.md) · Prerequisiti: lezioni [4](05-avvio-e-frame.md), [5](06-inoltro.md), [6](07-rip-e-frr.md) · Tempo: ~120 min, con i sorgenti aperti accanto
+[← Indice](README.md) · Prerequisiti: capitoli [05](05-avvio-e-frame.md), [06](06-inoltro.md) e [07](07-rip-e-frr.md) · Tempo: ~120 min, con i sorgenti aperti accanto
 
-> **Prima lettura (30 minuti):** [Visione d'insieme](#Visione%20d'insieme), poi le schede di [`forward.c/h`](#forward.c/h%20—%20il%20motore%20di%20inoltro), [`arp.c/h`](#arp.c/h%20—%20da%20IP%20a%20MAC) e [`ripd.c/h`](#ripd.c/h%20—%20RIPv2). Gli altri moduli (log, config, parse, icmp) alla seconda lettura.
->
-> **Esercizio lampo.** Senza guardare la lezione, disegna su carta la catena di chiamate da `select()` fino a `netio_send()` per un pacchetto da inoltrare, indicando per ogni funzione il file. Poi controlla con la [Visione d'insieme](#Visione%20d'insieme).
+> 💡 **Prima lettura (30 minuti).** [Visione d'insieme](#%2A%2A1.%20Visione%20d'insieme%2A%2A), poi le schede di [`forward.c/h`](#%2A%2A9.%20forward.c%2Fh%20—%20il%20motore%20di%20inoltro%2A%2A), [`arp.c/h`](#%2A%2A7.%20arp.c%2Fh%20—%20da%20IP%20a%20MAC%2A%2A) e [`ripd.c/h`](#%2A%2A11.%20ripd.c%2Fh%20—%20RIPv2%2A%2A). Gli altri moduli (log, config, parse, icmp) alla seconda lettura.
+
+**Esercizio lampo.** Senza guardare il capitolo, disegna su carta la catena di chiamate da `select()` fino a `netio_send()` per un pacchetto da inoltrare, indicando per ogni funzione il file. Poi controlla con la [Visione d'insieme](#%2A%2A1.%20Visione%20d'insieme%2A%2A).
 
 > [!success] Soluzione
 > `main` (`main.c`) → `select` → `netio_recv` (`netio.c`) → `handle_frame` (`main.c`) → `ipv4_valid` (`parse.c`) → `forward_ip` (`forward.c`) → `rib_lookup` (`rib.c`) → `ipv4_ttl_dec` (`parse.c`) → `arp_output` (`arp.c`) → `netio_send` (`netio.c`).
 
-Questa lezione è una **mappa**. Per ogni modulo trovi responsabilità, stato, chiamanti, effetti, errori e legame con la demo. Per ogni funzione significativa trovi il punto della wiki in cui è spiegata a fondo. Usala così: apri il file sorgente, leggi la scheda qui, poi leggi il codice dall'alto in basso. Tutti gli esempi usano la stessa topologia e gli stessi indirizzi delle altre lezioni ([capitolo 00](00-fondamenti-reti.md#%2A%2A7.1.%20La%20topologia%20della%20demo%2A%2A)).
+Questo capitolo è una **mappa**. Per ogni modulo trovi responsabilità, stato, chiamanti, effetti, errori e legame con la demo. Per ogni funzione significativa trovi il punto della wiki in cui è spiegata a fondo. Usala così: apri il file sorgente, leggi la scheda qui, poi leggi il codice dall'alto in basso. Tutti gli esempi usano la stessa topologia e gli stessi indirizzi degli altri capitoli ([capitolo 00](00-fondamenti-reti.md#%2A%2A7.1.%20La%20topologia%20della%20demo%2A%2A)).
 
 ---
 
-## Visione d'insieme
+### **Indice del capitolo**
+
+1. [Visione d'insieme](#%2A%2A1.%20Visione%20d'insieme%2A%2A)
+2. [common.h — il vocabolario comune](#%2A%2A2.%20common.h%20—%20il%20vocabolario%20comune%2A%2A)
+3. [log.c/h — i messaggi a schermo](#%2A%2A3.%20log.c%2Fh%20—%20i%20messaggi%20a%20schermo%2A%2A)
+4. [config.c/h — la configurazione](#%2A%2A4.%20config.c%2Fh%20—%20la%20configurazione%2A%2A)
+5. [netio.c/h — il confine con il kernel](#%2A%2A5.%20netio.c%2Fh%20—%20il%20confine%20con%20il%20kernel%2A%2A)
+6. [parse.c/h — l'aritmetica dei checksum](#%2A%2A6.%20parse.c%2Fh%20—%20l'aritmetica%20dei%20checksum%2A%2A)
+7. [arp.c/h — da IP a MAC](#%2A%2A7.%20arp.c%2Fh%20—%20da%20IP%20a%20MAC%2A%2A)
+8. [rib.c/h — la tabella di routing](#%2A%2A8.%20rib.c%2Fh%20—%20la%20tabella%20di%20routing%2A%2A)
+9. [forward.c/h — il motore di inoltro](#%2A%2A9.%20forward.c%2Fh%20—%20il%20motore%20di%20inoltro%2A%2A)
+10. [icmp.c/h — risposte ed errori](#%2A%2A10.%20icmp.c%2Fh%20—%20risposte%20ed%20errori%2A%2A)
+11. [ripd.c/h — RIPv2](#%2A%2A11.%20ripd.c%2Fh%20—%20RIPv2%2A%2A)
+12. [main.c — l'orchestratore](#%2A%2A12.%20main.c%20—%20l'orchestratore%2A%2A)
+13. [Il materiale intorno al codice](#%2A%2A13.%20Il%20materiale%20intorno%20al%20codice%2A%2A)
+14. [Riepilogo](#%2A%2A14.%20Riepilogo%2A%2A)
+15. [Domande di autoverifica](#%2A%2A15.%20Domande%20di%20autoverifica%2A%2A)
+16. [Risposte ragionate](#%2A%2A16.%20Risposte%20ragionate%2A%2A)
+
+---
+
+### **1. Visione d'insieme**
 
 ```
                   ┌─────────────────────────── main.c ───────────────────────────┐
@@ -48,7 +69,7 @@ Totale circa 2.270 righe, commenti compresi (molto abbondanti). Le uniche dipend
 
 ---
 
-## common.h — il vocabolario comune
+### **2. common.h — il vocabolario comune**
 
 **Responsabilità.** Definisce ciò che tutti i moduli condividono:
 
@@ -61,9 +82,9 @@ Totale circa 2.270 righe, commenti compresi (molto abbondanti). Le uniche dipend
 |---|---|---|---|
 | [`prefix_to_mask(len)`](../src/common.h#L146) | 24 → `255.255.255.0` in network order; caso `len == 0` gestito a parte (lo shift di 32 bit sarebbe indefinito) | `config_load`, `rib_lookup`, `send_update` | [cap. 02](02-c-per-reti.md) |
 | [`mono_now()`](../src/common.h#L155) | secondi da un orologio **monotono** (`CLOCK_MONOTONIC`), immune ai cambi d'ora | ARP, RIB, RIP | sotto |
-| [`ip_str(ip)`](../src/common.h#L173) | IP → testo con `inet_ntop`, 4 buffer a rotazione | log | [cap. 02](02-c-per-reti.md#htons,%20ntohs,%20htonl,%20ntohl) |
+| [`ip_str(ip)`](../src/common.h#L173) | IP → testo con `inet_ntop`, 4 buffer a rotazione | log | [cap. 02](02-c-per-reti.md#%2A%2A7.3.%20Le%20quattro%20funzioni%2C%20scheda%20di%20riferimento%2A%2A) |
 | [`mac_str(m)`](../src/common.h#L185) | MAC → `aa:bb:…`, 2 buffer a rotazione | log | [cap. 02](02-c-per-reti.md) |
-| [`ip_is_ours(rt, ip)`](../src/common.h#L198) | vero se `ip` è di una nostra interfaccia | `handle_frame`, `ripd_input`, `process_entry` | [cap. 05](05-avvio-e-frame.md#handle_frame%20—%20lo%20smistamento) |
+| [`ip_is_ours(rt, ip)`](../src/common.h#L198) | vero se `ip` è di una nostra interfaccia | `handle_frame`, `ripd_input`, `process_entry` | [cap. 05](05-avvio-e-frame.md#%2A%2A9.%20handle_frame%2C%20lo%20smistamento%2A%2A) |
 
 **Perché `CLOCK_MONOTONIC`.** I timer di RIP e ARP misurano **intervalli**. Se qualcuno spostasse l'ora di sistema indietro di un'ora, con `time()` tutte le rotte sembrerebbero «del futuro»; con l'orologio monotono non succede.
 
@@ -71,7 +92,7 @@ Totale circa 2.270 righe, commenti compresi (molto abbondanti). Le uniche dipend
 
 ---
 
-## log.c/h — i messaggi a schermo
+### **3. log.c/h — i messaggi a schermo**
 
 **Responsabilità.** `log_msg(livello, formato, ...)` stampa `HH:MM:SS.mmm [LIV] messaggio`, colorato solo se l'uscita è un terminale (`isatty`). Le macro `LOG_ERR`, `LOG_WARN`, `LOG_INFO` e `LOG_DEBUG` evitano di passare il livello a mano. `-v` abbassa la soglia a DEBUG.
 
@@ -82,11 +103,11 @@ Totale circa 2.270 righe, commenti compresi (molto abbondanti). Le uniche dipend
 - `__attribute__((format(printf, 2, 3)))` fa controllare a gcc che i `%d` e i `%s` corrispondano agli argomenti, come per `printf`.
 - `fflush(stdout)` dopo ogni riga: se l'uscita va su file (come in `demo.sh`, `> /tmp/crouter.log`), senza flush le ultime righe resterebbero nel buffer. `demo.sh` le legge mentre crouter gira.
 
-**Legame con la demo.** Ogni riga del log citata nelle lezioni passa da qui. Le righe `[DBG ]` compaiono solo con `-v`.
+**Legame con la demo.** Ogni riga del log citata nei capitoli passa da qui. Le righe `[DBG ]` compaiono solo con `-v`.
 
 ---
 
-## config.c/h — la configurazione
+### **4. config.c/h — la configurazione**
 
 **Responsabilità.** [`config_load`](../src/config.c#L43) legge le righe `interface` e `static`; [`parse_cidr`](../src/config.c#L20) converte `"a.b.c.d/len"` con `sscanf("%15[0-9.]/%u")` e `inet_pton`.
 
@@ -98,18 +119,18 @@ Totale circa 2.270 righe, commenti compresi (molto abbondanti). Le uniche dipend
 
 **Limite minore.** Un'opzione diversa da `rip` dopo l'indirizzo (per esempio `RIP` in maiuscolo) viene ignorata in silenzio.
 
-**Spiegazione completa:** [capitolo 05](05-avvio-e-frame.md#Il%20file%20di%20configurazione).
+**Spiegazione completa:** [capitolo 05](05-avvio-e-frame.md#%2A%2A3.%20config_load%2C%20dal%20file%20di%20testo%20allo%20stato%2A%2A).
 
 ---
 
-## netio.c/h — il confine con il kernel
+### **5. netio.c/h — il confine con il kernel**
 
 **Responsabilità.** È l'unico modulo che tocca i socket.
 
 | Funzione | Cosa fa | Chiamanti | Spiegata in |
 |---|---|---|---|
-| [`netio_open`](../src/netio.c#L16) | `socket(AF_PACKET, SOCK_RAW)` + ifindex + MAC + `bind` + promiscua | `main` | [cap. 05](05-avvio-e-frame.md#netio_open%20—%20apertura%20di%20un'interfaccia) |
-| [`netio_recv`](../src/netio.c#L93) | `recvfrom` non bloccante; scarta `PACKET_OUTGOING` e `PACKET_OTHERHOST` | `main` (ciclo) | [cap. 05](05-avvio-e-frame.md#netio_recv%20—%20che%20cosa%20scarta%20prima%20ancora%20di%20guardare) |
+| [`netio_open`](../src/netio.c#L16) | `socket(AF_PACKET, SOCK_RAW)` + ifindex + MAC + `bind` + promiscua | `main` | [cap. 05](05-avvio-e-frame.md#%2A%2A4.%20netio_open%2C%20un%20socket%20per%20interfaccia%2A%2A) |
+| [`netio_recv`](../src/netio.c#L93) | `recvfrom` non bloccante; scarta `PACKET_OUTGOING` e `PACKET_OTHERHOST` | `main` (ciclo) | [cap. 05](05-avvio-e-frame.md#%2A%2A8.%20netio_recv%2C%20che%20cosa%20arriva%20a%20crouter%2A%2A) |
 | [`netio_send`](../src/netio.c#L127) | `send()` del frame completo | ARP, ICMP, RIP | — |
 
 **Errori.** All'apertura sono fatali (uscita). In ricezione `EAGAIN` è normale (coda vuota), `EINTR` fa ritentare, altri errori danno un `WARN`. In trasmissione un fallimento dà un `WARN` e il frame è perso.
@@ -118,7 +139,7 @@ Totale circa 2.270 righe, commenti compresi (molto abbondanti). Le uniche dipend
 
 ---
 
-## parse.c/h — l'aritmetica dei checksum
+### **6. parse.c/h — l'aritmetica dei checksum**
 
 **Responsabilità.** Funzioni «matematiche» senza stato.
 
@@ -127,8 +148,8 @@ Totale circa 2.270 righe, commenti compresi (molto abbondanti). Le uniche dipend
 | `sum_bytes` (static) | somma a 16 bit big‑endian su 32 bit; byte dispari in coda come metà alta | `inet_cksum`, `udp_cksum` | sotto |
 | `fold` (static) | ripiega i riporti e complementa | idem | sotto |
 | [`inet_cksum`](../src/parse.c#L40) | checksum Internet, RFC 1071 | `ipv4_valid`, ICMP, `send_packet` | [cap. 01](01-protocolli-e-sistema.md#%2A%2A4.4.%20Il%20checksum%20Internet%2A%2A) |
-| [`udp_cksum`](../src/parse.c#L47) | checksum UDP con pseudo‑header; 0 → `0xFFFF` | `send_packet` (RIP) | [cap. 07](07-rip-e-frr.md#Come%20crouter%20costruisce%20il%20pacchetto) |
-| [`ipv4_valid`](../src/parse.c#L68) | 5 controlli: ≥ 20 byte, versione 4, IHL in [20, avail], `tot_len` in [IHL, avail], checksum = 0 | `handle_frame` | [cap. 05](05-avvio-e-frame.md#handle_frame%20—%20lo%20smistamento) |
+| [`udp_cksum`](../src/parse.c#L47) | checksum UDP con pseudo‑header; 0 → `0xFFFF` | `send_packet` (RIP) | [cap. 07](07-rip-e-frr.md#%2A%2A3.%20Costruire%20e%20inviare%20i%20messaggi%2A%2A) |
+| [`ipv4_valid`](../src/parse.c#L68) | 5 controlli: ≥ 20 byte, versione 4, IHL in [20, avail], `tot_len` in [IHL, avail], checksum = 0 | `handle_frame` | [cap. 05](05-avvio-e-frame.md#%2A%2A9.%20handle_frame%2C%20lo%20smistamento%2A%2A) |
 | [`ipv4_ttl_dec`](../src/parse.c#L93) | TTL−1 con checksum incrementale RFC 1624 | `forward_ip` | [cap. 06](06-inoltro.md#TTL%20e%20checksum%20incrementale) |
 
 **Come si verifica un checksum.** Si somma tutto, campo checksum compreso: se il risultato complementato è 0, l'header è integro. Per questo `ipv4_valid` controlla `inet_cksum(p, ihl) != 0`.
@@ -139,7 +160,7 @@ Totale circa 2.270 righe, commenti compresi (molto abbondanti). Le uniche dipend
 
 ---
 
-## arp.c/h — da IP a MAC
+### **7. arp.c/h — da IP a MAC**
 
 **Responsabilità.** Rispondere alle richieste ARP per i nostri IP, mantenere la cache, risolvere i next hop con una coda di attesa.
 
@@ -169,7 +190,7 @@ Nota: esistono **due** funzioni chiamate `send_request`, una in `arp.c` (ARP who
 
 ---
 
-## rib.c/h — la tabella di routing
+### **8. rib.c/h — la tabella di routing**
 
 **Responsabilità.** Conservare le rotte e rispondere a «dove mando questo indirizzo?».
 
@@ -181,7 +202,7 @@ Nota: esistono **due** funzioni chiamate `send_request`, una in `arp.c` (ARP who
 | [`rib_lookup`](../src/rib.c#L30) | longest prefix match, ignora metrica ≥ 16 | `forward_ip` | [cap. 06](06-inoltro.md#Longest%20prefix%20match) |
 | [`rib_find`](../src/rib.c#L59) | ricerca esatta (prefisso, lunghezza) | `rib_set`, `process_entry` | [cap. 06](06-inoltro.md#Tre%20origini%20delle%20rotte) |
 | [`rib_set`](../src/rib.c#L74) | inserisce o aggiorna, imposta `changed`, log `+`/`~` | `main`, `process_entry` | idem |
-| [`rib_delete`](../src/rib.c#L110) | libera lo slot, log `-` | `ripd_tick` | [cap. 07](07-rip-e-frr.md#I%20timer%20—%20180%20e%20120%20secondi) |
+| [`rib_delete`](../src/rib.c#L110) | libera lo slot, log `-` | `ripd_tick` | [cap. 07](07-rip-e-frr.md#%2A%2A7.%20I%20tempi%20di%20RIP%20nel%20codice%2A%2A) |
 | `rib_size` / `rib_slot` | accesso grezzo per le scansioni di RIP | `ripd.c` | — |
 | [`rib_dump`](../src/rib.c#L129) | stampa la tabella (età e `(gc)` per le rotte RIP) | `main` (avvio, `SIGUSR1`, uscita) | [cap. 06](06-inoltro.md#La%20tabella%20di%20routing) |
 
@@ -191,7 +212,7 @@ Nota: esistono **due** funzioni chiamate `send_request`, una in `arp.c` (ARP who
 
 ---
 
-## forward.c/h — il motore di inoltro
+### **9. forward.c/h — il motore di inoltro**
 
 **Responsabilità.** Una sola funzione, [`forward_ip`](../src/forward.c#L16): TTL → lookup → TTL−1 → next hop → MAC sorgente → `arp_output`. Non ha stato proprio.
 
@@ -205,7 +226,7 @@ Nota: esistono **due** funzioni chiamate `send_request`, una in `arp.c` (ARP who
 
 ---
 
-## icmp.c/h — risposte ed errori
+### **10. icmp.c/h — risposte ed errori**
 
 | Funzione | Cosa fa | Chiamanti | Spiegata in |
 |---|---|---|---|
@@ -218,7 +239,7 @@ Nota: esistono **due** funzioni chiamate `send_request`, una in `arp.c` (ARP who
 
 ---
 
-## ripd.c/h — RIPv2
+### **11. ripd.c/h — RIPv2**
 
 **Responsabilità.** Il control plane: Request all'avvio, risposta alle Request, elaborazione dei Response, timer, annunci periodici e triggered.
 
@@ -226,15 +247,15 @@ Nota: esistono **due** funzioni chiamate `send_request`, una in `arp.c` (ARP who
 
 | Funzione | Cosa fa | Chiamanti | Spiegata in |
 |---|---|---|---|
-| `clear_changed` (static) | azzera i flag `changed` dopo un annuncio | `ripd_tick` | [cap. 07](07-rip-e-frr.md#Annunci%20periodici%20e%20triggered) |
+| `clear_changed` (static) | azzera i flag `changed` dopo un annuncio | `ripd_tick` | [cap. 07](07-rip-e-frr.md#%2A%2A7.%20I%20tempi%20di%20RIP%20nel%20codice%2A%2A) |
 | `schedule_trigger` (static) | programma un triggered fra 1 e 4 s | `process_entry`, `ripd_tick` | idem |
-| [`send_packet`](../src/ripd.c#L83) (static) | costruisce Ethernet + IP + UDP e trasmette | `send_update`, `send_request` | [cap. 07](07-rip-e-frr.md#Come%20crouter%20costruisce%20il%20pacchetto) |
-| [`send_update`](../src/ripd.c#L132) (static) | Response con poisoned reverse, a blocchi di 25 voci | `ripd_input`, `ripd_tick` | [cap. 07](07-rip-e-frr.md#Split%20horizon%20e%20poisoned%20reverse) |
-| [`send_request`](../src/ripd.c#L184) (static) | Request «tutta la tabella» | `ripd_init` | [cap. 07](07-rip-e-frr.md#Un%20Request%20reale,%20byte%20per%20byte) |
-| [`ripd_init`](../src/ripd.c#L201) | attiva RIP se serve, Request, primo periodico fra 3 e 5 s | `main` | [cap. 05](05-avvio-e-frame.md#Le%20rotte%20iniziali) |
-| [`process_entry`](../src/ripd.c#L222) (static) | il cuore distance vector | `ripd_input` | [cap. 07](07-rip-e-frr.md#Da%20un%20annuncio%20alla%20tabella%20—%20un%20aggiornamento%20reale) |
+| [`send_packet`](../src/ripd.c#L83) (static) | costruisce Ethernet + IP + UDP e trasmette | `send_update`, `send_request` | [cap. 07](07-rip-e-frr.md#%2A%2A3.%20Costruire%20e%20inviare%20i%20messaggi%2A%2A) |
+| [`send_update`](../src/ripd.c#L132) (static) | Response con poisoned reverse, a blocchi di 25 voci | `ripd_input`, `ripd_tick` | [cap. 07](07-rip-e-frr.md#%2A%2A6.%20Perch%C3%A9%20si%20usa%20il%20poisoned%20reverse%2A%2A) |
+| [`send_request`](../src/ripd.c#L184) (static) | Request «tutta la tabella» | `ripd_init` | [cap. 07](07-rip-e-frr.md#%2A%2A2.2.%20Una%20Request%20reale%2A%2A) |
+| [`ripd_init`](../src/ripd.c#L201) | attiva RIP se serve, Request, primo periodico fra 3 e 5 s | `main` | [cap. 05](05-avvio-e-frame.md#%2A%2A5.%20Le%20rotte%20iniziali%20e%20l%27avvio%20di%20RIP%2A%2A) |
+| [`process_entry`](../src/ripd.c#L222) (static) | il cuore distance vector | `ripd_input` | [cap. 07](07-rip-e-frr.md#%2A%2A5.%20Da%20una%20voce%20alla%20tabella%2A%2A) |
 | [`ripd_input`](../src/ripd.c#L323) | validazioni, impara il MAC, smista Request e Response | `handle_frame` | idem |
-| [`ripd_tick`](../src/ripd.c#L392) | timeout 180 s, garbage 120 s, triggered, periodico 25–35 s | `main` (ciclo) | [cap. 07](07-rip-e-frr.md#I%20timer%20—%20180%20e%20120%20secondi) |
+| [`ripd_tick`](../src/ripd.c#L392) | timeout 180 s, garbage 120 s, triggered, periodico 25–35 s | `main` (ciclo) | [cap. 07](07-rip-e-frr.md#%2A%2A7.%20I%20tempi%20di%20RIP%20nel%20codice%2A%2A) |
 
 **Errori ed effetti.** Ogni messaggio non conforme viene scartato in silenzio (alcuni casi con un `DEBUG`).
 
@@ -248,13 +269,13 @@ Nota: esistono **due** funzioni chiamate `send_request`, una in `arp.c` (ARP who
 
 ---
 
-## main.c — l'orchestratore
+### **12. main.c — l'orchestratore**
 
 | Funzione | Cosa fa | Spiegata in |
 |---|---|---|
-| [`on_signal`](../src/main.c#L42) | imposta `g_stop` o `g_dump` | [cap. 05](05-avvio-e-frame.md#I%20segnali) |
-| [`handle_frame`](../src/main.c#L55) | smistamento ARP / RIP / ICMP locale / inoltro | [cap. 05](05-avvio-e-frame.md#handle_frame%20—%20lo%20smistamento) |
-| [`main`](../src/main.c#L132) | argomenti, inizializzazione, ciclo, arresto | [cap. 05](05-avvio-e-frame.md#La%20mappa%20delle%20chiamate%20all'avvio) |
+| [`on_signal`](../src/main.c#L42) | imposta `g_stop` o `g_dump` | [cap. 05](05-avvio-e-frame.md#%2A%2A6.%20I%20segnali%2A%2A) |
+| [`handle_frame`](../src/main.c#L55) | smistamento ARP / RIP / ICMP locale / inoltro | [cap. 05](05-avvio-e-frame.md#%2A%2A9.%20handle_frame%2C%20lo%20smistamento%2A%2A) |
+| [`main`](../src/main.c#L132) | argomenti, inizializzazione, ciclo, arresto | [cap. 05](05-avvio-e-frame.md#%2A%2A1.2.%20La%20mappa%20delle%20chiamate%20all%27avvio%2A%2A) |
 
 **Stato.** `rt`, `st[]` (rotte statiche lette), `frame[2048]` (unico buffer di ricezione, riusato a ogni frame), flag dei segnali.
 
@@ -262,7 +283,7 @@ Nota: esistono **due** funzioni chiamate `send_request`, una in `arp.c` (ARP who
 
 ---
 
-## Il materiale intorno al codice
+### **13. Il materiale intorno al codice**
 
 | File | Che cosa fa | Quando serve |
 |---|---|---|
@@ -284,14 +305,14 @@ Nota: esistono **due** funzioni chiamate `send_request`, una in `arp.c` (ARP who
 
 ---
 
-## Riepilogo
+### **14. Riepilogo**
 
 - Undici file, ognuno con una responsabilità netta. Tutto lo stato è `static` e a dimensione fissa.
 - Il flusso dei dati è `netio → handle_frame → {arp, ripd, icmp, forward} → arp_output → netio`.
 - Il control plane (`ripd`) scrive nella RIB; il data plane (`forward`) la legge.
 - Gli errori d'avvio sono fatali; quelli a regime vengono registrati nel log e il pacchetto si scarta.
 
-## Domande di autoverifica
+### **15. Domande di autoverifica**
 
 1. Quale funzione legge la RIB e quali la scrivono?
 2. Perché ci sono due `send_request` e il linker non protesta?
@@ -301,7 +322,7 @@ Nota: esistono **due** funzioni chiamate `send_request`, una in `arp.c` (ARP who
 6. Perché `mono_now()` e non `time(NULL)`?
 7. Quale file modificheresti per aggiungere l'ICMP Host Unreachable quando ARP fallisce?
 
-## Risposte ragionate
+### **16. Risposte ragionate**
 
 1. La **legge** `rib_lookup` (chiamata da `forward_ip`), e la scorre anche `send_update` per gli annunci. La **scrivono** `rib_set` (da `main` per connesse e statiche, da `process_entry` per RIP), `rib_delete` (da `ripd_tick`) e direttamente `process_entry`/`ripd_tick` quando cambiano metrica e timer di una voce esistente.
 2. Sono entrambe `static`: il loro nome è visibile solo dentro il proprio file (`arp.c` e `ripd.c`), quindi per il linker sono due simboli privati distinti.
