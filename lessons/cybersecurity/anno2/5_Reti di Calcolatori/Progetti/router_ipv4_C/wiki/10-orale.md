@@ -238,7 +238,7 @@ Tutto il resto resta invariato: IP sorgente e destinazione, identificativo, flag
 
 Regola mnemonica: il TTL è il byte alto della parola, quindi −1 sul TTL vale +`0x0100` sul checksum (senza riporti).
 
-**Ripasso:** [capitolo 06](06-inoltro.md#TTL%20e%20checksum%20incrementale), [capitolo 00](00-fondamenti-reti.md#Che%20cosa%20cambia%20e%20che%20cosa%20resta). **Evidenza:** Figura 4 e tabella della relazione §3.5.
+**Ripasso:** [capitolo 06](06-inoltro.md#TTL%20e%20checksum%20incrementale), [capitolo 00](00-fondamenti-reti.md#%2A%2A7.9.%20Che%20cosa%20cambia%20e%20che%20cosa%20resta%2A%2A). **Evidenza:** Figura 4 e tabella della relazione §3.5.
 
 ---
 

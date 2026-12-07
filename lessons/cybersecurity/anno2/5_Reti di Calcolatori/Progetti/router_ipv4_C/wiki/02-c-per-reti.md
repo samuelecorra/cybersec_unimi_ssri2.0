@@ -32,7 +32,7 @@ Questa lezione dà gli attrezzi del C che servono a farlo, poi mostra come il pr
 
 ## Bit, byte ed esadecimale
 
-Un **bit** vale 0 o 1. Un **byte** è un gruppo di 8 bit: rappresenta 2⁸ = 256 valori, da 0 a 255. La memoria è una lunga fila di byte, ognuno con il suo **indirizzo** (numero di casella). Un campo a 16 bit come l'[EtherType](00-fondamenti-reti.md#Il%20frame,%20la%20busta%20di%20livello%202) occupa 2 byte consecutivi, un indirizzo IPv4 ne occupa 4.
+Un **bit** vale 0 o 1. Un **byte** è un gruppo di 8 bit: rappresenta 2⁸ = 256 valori, da 0 a 255. La memoria è una lunga fila di byte, ognuno con il suo **indirizzo** (numero di casella). Un campo a 16 bit come l'[EtherType](00-fondamenti-reti.md#%2A%2A3.2.%20Il%20frame,%20la%20busta%20di%20livello%202%2A%2A) occupa 2 byte consecutivi, un indirizzo IPv4 ne occupa 4.
 
 Nelle reti i byte si scrivono in **esadecimale** (base 16), con le cifre `0`–`9` e `a`=10 … `f`=15; in C si usa il prefisso `0x`. Il vantaggio: **una cifra esadecimale corrisponde a 4 bit** (un *nibble*), quindi un byte sono sempre due cifre.
 

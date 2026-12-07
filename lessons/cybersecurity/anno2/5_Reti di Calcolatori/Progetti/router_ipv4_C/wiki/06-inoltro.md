@@ -101,7 +101,7 @@ struct rib_entry *rib_lookup(uint32_t dst)
 - **Riceve**: l'indirizzo di destinazione, in network byte order.
 - **Restituisce**: un puntatore alla voce migliore, oppure `NULL` se nessuna rotta contiene la destinazione.
 - **Salta**: gli slot vuoti e le rotte a metrica 16 (in cancellazione RIP: esistono ancora in tabella ma non si usano per inoltrare).
-- **Test di appartenenza**: `dst & maschera == prefisso`, lo stesso AND della [capitolo 00](00-fondamenti-reti.md#5.%20Le%20sottoreti,%20prefisso%20e%20maschera).
+- **Test di appartenenza**: `dst & maschera == prefisso`, lo stesso AND della [capitolo 00](00-fondamenti-reti.md#%2A%2A5.%20Le%20sottoreti,%20prefisso%20e%20maschera%2A%2A).
 
 ### Esempio con due prefissi candidati
 
@@ -221,7 +221,7 @@ ih->checksum = htons((uint16_t)~sum);           /* complementa e riscrivi     */
 
 ### Il conto a mano sui byte veri
 
-Dalla cattura del 7/12/2026 ([capitolo 01](01-protocolli-e-sistema.md#L'header%20IPv4%20campo%20per%20campo)): in ingresso TTL `0x40`, protocollo `0x01`, checksum `0xca05`.
+Dalla cattura del 7/12/2026 ([capitolo 01](01-protocolli-e-sistema.md#%2A%2A4.2.%20L'header%20IPv4%20campo%20per%20campo%2A%2A)): in ingresso TTL `0x40`, protocollo `0x01`, checksum `0xca05`.
 
 | Passo | Valore |
 |---|---|

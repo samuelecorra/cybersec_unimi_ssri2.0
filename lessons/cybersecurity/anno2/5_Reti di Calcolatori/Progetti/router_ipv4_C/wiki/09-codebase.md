@@ -9,7 +9,7 @@
 > [!success] Soluzione
 > `main` (`main.c`) → `select` → `netio_recv` (`netio.c`) → `handle_frame` (`main.c`) → `ipv4_valid` (`parse.c`) → `forward_ip` (`forward.c`) → `rib_lookup` (`rib.c`) → `ipv4_ttl_dec` (`parse.c`) → `arp_output` (`arp.c`) → `netio_send` (`netio.c`).
 
-Questa lezione è una **mappa**. Per ogni modulo trovi responsabilità, stato, chiamanti, effetti, errori e legame con la demo. Per ogni funzione significativa trovi il punto della wiki in cui è spiegata a fondo. Usala così: apri il file sorgente, leggi la scheda qui, poi leggi il codice dall'alto in basso. Tutti gli esempi usano la stessa topologia e gli stessi indirizzi delle altre lezioni ([capitolo 00](00-fondamenti-reti.md#La%20topologia%20della%20demo)).
+Questa lezione è una **mappa**. Per ogni modulo trovi responsabilità, stato, chiamanti, effetti, errori e legame con la demo. Per ogni funzione significativa trovi il punto della wiki in cui è spiegata a fondo. Usala così: apri il file sorgente, leggi la scheda qui, poi leggi il codice dall'alto in basso. Tutti gli esempi usano la stessa topologia e gli stessi indirizzi delle altre lezioni ([capitolo 00](00-fondamenti-reti.md#%2A%2A7.1.%20La%20topologia%20della%20demo%2A%2A)).
 
 ---
 
@@ -126,7 +126,7 @@ Totale circa 2.270 righe, commenti compresi (molto abbondanti). Le uniche dipend
 |---|---|---|---|
 | `sum_bytes` (static) | somma a 16 bit big‑endian su 32 bit; byte dispari in coda come metà alta | `inet_cksum`, `udp_cksum` | sotto |
 | `fold` (static) | ripiega i riporti e complementa | idem | sotto |
-| [`inet_cksum`](../src/parse.c#L40) | checksum Internet, RFC 1071 | `ipv4_valid`, ICMP, `send_packet` | [cap. 01](01-protocolli-e-sistema.md#Il%20checksum%20Internet) |
+| [`inet_cksum`](../src/parse.c#L40) | checksum Internet, RFC 1071 | `ipv4_valid`, ICMP, `send_packet` | [cap. 01](01-protocolli-e-sistema.md#%2A%2A4.4.%20Il%20checksum%20Internet%2A%2A) |
 | [`udp_cksum`](../src/parse.c#L47) | checksum UDP con pseudo‑header; 0 → `0xFFFF` | `send_packet` (RIP) | [cap. 07](07-rip-e-frr.md#Come%20crouter%20costruisce%20il%20pacchetto) |
 | [`ipv4_valid`](../src/parse.c#L68) | 5 controlli: ≥ 20 byte, versione 4, IHL in [20, avail], `tot_len` in [IHL, avail], checksum = 0 | `handle_frame` | [cap. 05](05-avvio-e-frame.md#handle_frame%20—%20lo%20smistamento) |
 | [`ipv4_ttl_dec`](../src/parse.c#L93) | TTL−1 con checksum incrementale RFC 1624 | `forward_ip` | [cap. 06](06-inoltro.md#TTL%20e%20checksum%20incrementale) |
@@ -152,7 +152,7 @@ Totale circa 2.270 righe, commenti compresi (molto abbondanti). Le uniche dipend
 | [`arp_lookup`](../src/arp.c#L77) | cerca un IP | `arp_output`, `flush_pending` | [cap. 06](06-inoltro.md#ARP%20—%20dal%20next%20hop%20al%20MAC) |
 | `send_request` (static) | who‑has in broadcast | `arp_output`, `arp_tick` | [cap. 06](06-inoltro.md#Esempio%20con%20la%20cache%20inizialmente%20vuota%20%28reale%29) |
 | `flush_pending` (static) | spedisce i frame in coda per un IP appena risolto | `arp_input` | idem |
-| [`arp_input`](../src/arp.c#L137) | valida, impara il mittente, risponde alle request per noi, sblocca la coda sulle reply | `handle_frame` | [cap. 00](00-fondamenti-reti.md#Dal%20next%20hop%20al%20MAC,%20ARP%20in%20breve), [cap. 06](06-inoltro.md#Da%20dove%20impara%20i%20MAC) |
+| [`arp_input`](../src/arp.c#L137) | valida, impara il mittente, risponde alle request per noi, sblocca la coda sulle reply | `handle_frame` | [cap. 00](00-fondamenti-reti.md#%2A%2A6.5.%20Dal%20next%20hop%20al%20MAC,%20ARP%20in%20breve%2A%2A), [cap. 06](06-inoltro.md#Da%20dove%20impara%20i%20MAC) |
 | [`arp_output`](../src/arp.c#L179) | trasmette subito o accoda + who‑has | `forward_ip` | [cap. 06](06-inoltro.md#ARP%20—%20dal%20next%20hop%20al%20MAC) |
 | [`arp_tick`](../src/arp.c#L220) | ritrasmissioni (≥ 1 s, max 3), scadenza cache (300 s) | `main` (ciclo) | [cap. 06](06-inoltro.md#Se%20nessuno%20risponde) |
 

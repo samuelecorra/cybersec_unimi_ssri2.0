@@ -4,7 +4,9 @@
 Uso (da qualunque cartella):  python note/verifica_wiki.py
 
 Controlla tutti i file .md del progetto, esclusa build/:
-  * ogni link relativo deve puntare a un file esistente;
+  * ogni link relativo deve puntare a un file esistente, oppure a un file
+    multimediale pubblicato su R2 e registrato in src/data/r2-assets.json
+    (immagini e PDF sono esclusi da Git e serviti da R2);
   * un'ancora #Titolo verso un file .md deve coincidere con il testo
     letterale di un titolo del file di destinazione, come la risolve
     Obsidian (spazi codificati come %20);
@@ -14,6 +16,7 @@ Controlla tutti i file .md del progetto, esclusa build/:
     esempio <details>), che Obsidian e il sito mostrano male.
 Esce con codice 1 se trova problemi.
 """
+import json
 import os
 import re
 import sys
@@ -22,6 +25,42 @@ import urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LINK = re.compile(r'\[([^\]]*)\]\((<[^>]+>|[^)\s]+(?:\([^)\s]*\)[^)\s]*)*)\)')
 FENCE = re.compile(r'^(\s*>)*\s*(```|~~~)')
+
+
+def repo_root():
+    d = ROOT
+    while not os.path.exists(os.path.join(d, '.git')):
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+    return d
+
+
+REPO = repo_root()
+
+
+def r2_assets():
+    if not REPO:
+        return set()
+    path = os.path.join(REPO, 'src', 'data', 'r2-assets.json')
+    try:
+        with open(path, encoding='utf-8') as f:
+            return set(json.load(f).get('assets', {}))
+    except (OSError, ValueError):
+        return set()
+
+
+R2 = r2_assets()
+
+
+def exists(target):
+    if os.path.exists(target):
+        return True
+    if REPO:
+        rel = os.path.relpath(target, REPO).replace(os.sep, '/')
+        return rel in R2
+    return False
 
 
 def md_files():
@@ -75,7 +114,7 @@ def main():
                 path, _, anchor = url.partition('#')
                 target = src if path == '' else os.path.normpath(
                     os.path.join(os.path.dirname(src), urllib.parse.unquote(path)))
-                if not os.path.exists(target):
+                if not exists(target):
                     problems.append(f'{rel}:{n}: file inesistente: {url}')
                     continue
                 if anchor and target.endswith('.md'):

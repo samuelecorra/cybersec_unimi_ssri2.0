@@ -148,9 +148,9 @@ $ grep -n "socket(" src/netio.c
 - `ip netns list`: elenca i namespace; vuoto prima di `topo.sh up`, dopo i sei nomi `pc1 r1 r2 r3 r4 pc2` (osservato il 7/12/2026, ognuno con un `id`).
 - `ip netns exec <ns> <comando>`: esegue un comando **dentro** un namespace. Richiede root.
 
-**`ping <ip>`**: manda messaggi ICMP *Echo Request* (il «ci sei?» della rete, [glossario](01-protocolli-e-sistema.md#ICMP)); `-c 4` = quattro tentativi e poi stop, altrimenti continua fino a Ctrl-C.
+**`ping <ip>`**: manda messaggi ICMP *Echo Request* (il «ci sei?» della rete, [glossario](01-protocolli-e-sistema.md#%2A%2A6.%20ICMP,%20ping%20e%20traceroute%2A%2A)); `-c 4` = quattro tentativi e poi stop, altrimenti continua fino a Ctrl-C.
 
-**`traceroute -n <ip>`**: elenca i router attraversati, uno per riga. Manda pacchetti con [TTL](01-protocolli-e-sistema.md#Il%20TTL) 1, 2, 3…; ogni router che azzera il TTL risponde con un errore ICMP e così «si rivela». `-n` = niente nomi, solo IP.
+**`traceroute -n <ip>`**: elenca i router attraversati, uno per riga. Manda pacchetti con [TTL](01-protocolli-e-sistema.md#%2A%2A4.3.%20Il%20TTL%2A%2A) 1, 2, 3…; ogni router che azzera il TTL risponde con un errore ICMP e così «si rivela». `-n` = niente nomi, solo IP.
 
 **`tcpdump`**: cattura e stampa i pacchetti di un'interfaccia. Nella demo, come root: `ip netns exec r2 tcpdump -ni eth0 udp port 520` mostra il traffico RIP che arriva a R2 da crouter. Si ferma con Ctrl-C.
 
@@ -296,7 +296,7 @@ Crea la coppia, sposta ogni capo nel suo namespace col nome giusto e la accende 
 ```
 
 - **pc1**: `10.0.1.100/24` su `eth0`, default verso `10.0.1.1` (crouter).
-- **R1 (crouter)**: `eth1 10.0.1.1/24`, `eth2 10.0.12.1/30`, `eth3 10.0.14.1/30`. Questi IP stanno **solo** in [`../conf/r1.conf`](../conf/r1.conf), **non** nel kernel del namespace `r1`: così è il nostro programma, e non Linux, a rispondere ad [ARP](00-fondamenti-reti.md#Dal%20next%20hop%20al%20MAC,%20ARP%20in%20breve), ping e RIP. `ip netns exec r1 ip -br addr` mostra tre interfacce accese senza IPv4 (osservato il 7/12/2026: `eth1@if64 UP`, `eth2@if65 UP`, `eth3@if67 UP`, nessun indirizzo).
+- **R1 (crouter)**: `eth1 10.0.1.1/24`, `eth2 10.0.12.1/30`, `eth3 10.0.14.1/30`. Questi IP stanno **solo** in [`../conf/r1.conf`](../conf/r1.conf), **non** nel kernel del namespace `r1`: così è il nostro programma, e non Linux, a rispondere ad [ARP](00-fondamenti-reti.md#%2A%2A6.5.%20Dal%20next%20hop%20al%20MAC,%20ARP%20in%20breve%2A%2A), ping e RIP. `ip netns exec r1 ip -br addr` mostra tre interfacce accese senza IPv4 (osservato il 7/12/2026: `eth1@if64 UP`, `eth2@if65 UP`, `eth3@if67 UP`, nessun indirizzo).
 - **R2 (FRR)**: `eth0 10.0.12.2`, `eth1 10.0.23.1`. **R3 (FRR)**: `eth0 10.0.23.2`, `eth1 10.0.4.1/24`, `eth2 10.0.34.2`.
 - **R4 (FRR)**: `eth0 10.0.14.2`, `eth1 10.0.34.1`: il **percorso alternativo** R1–R4–R3, usato se cade il ramo R1–R2–R3.
 - **pc2**: `10.0.4.100/24`, default verso `10.0.4.1`.

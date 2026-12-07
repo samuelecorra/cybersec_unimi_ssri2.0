@@ -12,8 +12,9 @@ Documenti collegati: [relazione](../relazione/relazione.md) · [audit del proget
 
 - **Un concetto, un posto.** Ogni concetto viene spiegato con calma in **una sola sezione**. Gli altri capitoli ci rimandano con un link invece di ripeterlo. Il [grafo dei prerequisiti](#Grafo%20dei%20prerequisiti) qui sotto dice dove sta ogni concetto e che cosa serve sapere prima.
 - **Reale o illustrativo.** Gli output di terminale sono **reali** (catture del 7/12/2026) dove è scritto *reale*; dove è scritto *esempio* o *[atteso]* sono ricostruiti a scopo didattico.
-- **Dal corso e integrazioni.** Ogni sezione si apre con un riquadro «Dal corso» che indica le lezioni da cui parte. Quando un dettaglio non compare nel corso, è segnato come **Integrazione** con la fonte (RFC, pagina di manuale, sorgente).
-- **Esercizi.** Gli esercizi sono riquadri «Esercizio»; la soluzione è nel riquadro «Soluzione» subito sotto e spiega come ci si arriva. Prova a rispondere prima di leggerla.
+- **Dal corso e integrazioni.** Ogni sezione si apre con una riga **Dal corso** che indica le lezioni da cui parte. Quando un dettaglio non compare nel corso, è segnato come «💡 **Integrazione**» con la fonte (RFC, pagina di manuale, sorgente).
+- **Riquadri.** Seguono la convenzione del repository: 📌 concetto chiave o frase da dire all'orale, ⚠️ errore frequente, 💡 intuizione o integrazione, ✅ punto di sosta con ciò che devi saper fare prima di proseguire.
+- **Esercizi.** Ogni esercizio è un paragrafo «**Esercizio**»; la soluzione è nel riquadro «Soluzione» subito sotto e spiega come ci si arriva. Prova a rispondere prima di leggerla.
 - **Obsidian e sito.** I link alle sezioni usano il testo del titolo (`capitolo.md#Titolo%20della%20sezione`), il formato che Obsidian sa seguire. Nel sito del repository il link apre il capitolo giusto, ma non scorre fino alla sezione: in quel caso usa l'indice in testa al capitolo.
 
 ---
@@ -23,7 +24,7 @@ Documenti collegati: [relazione](../relazione/relazione.md) · [audit del proget
 | # | Capitolo | Di che cosa parla | Tempo | Stato |
 |---|---|---|---|---|
 | 00 | [Fondamenti di reti](00-fondamenti-reti.md) | collegamento e bit, binario ed esadecimale, LAN, frame, MAC, switch, IPv4, sottoreti con esempi /24 e /30, gateway e next hop, il viaggio di un ping | 4–5 h | completo |
-| 01 | [Dai fondamenti ai protocolli di rete](01-protocolli-e-sistema.md) | livelli e incapsulamento, Ethernet, IPv4, ARP, ICMP, UDP, TCP, tabella di routing e longest prefix match, routing statico e dinamico, distance vector, RIP e RIPv2, FRRouting; processi, kernel, system call, socket, router in userspace | 4–5 h | in costruzione (presenti IPv4, TTL, checksum, ICMP) |
+| 01 | [Dai fondamenti ai protocolli di rete](01-protocolli-e-sistema.md) | livelli e incapsulamento, Ethernet, IPv4, ARP, ICMP, UDP, TCP, multicast, tabella di routing e longest prefix match, routing statico e dinamico, distance vector, RIP e RIPv2, FRRouting; processi, kernel, system call, socket, router in userspace | 4–5 h | completo |
 | 02 | [C per le reti](02-c-per-reti.md) | come un programma C vede i byte di un frame: tipi a larghezza fissa, puntatori, struct, padding, byte order, `htons`, socket `AF_PACKET`, `select` | 3–4 h | da ampliare (contenuto della vecchia lezione 3) |
 | 03 | Dal frame ai byte, esercizi di lettura | lettura a mano di campi, offset e conversioni su frammenti reali | 1,5 h | da scrivere |
 | 04 | [Da Windows al laboratorio Linux](04-laboratorio.md) | host e guest, WSL2 e VirtualBox, PowerShell e bash, percorsi, `make`, processi, root, namespace e `veth`, FRR, IMUNES | 2–3 h | da ampliare (contenuto della vecchia lezione 1) |
@@ -58,58 +59,58 @@ Il **tronco** è la sequenza dei capitoli: ognuno usa solo concetti introdotti n
 
 ## Grafo dei prerequisiti
 
-Ogni riga è un concetto. La colonna **Richiede** elenca i concetti da conoscere prima, con il loro codice; la colonna **Dove** porta alla sezione che lo introduce. Leggendo le tabelle dall'alto verso il basso non si incontra mai un concetto che richiede qualcosa non ancora visto. I concetti dei capitoli ancora da scrivere puntano per ora al capitolo intero o alla sezione esistente più vicina.
+Ogni riga è un concetto. La colonna **Richiede** elenca i concetti da conoscere prima, con il loro codice; la colonna **Dove** porta alla sezione che lo introduce. Leggendo le tabelle dall'alto verso il basso non si incontra mai un concetto che richiede qualcosa non ancora visto. I concetti dei capitoli ancora da scrivere puntano per ora alla sezione esistente più vicina.
 
 ### Fondamenti (capitolo 00)
 
 | Codice | Concetto | Richiede | Dove |
 |---|---|---|---|
-| F1 | collegamento, mezzo trasmissivo, segnale | — | [Che cosa vuol dire collegare](00-fondamenti-reti.md#Che%20cosa%20vuol%20dire%20collegare) |
-| F2 | bit, bit rate, protocollo | F1 | [Dal segnale al bit](00-fondamenti-reti.md#Dal%20segnale%20al%20bit), [Le regole comuni](00-fondamenti-reti.md#Le%20regole%20comuni,%20cioè%20i%20protocolli) |
-| F3 | byte, binario e decimale | F2 | [Bit, byte e numeri binari](00-fondamenti-reti.md#2.%20Bit,%20byte%20e%20numeri%20binari) |
-| F4 | esadecimale | F3 | [L'esadecimale](00-fondamenti-reti.md#L'esadecimale,%20una%20scrittura%20compatta%20del%20binario) |
-| F5 | rete locale ed Ethernet | F2 | [Che cos'è una rete locale](00-fondamenti-reti.md#Che%20cos'è%20una%20rete%20locale) |
-| F6 | frame ed EtherType | F3, F5 | [Il frame](00-fondamenti-reti.md#Il%20frame,%20la%20busta%20di%20livello%202) |
-| F7 | indirizzo MAC, broadcast | F4, F6 | [L'indirizzo MAC](00-fondamenti-reti.md#L'indirizzo%20MAC) |
-| F8 | switch e dominio di broadcast | F7 | [Lo switch](00-fondamenti-reti.md#Lo%20switch), [Dove finisce una LAN](00-fondamenti-reti.md#Dove%20finisce%20una%20LAN) |
-| F9 | indirizzo IPv4 e ottetti | F3, F8 | [Leggere un indirizzo IPv4](00-fondamenti-reti.md#Leggere%20un%20indirizzo%20IPv4) |
-| F10 | rete e host, indirizzi privati e riservati | F9 | [Rete e host](00-fondamenti-reti.md#Rete%20e%20host,%20la%20prima%20intuizione), [Classi e indirizzi speciali](00-fondamenti-reti.md#Classi,%20indirizzi%20privati%20e%20indirizzi%20speciali) |
-| F11 | prefisso, CIDR e maschera | F3, F10 | [Prefisso e notazione CIDR](00-fondamenti-reti.md#Prefisso%20e%20notazione%20CIDR), [La maschera](00-fondamenti-reti.md#La%20maschera) |
-| F12 | AND bit a bit e indirizzo di rete | F11 | [L'AND bit a bit](00-fondamenti-reti.md#L'AND%20bit%20a%20bit), esempi [/24](00-fondamenti-reti.md#Esempio%20svolto%20con%20una%20%2F24) e [/30](00-fondamenti-reti.md#Esempio%20svolto%20con%20una%20%2F30) |
-| F13 | stessa sottorete o no | F12 | [Il procedimento generale](00-fondamenti-reti.md#Stessa%20sottorete%20o%20no,%20il%20procedimento%20generale) |
-| F14 | consegna diretta e indiretta | F8, F13 | [Consegna diretta e indiretta](00-fondamenti-reti.md#Consegna%20diretta%20e%20indiretta) |
-| F15 | router e default gateway | F14 | [Il router e il default gateway](00-fondamenti-reti.md#Il%20router%20e%20il%20default%20gateway) |
-| F16 | tabella di routing, prima intuizione | F15 | [La tabella di routing](00-fondamenti-reti.md#La%20tabella%20di%20routing,%20prima%20intuizione) |
-| F17 | next hop | F16 | [Il next hop](00-fondamenti-reti.md#Il%20next%20hop) |
-| F18 | ARP, intuizione | F7, F17 | [Dal next hop al MAC](00-fondamenti-reti.md#Dal%20next%20hop%20al%20MAC,%20ARP%20in%20breve) |
-| F19 | TTL e checksum, intuizione | F9 | [Tappa 3](00-fondamenti-reti.md#Tappa%203,%20il%20frame%20sul%20cavo%20pc1–R1) |
-| F20 | il viaggio di un pacchetto, che cosa cambia a ogni router | F14–F19 | [Il viaggio di un ping](00-fondamenti-reti.md#7.%20Il%20viaggio%20di%20un%20ping%20da%20pc1%20a%20pc2), [Che cosa cambia e che cosa resta](00-fondamenti-reti.md#Che%20cosa%20cambia%20e%20che%20cosa%20resta) |
+| F1 | collegamento, mezzo trasmissivo, segnale | — | [Che cosa vuol dire collegare](00-fondamenti-reti.md#%2A%2A1.1.%20Che%20cosa%20vuol%20dire%20collegare%2A%2A) |
+| F2 | bit, bit rate, protocollo | F1 | [Dal segnale al bit](00-fondamenti-reti.md#%2A%2A1.2.%20Dal%20segnale%20al%20bit%2A%2A), [Le regole comuni](00-fondamenti-reti.md#%2A%2A1.3.%20Le%20regole%20comuni,%20cioè%20i%20protocolli%2A%2A) |
+| F3 | byte, binario e decimale | F2 | [Bit, byte e numeri binari](00-fondamenti-reti.md#%2A%2A2.%20Bit,%20byte%20e%20numeri%20binari%2A%2A) |
+| F4 | esadecimale | F3 | [L'esadecimale](00-fondamenti-reti.md#%2A%2A2.5.%20L'esadecimale,%20una%20scrittura%20compatta%20del%20binario%2A%2A) |
+| F5 | rete locale ed Ethernet | F2 | [Che cos'è una rete locale](00-fondamenti-reti.md#%2A%2A3.1.%20Che%20cos'è%20una%20rete%20locale%2A%2A) |
+| F6 | frame ed EtherType | F3, F5 | [Il frame](00-fondamenti-reti.md#%2A%2A3.2.%20Il%20frame,%20la%20busta%20di%20livello%202%2A%2A) |
+| F7 | indirizzo MAC, broadcast | F4, F6 | [L'indirizzo MAC](00-fondamenti-reti.md#%2A%2A3.3.%20L'indirizzo%20MAC%2A%2A) |
+| F8 | switch e dominio di broadcast | F7 | [Lo switch](00-fondamenti-reti.md#%2A%2A3.5.%20Lo%20switch%2A%2A), [Dove finisce una LAN](00-fondamenti-reti.md#%2A%2A3.6.%20Dove%20finisce%20una%20LAN%2A%2A) |
+| F9 | indirizzo IPv4 e ottetti | F3, F8 | [Leggere un indirizzo IPv4](00-fondamenti-reti.md#%2A%2A4.2.%20Leggere%20un%20indirizzo%20IPv4%2A%2A) |
+| F10 | rete e host, indirizzi privati e riservati | F9 | [Rete e host](00-fondamenti-reti.md#%2A%2A4.3.%20Rete%20e%20host,%20la%20prima%20intuizione%2A%2A), [Classi e indirizzi speciali](00-fondamenti-reti.md#%2A%2A4.4.%20Classi,%20indirizzi%20privati%20e%20indirizzi%20speciali%2A%2A) |
+| F11 | prefisso, CIDR e maschera | F3, F10 | [Prefisso e notazione CIDR](00-fondamenti-reti.md#%2A%2A5.1.%20Prefisso%20e%20notazione%20CIDR%2A%2A), [La maschera](00-fondamenti-reti.md#%2A%2A5.2.%20La%20maschera%2A%2A) |
+| F12 | AND bit a bit e indirizzo di rete | F11 | [L'AND bit a bit](00-fondamenti-reti.md#%2A%2A5.3.%20L'AND%20bit%20a%20bit%2A%2A), esempi [/24](00-fondamenti-reti.md#%2A%2A5.4.%20Esempio%20svolto%20con%20una%20%2F24%2A%2A) e [/30](00-fondamenti-reti.md#%2A%2A5.5.%20Esempio%20svolto%20con%20una%20%2F30%2A%2A) |
+| F13 | stessa sottorete o no | F12 | [Il procedimento generale](00-fondamenti-reti.md#%2A%2A5.6.%20Stessa%20sottorete%20o%20no,%20il%20procedimento%20generale%2A%2A) |
+| F14 | consegna diretta e indiretta | F8, F13 | [Consegna diretta e indiretta](00-fondamenti-reti.md#%2A%2A6.1.%20Consegna%20diretta%20e%20indiretta%2A%2A) |
+| F15 | router e default gateway | F14 | [Il router e il default gateway](00-fondamenti-reti.md#%2A%2A6.2.%20Il%20router%20e%20il%20default%20gateway%2A%2A) |
+| F16 | tabella di routing, prima intuizione | F15 | [La tabella di routing](00-fondamenti-reti.md#%2A%2A6.3.%20La%20tabella%20di%20routing,%20prima%20intuizione%2A%2A) |
+| F17 | next hop | F16 | [Il next hop](00-fondamenti-reti.md#%2A%2A6.4.%20Il%20next%20hop%2A%2A) |
+| F18 | ARP, intuizione | F7, F17 | [Dal next hop al MAC](00-fondamenti-reti.md#%2A%2A6.5.%20Dal%20next%20hop%20al%20MAC,%20ARP%20in%20breve%2A%2A) |
+| F19 | TTL e checksum, intuizione | F9 | [Tappa 3](00-fondamenti-reti.md#%2A%2A7.4.%20Tappa%203,%20il%20frame%20sul%20cavo%20pc1–R1%2A%2A) |
+| F20 | il viaggio di un pacchetto, che cosa cambia a ogni router | F14–F19 | [Il viaggio di un ping](00-fondamenti-reti.md#%2A%2A7.%20Il%20viaggio%20di%20un%20ping%20da%20pc1%20a%20pc2%2A%2A), [Che cosa cambia e che cosa resta](00-fondamenti-reti.md#%2A%2A7.9.%20Che%20cosa%20cambia%20e%20che%20cosa%20resta%2A%2A) |
 
 ### Protocolli e sistema (capitolo 01)
 
 | Codice | Concetto | Richiede | Dove |
 |---|---|---|---|
-| P1 | livelli, ISO/OSI e TCP/IP | F20 | [capitolo 01](01-protocolli-e-sistema.md) |
-| P2 | incapsulamento | P1 | [capitolo 01](01-protocolli-e-sistema.md) |
-| P3 | Ethernet II nel dettaglio | P2, F6 | [capitolo 01](01-protocolli-e-sistema.md) |
-| P4 | header IPv4 | P2, F9 | [L'header IPv4 campo per campo](01-protocolli-e-sistema.md#L'header%20IPv4%20campo%20per%20campo) |
-| P5 | TTL | P4 | [Il TTL](01-protocolli-e-sistema.md#Il%20TTL) |
-| P6 | checksum Internet | F4, P4 | [Il checksum Internet](01-protocolli-e-sistema.md#Il%20checksum%20Internet) |
-| P7 | ARP, messaggi e cache | F18, P3 | [capitolo 01](01-protocolli-e-sistema.md) |
-| P8 | ICMP, ping e traceroute | P4, P5 | [ICMP](01-protocolli-e-sistema.md#ICMP), [Quando il TTL scade](01-protocolli-e-sistema.md#Quando%20il%20TTL%20scade,%20un%20esempio%20reale) |
-| P9 | UDP e porte | P4 | [capitolo 01](01-protocolli-e-sistema.md) |
-| P10 | TCP | P9 | [capitolo 01](01-protocolli-e-sistema.md) |
-| P11 | multicast | F7, P9 | [capitolo 01](01-protocolli-e-sistema.md) |
-| P12 | longest prefix match | F13, F16 | [capitolo 01](01-protocolli-e-sistema.md) |
-| P13 | rotte connesse, statiche e dinamiche | P12 | [capitolo 01](01-protocolli-e-sistema.md) |
-| P14 | distance vector, metrica, conteggio all'infinito | P13 | [capitolo 01](01-protocolli-e-sistema.md); oggi [L'idea distance vector](07-rip-e-frr.md#L'idea%20distance%20vector) |
-| P15 | split horizon e poisoned reverse | P14 | [capitolo 01](01-protocolli-e-sistema.md); oggi [capitolo 07](07-rip-e-frr.md#Split%20horizon%20e%20poisoned%20reverse) |
-| P16 | RIP e RIPv2 | P9, P11, P14 | [capitolo 01](01-protocolli-e-sistema.md); oggi [capitolo 07](07-rip-e-frr.md) |
-| P17 | FRRouting e il suo ruolo nella topologia | P16 | [capitolo 01](01-protocolli-e-sistema.md); oggi [FRRouting](04-laboratorio.md#FRRouting) |
-| S1 | processo e memoria di un processo | — | [capitolo 01](01-protocolli-e-sistema.md) |
-| S2 | kernel, userspace e system call | S1 | [capitolo 01](01-protocolli-e-sistema.md) |
-| S3 | file descriptor e socket | S2 | [capitolo 01](01-protocolli-e-sistema.md); oggi [File descriptor e socket](02-c-per-reti.md#File%20descriptor%20e%20socket) |
-| S4 | router in userspace, che cosa resta al kernel | P3, S3 | [capitolo 01](01-protocolli-e-sistema.md) |
+| P1 | livelli, ISO/OSI e TCP/IP | F20 | [Perché la rete si organizza a livelli](01-protocolli-e-sistema.md#%2A%2A1.%20Perché%20la%20rete%20si%20organizza%20a%20livelli%2A%2A) |
+| P2 | incapsulamento | P1 | [L'incapsulamento](01-protocolli-e-sistema.md#%2A%2A2.%20L'incapsulamento,%20un%20messaggio%20che%20cambia%20forma%2A%2A) |
+| P3 | Ethernet II nel dettaglio | P2, F6 | [Ethernet nel dettaglio](01-protocolli-e-sistema.md#%2A%2A3.%20Ethernet%20nel%20dettaglio%2A%2A) |
+| P4 | header IPv4 | P2, F9 | [L'header IPv4 campo per campo](01-protocolli-e-sistema.md#%2A%2A4.2.%20L'header%20IPv4%20campo%20per%20campo%2A%2A) |
+| P5 | TTL | P4 | [Il TTL](01-protocolli-e-sistema.md#%2A%2A4.3.%20Il%20TTL%2A%2A) |
+| P6 | checksum Internet | F4, P4 | [Il checksum Internet](01-protocolli-e-sistema.md#%2A%2A4.4.%20Il%20checksum%20Internet%2A%2A) |
+| P7 | ARP, messaggi e cache | F18, P3 | [ARP nel dettaglio](01-protocolli-e-sistema.md#%2A%2A5.%20ARP%20nel%20dettaglio%2A%2A) |
+| P8 | ICMP, ping e traceroute | P4, P5 | [ICMP, ping e traceroute](01-protocolli-e-sistema.md#%2A%2A6.%20ICMP,%20ping%20e%20traceroute%2A%2A), [Come funziona traceroute](01-protocolli-e-sistema.md#%2A%2A6.4.%20Come%20funziona%20traceroute%2A%2A) |
+| P9 | UDP e porte | P4 | [UDP e le porte](01-protocolli-e-sistema.md#%2A%2A7.%20UDP%20e%20le%20porte%2A%2A), [Perché RIPv2 usa UDP](01-protocolli-e-sistema.md#%2A%2A7.3.%20Perché%20RIPv2%20usa%20UDP%2A%2A) |
+| P10 | TCP | P9 | [TCP](01-protocolli-e-sistema.md#%2A%2A8.%20TCP,%20quando%20serve%20affidabilità%2A%2A), [TCP nel progetto, solo traffico inoltrato](01-protocolli-e-sistema.md#%2A%2A8.2.%20TCP%20nel%20progetto,%20solo%20traffico%20inoltrato%2A%2A) |
+| P11 | multicast | F7, P9 | [Multicast](01-protocolli-e-sistema.md#%2A%2A9.%20Multicast,%20un%20messaggio%20per%20un%20gruppo%2A%2A) |
+| P12 | longest prefix match | F13, F16 | [Longest prefix match](01-protocolli-e-sistema.md#%2A%2A10.2.%20Longest%20prefix%20match%2A%2A) |
+| P13 | rotte connesse, statiche e dinamiche | P12 | [Rotte connesse, statiche e dinamiche](01-protocolli-e-sistema.md#%2A%2A10.3.%20Rotte%20connesse,%20statiche%20e%20dinamiche%2A%2A) |
+| P14 | distance vector, metrica, conteggio all'infinito | P13 | [Il routing distance vector](01-protocolli-e-sistema.md#%2A%2A11.%20Il%20routing%20dinamico%20distance%20vector%2A%2A), [Il conteggio all'infinito](01-protocolli-e-sistema.md#%2A%2A11.4.%20Il%20conteggio%20all'infinito%2A%2A) |
+| P15 | split horizon e poisoned reverse | P14 | [Split horizon e poisoned reverse](01-protocolli-e-sistema.md#%2A%2A11.5.%20Split%20horizon%20e%20poisoned%20reverse%2A%2A); nel codice: [capitolo 07](07-rip-e-frr.md#Split%20horizon%20e%20poisoned%20reverse) |
+| P16 | RIP e RIPv2 | P9, P11, P14 | [RIP e RIPv2](01-protocolli-e-sistema.md#%2A%2A12.%20RIP%20e%20RIPv2%2A%2A), [I tempi di RIP](01-protocolli-e-sistema.md#%2A%2A12.3.%20I%20tempi%20di%20RIP%2A%2A) |
+| P17 | FRRouting e il suo ruolo nella topologia | P16 | [FRRouting e il suo ruolo](01-protocolli-e-sistema.md#%2A%2A13.%20FRRouting%20e%20il%20suo%20ruolo%20nel%20laboratorio%2A%2A) |
+| S1 | processo e memoria di un processo | — | [Programma e processo](01-protocolli-e-sistema.md#%2A%2A14.1.%20Programma%20e%20processo%2A%2A), [La memoria di un processo](01-protocolli-e-sistema.md#%2A%2A14.2.%20La%20memoria%20di%20un%20processo%2A%2A) |
+| S2 | kernel, userspace e system call | S1 | [Kernel e userspace](01-protocolli-e-sistema.md#%2A%2A14.3.%20Kernel%20e%20userspace%2A%2A), [Le chiamate di sistema](01-protocolli-e-sistema.md#%2A%2A14.4.%20Le%20chiamate%20di%20sistema%2A%2A) |
+| S3 | file descriptor e socket | S2 | [File descriptor e socket](01-protocolli-e-sistema.md#%2A%2A14.5.%20File%20descriptor%20e%20socket%2A%2A) |
+| S4 | router in userspace, che cosa resta al kernel | P3, S3 | [Che cosa significa un router in userspace](01-protocolli-e-sistema.md#%2A%2A14.6.%20Che%20cosa%20significa%20un%20router%20in%20userspace%2A%2A) |
 
 ### C per le reti ed esercizi (capitoli 02 e 03)
 
@@ -201,7 +202,7 @@ Lunedì mattina: solo la checklist del [capitolo 10](10-orale.md#8.%20Che%20cosa
 
 Se il tempo stringe, queste sono le sezioni da non saltare, nell'ordine:
 
-1. **Il viaggio del pacchetto**: [00 §5](00-fondamenti-reti.md#5.%20Le%20sottoreti,%20prefisso%20e%20maschera), [00 §6](00-fondamenti-reti.md#6.%20Consegna%20diretta,%20gateway%20e%20next%20hop), [00 §7](00-fondamenti-reti.md#7.%20Il%20viaggio%20di%20un%20ping%20da%20pc1%20a%20pc2).
+1. **Il viaggio del pacchetto**: [00 §5](00-fondamenti-reti.md#%2A%2A5.%20Le%20sottoreti,%20prefisso%20e%20maschera%2A%2A), [00 §6](00-fondamenti-reti.md#%2A%2A6.%20Consegna%20diretta,%20gateway%20e%20next%20hop%2A%2A), [00 §7](00-fondamenti-reti.md#%2A%2A7.%20Il%20viaggio%20di%20un%20ping%20da%20pc1%20a%20pc2%2A%2A).
 2. **Il minimo di C**: [Byte order](02-c-per-reti.md#Byte%20order), [htons e ntohs](02-c-per-reti.md#htons,%20ntohs,%20htonl,%20ntohl), [Socket AF_PACKET](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW), [select](02-c-per-reti.md#select).
 3. **Avviare la demo**: [Network namespace e veth](04-laboratorio.md#Network%20namespace%20e%20veth), [preparazione del laboratorio](10-orale.md#2.%20Preparazione%20del%20laboratorio%20%28prima%20che%20entri%20il%20docente%29).
 4. **Avvio e smistamento**: [La mappa delle chiamate](05-avvio-e-frame.md#La%20mappa%20delle%20chiamate%20all'avvio), [Il ciclo degli eventi](05-avvio-e-frame.md#Il%20ciclo%20degli%20eventi), [handle_frame](05-avvio-e-frame.md#handle_frame%20—%20lo%20smistamento).
@@ -219,7 +220,7 @@ Se il tempo stringe, queste sono le sezioni da non saltare, nell'ordine:
 | [`config.c`](../src/config.c) | [05](05-avvio-e-frame.md#Il%20file%20di%20configurazione) |
 | [`netio.c`](../src/netio.c) | [02](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW), [05](05-avvio-e-frame.md#netio_open%20—%20apertura%20di%20un'interfaccia) |
 | [`common.h`](../src/common.h) | [02](02-c-per-reti.md#Sovrapporre%20una%20struct%20ai%20byte), [09](09-codebase.md#common.h%20—%20il%20vocabolario%20comune) |
-| [`parse.c`](../src/parse.c) | [01](01-protocolli-e-sistema.md#Il%20checksum%20Internet), [06](06-inoltro.md#TTL%20e%20checksum%20incrementale) |
+| [`parse.c`](../src/parse.c) | [01](01-protocolli-e-sistema.md#%2A%2A4.4.%20Il%20checksum%20Internet%2A%2A), [06](06-inoltro.md#TTL%20e%20checksum%20incrementale) |
 | [`rib.c`](../src/rib.c) | [06](06-inoltro.md#La%20tabella%20di%20routing) |
 | [`forward.c`](../src/forward.c) | [06](06-inoltro.md#Il%20percorso%20di%20forward_ip) |
 | [`arp.c`](../src/arp.c) | [06](06-inoltro.md#ARP%20—%20dal%20next%20hop%20al%20MAC) |
