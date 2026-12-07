@@ -1,4 +1,4 @@
-# Lezione 8 — Prova generale e preparazione all'orale
+# Capitolo 10 — Prova generale e preparazione all'orale
 
 [← Indice](README.md) · Prerequisiti: il percorso essenziale dell'indice · Tempo: 2–3 sessioni da 45 min, **ad alta voce**
 
@@ -34,7 +34,7 @@ Se ti chiedono subito «perché non un modulo kernel o Quagga?», vai alla doman
 
 ## 2. Preparazione del laboratorio (prima che entri il docente)
 
-**Dove:** PowerShell di Windows, poi WSL. Dettagli nella [lezione 1](01-ambiente.md).
+**Dove:** PowerShell di Windows, poi WSL. Dettagli nella [capitolo 04](04-laboratorio.md).
 
 Apri **tre** finestre, chiamiamole A, B e C. In ciascuna esegui:
 
@@ -197,7 +197,7 @@ Esercitati a raccontarli **indicando il file e la funzione sullo schermo**. Per 
 | 3 | [`ripd.c` `process_entry`](../src/ripd.c#L222) | `metric_in + 1`, `nh = from`, `rib_find`, `if (e->origin != ORIG_RIP) return;`, `rib_set(..., ORIG_RIP)`, `schedule_trigger()` |
 | 4 | [`rib.c` `rib_set`](../src/rib.c#L74) | inserimento, `changed = true`, log `RIB: + …` |
 
-**Evidenza:** riga `RIB: + 10.0.4.0/24 via 10.0.12.2 dev eth2 metrica 3 [R]` (relazione §3.4, Figura 2). **Ripasso:** [lezione 6](06-rip.md#da-un-annuncio-alla-tabella-un-aggiornamento-reale).
+**Evidenza:** riga `RIB: + 10.0.4.0/24 via 10.0.12.2 dev eth2 metrica 3 [R]` (relazione §3.4, Figura 2). **Ripasso:** [capitolo 07](07-rip-e-frr.md#Da%20un%20annuncio%20alla%20tabella%20—%20un%20aggiornamento%20reale).
 
 ### Passaggio B — Come il router sceglie il next hop e ne risolve il MAC
 
@@ -210,7 +210,7 @@ Esercitati a raccontarli **indicando il file e la funzione sullo schermo**. Per 
 | 3 | [`arp.c` `arp_output`](../src/arp.c#L179) | `arp_lookup` → invio; altrimenti `pend[]`, `memcpy(slot->frame, …)`, `send_request` |
 | 4 | [`arp.c` `arp_input`](../src/arp.c#L137) | `arp_learn`, poi `flush_pending` sulle reply |
 
-**Evidenza:** log `inoltro … via 10.0.12.2 dev eth2`; per la coda, Figura 7 della relazione (`cattura/run1/06_coda_arp.txt`). **Ripasso:** [lezione 5](05-inoltro.md#scelta-del-next-hop) e [ARP](05-inoltro.md#arp-dal-next-hop-al-mac).
+**Evidenza:** log `inoltro … via 10.0.12.2 dev eth2`; per la coda, Figura 7 della relazione (`cattura/run1/06_coda_arp.txt`). **Ripasso:** [capitolo 06](06-inoltro.md#Scelta%20del%20next%20hop) e [ARP](06-inoltro.md#ARP%20—%20dal%20next%20hop%20al%20MAC).
 
 ### Passaggio C — Che cosa cambia nel frame e nel pacchetto IPv4 prima della trasmissione
 
@@ -238,7 +238,7 @@ Tutto il resto resta invariato: IP sorgente e destinazione, identificativo, flag
 
 Regola mnemonica: il TTL è il byte alto della parola, quindi −1 sul TTL vale +`0x0100` sul checksum (senza riporti).
 
-**Ripasso:** [lezione 5](05-inoltro.md#ttl-e-checksum-incrementale), [lezione 2](02-ethernet-ipv4.md#che-cosa-cambia-e-che-cosa-resta). **Evidenza:** Figura 4 e tabella della relazione §3.5.
+**Ripasso:** [capitolo 06](06-inoltro.md#TTL%20e%20checksum%20incrementale), [capitolo 00](00-fondamenti-reti.md#Che%20cosa%20cambia%20e%20che%20cosa%20resta). **Evidenza:** Figura 4 e tabella della relazione §3.5.
 
 ---
 
@@ -268,33 +268,33 @@ Per ogni domanda trovi la risposta breve da orale e il punto dove ripassarla. So
 Volevo scrivere davvero sia l'inoltro sia il protocollo. Un modulo kernel rischia di bloccare il sistema e si debugga male. Configurare Quagga non mi avrebbe fatto scrivere né il parser né RIP. In userspace con socket raw scrivo tutto, da ARP a RIP, e uso FRR (l'erede di Quagga) come controparte per dimostrare l'interoperabilità. La scheda del corso ammette progetti proposti dallo studente: lo presento come **variante in userspace con interoperabilità FRRouting**. → relazione §1.1
 
 **D2. Perché RIP e non OSPF?**
-RIP si può implementare per intero in un progetto individuale: distance vector, due tipi di messaggio, pochi timer. OSPF richiederebbe adiacenze, database dello stato dei link e Dijkstra. Con RIP ho potuto coprire tutto: Request e Response, periodici, triggered, timer e poisoned reverse. → [lez. 6](06-rip.md#lidea-distance-vector)
+RIP si può implementare per intero in un progetto individuale: distance vector, due tipi di messaggio, pochi timer. OSPF richiederebbe adiacenze, database dello stato dei link e Dijkstra. Con RIP ho potuto coprire tutto: Request e Response, periodici, triggered, timer e poisoned reverse. → [cap. 07](07-rip-e-frr.md#L'idea%20distance%20vector)
 
 **D3. Perché un solo thread con `select()`?**
-Tutto lo stato (RIB, cache ARP, timer) è toccato da un solo flusso: niente lock e niente race condition. `select()` sorveglia i tre socket insieme e il suo timeout di 500 ms fa da orologio per i timer. Il prezzo è che un'elaborazione lenta bloccherebbe tutto, ma qui ogni frame richiede microsecondi. → [lez. 4](04-avvio-e-frame.md#il-ciclo-degli-eventi), [`main.c`](../src/main.c#L212)
+Tutto lo stato (RIB, cache ARP, timer) è toccato da un solo flusso: niente lock e niente race condition. `select()` sorveglia i tre socket insieme e il suo timeout di 500 ms fa da orologio per i timer. Il prezzo è che un'elaborazione lenta bloccherebbe tutto, ma qui ogni frame richiede microsecondi. → [cap. 05](05-avvio-e-frame.md#Il%20ciclo%20degli%20eventi), [`main.c`](../src/main.c#L212)
 
 **D4. Perché strutture statiche e niente `malloc`?**
 Dimensioni note e piccole (128 rotte, 64 voci ARP, 16 frame in coda): niente leak e niente frammentazione, e il comportamento quando le tabelle sono piene è definito (log e scarto). Valgrind lo conferma: le uniche 11 allocazioni sono della libc, tutte liberate. → relazione §5
 
 **D5. Perché la RIB è un array lineare e non un trie?**
-Con 6 rotte la scansione di 128 posti costa niente ed è leggibilissima. Il trie servirebbe con migliaia di rotte: è un'estensione dichiarata. → [lez. 5](05-inoltro.md#perché-un-array-e-non-un-albero)
+Con 6 rotte la scansione di 128 posti costa niente ed è leggibilissima. Il trie servirebbe con migliaia di rotte: è un'estensione dichiarata. → [cap. 06](06-inoltro.md#Perché%20un%20array%20e%20non%20un%20albero)
 
 **D6. Perché hai aggiunto l'`offset-list` su R4?**
-Con due percorsi a costo uguale crouter teneva il primo annuncio arrivato: la demo non era ripetibile e il guasto R2–R3 a volte non mostrava nulla. L'`offset-list` rende R4 una riserva vera. È una modifica alla configurazione di FRR, non al mio codice. → [lez. 6](06-rip.md#percorsi-a-costo-uguale)
+Con due percorsi a costo uguale crouter teneva il primo annuncio arrivato: la demo non era ripetibile e il guasto R2–R3 a volte non mostrava nulla. L'`offset-list` rende R4 una riserva vera. È una modifica alla configurazione di FRR, non al mio codice. → [cap. 07](07-rip-e-frr.md#Percorsi%20a%20costo%20uguale)
 
 ### Comportamento del codice
 
 **D7. Perché nell'annuncio verso R2 anche la rete connessa `10.0.12.0/30` ha metrica 16?**
-Il poisoned reverse in `send_update` guarda **da quale interfaccia esce la rotta**, non chi l'ha annunciata: `e->ifidx == ifidx`. La connessa `10.0.12.0/30` esce da `eth2`, quindi su `eth2` va a 16. È innocuo perché R2 ha quella rete come connessa. FRR invece usa lo split horizon semplice e omette quelle rotte. → [lez. 6](06-rip.md#un-dettaglio-da-non-sbagliare-conta-linterfaccia-di-uscita), [`ripd.c`](../src/ripd.c#L132)
+Il poisoned reverse in `send_update` guarda **da quale interfaccia esce la rotta**, non chi l'ha annunciata: `e->ifidx == ifidx`. La connessa `10.0.12.0/30` esce da `eth2`, quindi su `eth2` va a 16. È innocuo perché R2 ha quella rete come connessa. FRR invece usa lo split horizon semplice e omette quelle rotte. → [cap. 07](07-rip-e-frr.md#Un%20dettaglio%20da%20non%20sbagliare%20—%20conta%20l'interfaccia%20di%20uscita), [`ripd.c`](../src/ripd.c#L132)
 
 **D8. Dove si decide che una rotta statica vince su una RIP?**
-In `process_entry`: se esiste già una voce con lo stesso prefisso e `origin != ORIG_RIP`, l'annuncio è ignorato. Le connesse e le statiche sono installate all'avvio, quindi ci sono sempre prima. Lo spareggio per distanza amministrativa in `rib_lookup` non scatta mai, perché c'è una sola voce per prefisso. → [lez. 5](05-inoltro.md#la-distanza-amministrativa-dove-agisce-davvero)
+In `process_entry`: se esiste già una voce con lo stesso prefisso e `origin != ORIG_RIP`, l'annuncio è ignorato. Le connesse e le statiche sono installate all'avvio, quindi ci sono sempre prima. Lo spareggio per distanza amministrativa in `rib_lookup` non scatta mai, perché c'è una sola voce per prefisso. → [cap. 06](06-inoltro.md#La%20distanza%20amministrativa%20—%20dove%20agisce%20davvero)
 
 **D9. Perché controlli il TTL prima del lookup e lo decrementi dopo?**
-Prima: un pacchetto con TTL 1 deve ricevere Time Exceeded comunque, anche se la destinazione non esiste. Dopo: se manca la rotta, il Net Unreachable cita il pacchetto così com'era arrivato. → [lez. 5](05-inoltro.md#il-percorso-di-forward_ip)
+Prima: un pacchetto con TTL 1 deve ricevere Time Exceeded comunque, anche se la destinazione non esiste. Dopo: se manca la rotta, il Net Unreachable cita il pacchetto così com'era arrivato. → [cap. 06](06-inoltro.md#Il%20percorso%20di%20forward_ip)
 
 **D10. Perché il checksum incrementale e non un ricalcolo completo?**
-Cambia una sola parola a 16 bit: due somme invece di risommare tutto l'header. È la tecnica che la RFC 1624 descrive proprio per i router. Ricalcolare sarebbe corretto lo stesso, ma è un buon esempio di come si lavora a livello di byte. → [lez. 5](05-inoltro.md#ttl-e-checksum-incrementale)
+Cambia una sola parola a 16 bit: due somme invece di risommare tutto l'header. È la tecnica che la RFC 1624 descrive proprio per i router. Ricalcolare sarebbe corretto lo stesso, ma è un buon esempio di come si lavora a livello di byte. → [cap. 06](06-inoltro.md#TTL%20e%20checksum%20incrementale)
 
 **D11. Che cosa succede ai pacchetti durante il guasto?**
 Appena R2 annuncia metrica 16, `rib_lookup` ignora la rotta e crouter risponde ai pacchetti di pc1 con **Destination Net Unreachable**: 88 in run1. Appena arriva l'annuncio periodico di R4, il traffico riprende via R4. → relazione §4.1
@@ -303,7 +303,7 @@ Appena R2 annuncia metrica 16, `rib_lookup` ignora la rotta e crouter risponde a
 Nelle 10 misure del 7/12 è variata fra 1,2 e 20,3 s, e in una prova esplorativa è arrivata a circa 28 s. R2 avvisa subito, ma la rotta di riserva arriva solo con il prossimo annuncio **periodico** di R4, ogni 30 s circa: la durata dipende da quanto mancava a quell'annuncio. Il metodo: ping ogni 0,2 s con orari `-D`, e prendo il massimo intervallo fra due risposte. → relazione §4.1, `cattura/misure_guasto.txt`
 
 **D13. Perché lo scenario abbatte R2–R3 e non R1–R2?**
-crouter non controlla lo stato dei propri link: se cadesse R1–R2 se ne accorgerebbe solo dopo il timeout di 180 s. Con R2–R3 è FRR su R2 a vedere la caduta e ad avvisarmi subito. È un limite dichiarato. → [lez. 6](06-rip.md#i-timer-180-e-120-secondi)
+crouter non controlla lo stato dei propri link: se cadesse R1–R2 se ne accorgerebbe solo dopo il timeout di 180 s. Con R2–R3 è FRR su R2 a vedere la caduta e ad avvisarmi subito. È un limite dichiarato. → [cap. 07](07-rip-e-frr.md#I%20timer%20—%20180%20e%20120%20secondi)
 
 **D14. Come sai che è crouter a inoltrare e non il kernel di R1?**
 Quattro prove:
@@ -326,7 +326,7 @@ In un'esecuzione con ping, traceroute e fuzzer: 0 errori, 0 leak. Non copre lo s
 Sì: RIP non è autenticato e accetto Response da chiunque sia sulla rete di un'interfaccia con `rip`, LAN di pc1 compresa. Le soluzioni sono l'autenticazione RIPv2 o non attivare RIP verso le LAN degli host. → relazione §6
 
 **D18. Che cosa succede se ARP non riceve risposta?**
-Tre richieste a un secondo l'una dall'altra, poi il pacchetto è scartato senza ICMP Host Unreachable. Lo dichiaro come limite. → [lez. 5](05-inoltro.md#se-nessuno-risponde)
+Tre richieste a un secondo l'una dall'altra, poi il pacchetto è scartato senza ICMP Host Unreachable. Lo dichiaro come limite. → [cap. 06](06-inoltro.md#Se%20nessuno%20risponde)
 
 **D19. Perché la demo è su WSL e non su IMUNES?**
 I namespace usano la stessa tecnologia di isolamento di IMUNES su Linux, ma si scriptano: `demo.sh` ricrea tutto da zero e conserva le evidenze. Il porting su IMUNES l'ho ricollaudato il 7/12 nella VM di laboratorio, con lo stesso risultato. Ho scoperto due differenze. IMUNES rigenera la configurazione RIP di FRR e ignora l'`offset-list` scritta nel file `.imn`, quindi la applico a runtime con lo script di deploy. Inoltre spegnere un solo capo di un link non avvisa l'altro capo (Open vSwitch): R3 se ne accorgeva solo dopo il timeout di 180 s. → relazione Appendice A, [`imunes/README.md`](../imunes/README.md)
@@ -343,16 +343,7 @@ I namespace usano la stessa tecnologia di isolamento di IMUNES su Linux, ma si s
 
 ## 7. Piano di studio fino al 14 dicembre
 
-| Giorno | Attività |
-|---|---|
-| lun 7 | Prima lettura delle lezioni 1–2 |
-| mar 8 | Prima lettura delle lezioni 3–4; ripeti da solo la preparazione del §2 e i passi 1–2 della demo |
-| mer 9 | Lezione 5; **Passaggi B e C** a voce con i sorgenti aperti |
-| gio 10 | Lezione 6; **Passaggio A** a voce; esercizio lampo delle lezioni 5 e 6 |
-| ven 11 | Lezione 7; demo narrata completa, cronometrata, almeno due volte |
-| sab 12 | Domande del §6 ad alta voce; versione con le figure (§5) una volta |
-| dom 13 | `bash test/demo.sh` come controllo; demo da zero una sola volta; riposo |
-| lun 14 | 7:30 accendi il PC, prepara le tre finestre e la topologia (§2). 8:40 orale |
+Il calendario giorno per giorno, con un obiettivo verificabile per ogni giornata, è ora nell'indice: [Piano di studio in sette giorni](README.md#Piano%20di%20studio%20in%20sette%20giorni). Gli ultimi due giorni usano questo capitolo: domenica 13 due prove generali cronometrate (apertura, demo narrata, passaggi A, B e C, domande del §6) e una sola esecuzione di `bash test/demo.sh` come controllo; lunedì 14 alle 7:30 accendi il PC e prepara le tre finestre e la topologia come al §2.
 
 ---
 

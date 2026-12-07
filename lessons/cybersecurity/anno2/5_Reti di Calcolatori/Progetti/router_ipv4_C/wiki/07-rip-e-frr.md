@@ -1,8 +1,8 @@
-# Lezione 6 — RIP e RIPv2 dalle fondamenta
+# Capitolo 07 — RIP e RIPv2 dalle fondamenta
 
-[← Indice](README.md) · Prerequisiti: [lezione 5](05-inoltro.md) · Tempo: ~120 min
+[← Indice](README.md) · Prerequisiti: [capitolo 06](06-inoltro.md) · Tempo: ~120 min
 
-> **Prima lettura (40 minuti):** [L'idea distance vector](#lidea-distance-vector) → [Metrica e infinito](#metrica-e-infinito) → [Da un annuncio alla tabella](#da-un-annuncio-alla-tabella-un-aggiornamento-reale) → [Split horizon e poisoned reverse](#split-horizon-e-poisoned-reverse) → [Percorsi a costo uguale](#percorsi-a-costo-uguale). Formato byte per byte, timer e guasto alla seconda lettura.
+> **Prima lettura (40 minuti):** [L'idea distance vector](#L'idea%20distance%20vector) → [Metrica e infinito](#Metrica%20e%20infinito) → [Da un annuncio alla tabella](#Da%20un%20annuncio%20alla%20tabella%20—%20un%20aggiornamento%20reale) → [Split horizon e poisoned reverse](#Split%20horizon%20e%20poisoned%20reverse) → [Percorsi a costo uguale](#Percorsi%20a%20costo%20uguale). Formato byte per byte, timer e guasto alla seconda lettura.
 >
 > **Esercizio lampo.** R4 annuncia a crouter `10.0.4.0/24` con metrica 3 (cioè 2 più l'`offset-list`), mentre crouter ha già la rotta via R2 a metrica 3. Che cosa fa `process_entry`? E se un secondo dopo R2 annunciasse la stessa rete con metrica 16?
 
@@ -15,7 +15,7 @@ RIP sta per **Routing Information Protocol**. È il protocollo con cui crouter s
 
 ## Perché i router si scambiano rotte
 
-Appena avviato, crouter conosce solo le sue tre reti connesse ([lezione 4](04-avvio-e-frame.md#le-rotte-iniziali)). Di `10.0.4.0/24` non sa nulla: un ping verso pc2 riceverebbe `Destination Net Unreachable`.
+Appena avviato, crouter conosce solo le sue tre reti connesse ([capitolo 05](05-avvio-e-frame.md#Le%20rotte%20iniziali)). Di `10.0.4.0/24` non sa nulla: un ping verso pc2 riceverebbe `Destination Net Unreachable`.
 
 Ci sono due soluzioni:
 
@@ -125,7 +125,7 @@ crouter **non** usa un socket UDP del kernel: costruisce a mano l'intero frame E
 
 ---
 
-## Da un annuncio alla tabella: un aggiornamento reale
+## Da un annuncio alla tabella — un aggiornamento reale
 
 Log di crouter all'avvio con `-v` (7/12/2026):
 
@@ -229,7 +229,7 @@ uint8_t metric = (e->ifidx == ifidx) ? RIP_INFINITY : e->metric;
 
 «Se la rotta **esce** dall'interfaccia su cui sto annunciando, annunciala con 16.»
 
-### Un dettaglio da non sbagliare: conta l'interfaccia di uscita
+### Un dettaglio da non sbagliare — conta l'interfaccia di uscita
 
 La condizione guarda l'**interfaccia di uscita** della rotta, non chi l'ha annunciata. Per questo anche la rete **connessa** `10.0.12.0/30`, che esce da `eth2`, viene annunciata con 16 proprio su `eth2`, come si vede nella cattura sopra. Nella demo definitiva ([`cattura/run1/03_rip_interop.txt`](../relazione/cattura/run1/03_rip_interop.txt)) le voci a 16 verso R2 sono quattro: `10.0.12.0/30` (connessa) e `10.0.4.0/24`, `10.0.23.0/30`, `10.0.34.0/30` (apprese via R2). La voce della connessa è innocua, perché R2 ha quella rete come connessa e non la sostituirà mai. La vecchia relazione diceva che le reti a 16 erano «esattamente quelle apprese da R2»: era inesatto (audit P2), e la relazione è stata corretta.
 
@@ -249,7 +249,7 @@ FRR usa per default lo **split horizon semplice**: omette le rotte invece di avv
 
 Il **jitter** (casualità) evita la *sincronizzazione*: senza, router avviati insieme finirebbero per annunciare tutti nello stesso istante, a raffiche. Il seme `srand(time ^ pid)` in `main()` fa sì che due istanze avviate nello stesso secondo non producano la stessa sequenza.
 
-## I timer: 180 e 120 secondi
+## I timer — 180 e 120 secondi
 
 Ogni rotta RIP ha due orologi, gestiti in `ripd_tick`:
 

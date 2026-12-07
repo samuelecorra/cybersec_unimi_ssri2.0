@@ -1,16 +1,16 @@
-# Lezione 3 — Il C per la programmazione di rete
+# Capitolo 02 — Il C per la programmazione di rete
 
 [← Indice](README.md)
 
-Prerequisiti: lezione 2 (cosa sono frame e header)
+Prerequisiti: [capitolo 00](00-fondamenti-reti.md) e [capitolo 01](01-protocolli-e-sistema.md) (frame, header, byte)
 Tempo: ~90 min
 
 > **Prima lettura (30 minuti).** Leggi solo queste sezioni, nell'ordine:
-> 1. [Bit, byte ed esadecimale](#bit-byte-ed-esadecimale)
-> 2. [Sovrapporre una struct ai byte](#sovrapporre-una-struct-ai-byte)
-> 3. [Byte order](#byte-order)
-> 4. [htons, ntohs, htonl, ntohl](#htons-ntohs-htonl-ntohl)
-> 5. [Socket AF_PACKET e SOCK_RAW](#socket-af_packet-e-sock_raw)
+> 1. [Bit, byte ed esadecimale](#Bit,%20byte%20ed%20esadecimale)
+> 2. [Sovrapporre una struct ai byte](#Sovrapporre%20una%20struct%20ai%20byte)
+> 3. [Byte order](#Byte%20order)
+> 4. [htons, ntohs, htonl, ntohl](#htons,%20ntohs,%20htonl,%20ntohl)
+> 5. [Socket AF_PACKET e SOCK_RAW](#Socket%20AF_PACKET%20e%20SOCK_RAW)
 > 6. [select](#select)
 >
 > Padding, operatori bit a bit, `static`, macro e il resto servono per rispondere a domande di dettaglio: riprendili alla seconda lettura.
@@ -32,7 +32,7 @@ Questa lezione dà gli attrezzi del C che servono a farlo, poi mostra come il pr
 
 ## Bit, byte ed esadecimale
 
-Un **bit** vale 0 o 1. Un **byte** è un gruppo di 8 bit: rappresenta 2⁸ = 256 valori, da 0 a 255. La memoria è una lunga fila di byte, ognuno con il suo **indirizzo** (numero di casella). Un campo a 16 bit come l'[EtherType](00-glossario.md#ethertype) occupa 2 byte consecutivi, un indirizzo IPv4 ne occupa 4.
+Un **bit** vale 0 o 1. Un **byte** è un gruppo di 8 bit: rappresenta 2⁸ = 256 valori, da 0 a 255. La memoria è una lunga fila di byte, ognuno con il suo **indirizzo** (numero di casella). Un campo a 16 bit come l'[EtherType](00-fondamenti-reti.md#Il%20frame,%20la%20busta%20di%20livello%202) occupa 2 byte consecutivi, un indirizzo IPv4 ne occupa 4.
 
 Nelle reti i byte si scrivono in **esadecimale** (base 16), con le cifre `0`–`9` e `a`=10 … `f`=15; in C si usa il prefisso `0x`. Il vantaggio: **una cifra esadecimale corrisponde a 4 bit** (un *nibble*), quindi un byte sono sempre due cifre.
 
@@ -169,7 +169,7 @@ Il numero 520 = `0x0208` occupa 2 byte: `0x02` (la parte alta, vale 2 × 256) e 
 - **big-endian**: prima il byte più significativo → `02 08`;
 - **little-endian**: prima il meno significativo → `08 02`.
 
-(Voce di glossario: [Big-endian / little-endian](00-glossario.md#big-endian--little-endian).) Le CPU x86 sono little-endian; i protocolli di Internet hanno scelto il big-endian, detto **[network byte order](00-glossario.md#network-byte-order)**. L'ordine nativo della CPU si chiama **host byte order**.
+(Voce di glossario: [Big-endian / little-endian](02-c-per-reti.md#Byte%20order).) Le CPU x86 sono little-endian; i protocolli di Internet hanno scelto il big-endian, detto **[network byte order](02-c-per-reti.md#htons,%20ntohs,%20htonl,%20ntohl)**. L'ordine nativo della CPU si chiama **host byte order**.
 
 Valori misurati con gcc 11.4 su WSL2 x86_64:
 
@@ -194,7 +194,7 @@ Quattro funzioni di `<arpa/inet.h>`. Il nome si legge: `h` = host, `n` = network
 
 Non modificano l'argomento: restituiscono un nuovo valore. Su CPU little-endian scambiano i byte, su big-endian non fanno nulla: il codice resta portabile.
 
-### Esempio: la porta RIP in scrittura
+### Esempio — la porta RIP in scrittura
 
 In `send_packet` di [`ripd.c`](../src/ripd.c), con `dport` = 520 (`RIP_PORT` in [`ripd.h`](../src/ripd.h)):
 
@@ -210,7 +210,7 @@ In `send_packet` di [`ripd.c`](../src/ripd.c), con `dport` = 520 (`RIP_PORT` in 
 
 **Il bug senza `htons`.** `uh->dport = dport;` scriverebbe 520 nell'ordine della CPU, `08 02`; chi riceve legge `0x0802` = **2050**. Gli annunci andrebbero a una porta dove nessuno ascolta e FRR non imparerebbe mai le reti di r1. Il compilatore non avvisa: è C valido. In `tcpdump` vedresti `.2050` al posto di `.520`.
 
-### Esempio: l'EtherType in lettura
+### Esempio — l'EtherType in lettura
 
 In `handle_frame` di [`main.c`](../src/main.c):
 
@@ -249,7 +249,7 @@ Per lo stesso motivo `RIP_MCAST_HOST` (`0xE0000009u`, 224.0.0.9 in host order) s
 
 ---
 
-## Esercizio: leggere un header IPv4 in esadecimale
+## Esercizio — leggere un header IPv4 in esadecimale
 
 Cattura reale di un ping da pc1 (10.0.1.100) a pc4 (10.0.4.100) attraverso crouter: i 20 byte dell'header IPv4, come li mostra `tcpdump -x`.
 
@@ -278,7 +278,7 @@ Uscita su r1/`eth2`:
 | 12–15 | `0a 00 01 64` | `saddr` | 10, 0, 1, 100 | 10.0.1.100 |
 | 16–19 | `0a 00 04 64` | `daddr` | 10, 0, 4, 100 | 10.0.4.100 |
 
-Gli IP in network order si leggono «a occhio» byte per byte: è il bello del big-endian. In uscita cambiano solo il TTL (`0x40` → `0x3f`, cioè 64 → 63) e il checksum (`0xca05` → `0xcb05`): è il lavoro di `ipv4_ttl_dec` in [`parse.c`](../src/parse.c), chiamata da `forward_ip`. Il perché del `+0x0100` sul checksum è in [lezione 5](05-inoltro.md#ttl-e-checksum-incrementale).
+Gli IP in network order si leggono «a occhio» byte per byte: è il bello del big-endian. In uscita cambiano solo il TTL (`0x40` → `0x3f`, cioè 64 → 63) e il checksum (`0xca05` → `0xcb05`): è il lavoro di `ipv4_ttl_dec` in [`parse.c`](../src/parse.c), chiamata da `forward_ip`. Il perché del `+0x0100` sul checksum è in [capitolo 06](06-inoltro.md#TTL%20e%20checksum%20incrementale).
 
 ---
 
@@ -441,7 +441,7 @@ static volatile sig_atomic_t g_dump;   /* 1 = stampare la RIB                */
 
 ### File descriptor e socket
 
-Un **[file descriptor](00-glossario.md#file-descriptor-fd)** (fd) è un piccolo intero con cui il kernel identifica una risorsa aperta dal processo: file, terminale, socket. Il programma passa il numero al kernel (`send(fd, …)`, `close(fd)`) e il kernel sa di cosa si parla. 0, 1, 2 sono di solito occupati (input, output, errori), quindi il primo socket riceve spesso il 3. In crouter ogni `struct iface` ha il suo `int fd`, inizializzato a -1 («non aperto») da `config_load`.
+Un **[file descriptor](02-c-per-reti.md#File%20descriptor%20e%20socket)** (fd) è un piccolo intero con cui il kernel identifica una risorsa aperta dal processo: file, terminale, socket. Il programma passa il numero al kernel (`send(fd, …)`, `close(fd)`) e il kernel sa di cosa si parla. 0, 1, 2 sono di solito occupati (input, output, errori), quindi il primo socket riceve spesso il 3. In crouter ogni `struct iface` ha il suo `int fd`, inizializzato a -1 («non aperto») da `config_load`.
 
 Un **socket** è un punto di accesso alla rete fornito dal kernel. `socket()` (`<sys/socket.h>`) riceve **famiglia** (`AF_INET` = IPv4, `AF_PACKET` = livello 2), **tipo** (`SOCK_STREAM`, `SOCK_DGRAM`, `SOCK_RAW`) e **protocollo**, e restituisce un fd oppure -1. Un programma normale usa `AF_INET` e lascia al kernel IP, ARP ed Ethernet. Un router userspace fa quel lavoro da sé, quindi chiede i frame così come arrivano dal cavo. In `netio_open` di [`netio.c`](../src/netio.c):
 
@@ -453,13 +453,13 @@ Un **socket** è un punto di accesso alla rete fornito dal kernel. `socket()` (`
     }
 ```
 
-- **[`AF_PACKET`](00-glossario.md#af_packet)** (17): famiglia Linux che dà accesso ai frame Ethernet.
-- **[`SOCK_RAW`](00-glossario.md#sock_raw)** (3): consegna il frame **completo**; con `SOCK_DGRAM` il kernel toglierebbe l'header Ethernet e non vedremmo MAC ed EtherType.
+- **[`AF_PACKET`](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW)** (17): famiglia Linux che dà accesso ai frame Ethernet.
+- **[`SOCK_RAW`](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW)** (3): consegna il frame **completo**; con `SOCK_DGRAM` il kernel toglierebbe l'header Ethernet e non vedremmo MAC ed EtherType.
 - **`ETH_P_ALL`** (`0x0003`, da `<net/ethernet.h>`): «tutti gli EtherType». Passa da `htons` perché il kernel lo confronta con il campo del frame, in network order.
 
 `errno` (`<errno.h>`) contiene il codice dell'ultimo errore, `strerror(errno)` lo traduce in testo; va letto subito, perché la chiamata successiva può cambiarlo. Errore tipico: `AF_PACKET` richiede privilegi (`CAP_NET_RAW`). Provato da utente normale: `socket()` → -1, `errno` = `EPERM`, log `socket(eth1): Operation not permitted`. Per questo nella demo crouter si avvia come root nel namespace di r1.
 
-### ioctl: indice e MAC dell'interfaccia
+### ioctl — indice e MAC dell'interfaccia
 
 Servono l'**ifindex** (il numero con cui il kernel identifica l'interfaccia) e il MAC. `ioctl` (`<sys/ioctl.h>`) è una chiamata «tuttofare»: riceve fd, codice di richiesta e puntatore a una struct da riempire. La struct è `struct ifreq` (`<net/if.h>`): si scrive il nome in `ifr_name` e il kernel risponde in un'area comune che si legge come `ifr_ifindex` o `ifr_hwaddr`.
 
@@ -483,7 +483,7 @@ Servono l'**ifindex** (il numero con cui il kernel identifica l'interfaccia) e i
 
 Restituiscono 0 o -1. Errore tipico: nome sbagliato nel file di configurazione; provato con `"eth9"`: `ENODEV`, cioè `SIOCGIFINDEX(eth9): No such device`. Il `close(fd)` evita di lasciare il socket aperto.
 
-### bind: una sola interfaccia
+### bind — una sola interfaccia
 
 `bind` (`<sys/socket.h>`) associa il socket a un indirizzo; per `AF_PACKET` è una **`struct sockaddr_ll`** (*link layer*, `<linux/if_packet.h>`, 20 byte):
 
@@ -513,7 +513,7 @@ Una scheda scarta i frame il cui MAC di destinazione non è il suo né broadcast
 
 `SOL_PACKET` (263) è il livello delle opzioni di `AF_PACKET`; `PACKET_ADD_MEMBERSHIP` (1) con `struct packet_mreq` aggiunge un'iscrizione all'interfaccia; `PACKET_MR_PROMISC` (1) dice che è promiscua. Si spegne da sola alla chiusura del socket. Se fallisce, solo un avviso. Il prezzo: arrivano anche frame per altri host, scartati da `netio_recv`.
 
-Nella demo, alla fine di `netio_open` ogni interfaccia stampa `interfaccia eth1: ifindex=… mac=… ip=10.0.1.1/24 [rip]`, con i valori ottenuti dalle ioctl. L'avvio completo è in [lezione 4](04-avvio-e-frame.md#netio_open-apertura-di-uninterfaccia).
+Nella demo, alla fine di `netio_open` ogni interfaccia stampa `interfaccia eth1: ifindex=… mac=… ip=10.0.1.1/24 [rip]`, con i valori ottenuti dalle ioctl. L'avvio completo è in [capitolo 05](05-avvio-e-frame.md#netio_open%20—%20apertura%20di%20un'interfaccia).
 
 ### recvfrom e send
 
@@ -554,7 +554,7 @@ Senza il filtro `PACKET_OUTGOING`, ogni frame inoltrato tornerebbe in ingresso e
 
 ## select
 
-crouter ha un socket per interfaccia e deve far scorrere i timer di ARP e RIP. Una `recvfrom` bloccante su `eth1` lo fermerebbe lì mentre arrivano frame su `eth2`; leggere a vuoto in continuazione brucerebbe il 100% della CPU. **[`select()`](00-glossario.md#select)** (`<sys/select.h>`) dice al kernel: «addormentami finché almeno uno di questi fd ha dati, oppure finché passa questo tempo».
+crouter ha un socket per interfaccia e deve far scorrere i timer di ARP e RIP. Una `recvfrom` bloccante su `eth1` lo fermerebbe lì mentre arrivano frame su `eth2`; leggere a vuoto in continuazione brucerebbe il 100% della CPU. **[`select()`](02-c-per-reti.md#select)** (`<sys/select.h>`) dice al kernel: «addormentami finché almeno uno di questi fd ha dati, oppure finché passa questo tempo».
 
 Gli strumenti:
 - **`fd_set`**: insieme di fd fatto come mappa di bit, al massimo `FD_SETSIZE` = 1024 fd (crouter ne usa al più `MAX_IFACES` = 8);
@@ -602,11 +602,11 @@ Quattro osservazioni:
 3. **`select` e `MSG_DONTWAIT` lavorano in coppia.** `select` dice «c'è almeno un frame»; il `while` su `netio_recv` li legge tutti finché la coda è vuota (ritorno 0). Con una lettura bloccante l'ultima chiamata si fermerebbe ad aspettare, e i timer con lei.
 4. **`EINTR` non è un errore.** Se arriva Ctrl-C durante l'attesa, `select` torna -1 con `EINTR` (su Linux `select` non riparte mai da sola dopo un segnale). Il ciclo ricomincia, vede `g_stop` = 1 ed esce in modo pulito, con il dump finale della RIB.
 
-Un processo, un thread: niente accessi concorrenti alle tabelle, niente lock. Il ciclo intero è descritto in [lezione 4](04-avvio-e-frame.md#il-ciclo-degli-eventi).
+Un processo, un thread: niente accessi concorrenti alle tabelle, niente lock. Il ciclo intero è descritto in [capitolo 05](05-avvio-e-frame.md#Il%20ciclo%20degli%20eventi).
 
 ---
 
-## Tabella riassuntiva: header → cosa fornisce → dove lo usa crouter
+## Tabella riassuntiva — header → cosa fornisce → dove lo usa crouter
 
 | header | cosa fornisce | dove lo usa crouter |
 |--------|---------------|---------------------|

@@ -1,6 +1,6 @@
-# Lezione 4 — Dalla configurazione al frame in ingresso
+# Capitolo 05 — Dalla configurazione al frame in ingresso
 
-[← Indice](README.md) · Prerequisiti: [lezione 2](02-ethernet-ipv4.md), [lezione 3](03-c-per-reti.md) · Tempo: ~90 min
+[← Indice](README.md) · Prerequisiti: [capitolo 00](00-fondamenti-reti.md), [capitolo 02](02-c-per-reti.md) · Tempo: ~90 min
 
 Seguiamo crouter dal momento in cui premi Invio fino al momento in cui un frame appena arrivato viene smistato. Alla fine dovresti saper rispondere a tre domande: **chi chiama chi**, **quale stato tiene in memoria il programma** e **come si riconosce ogni passo nel log**.
 
@@ -14,7 +14,7 @@ Nella demo, dentro WSL come root e nella cartella del progetto:
 ip netns exec r1 ./build/crouter -c conf/r1.conf -v
 ```
 
-- `ip netns exec r1` esegue il programma **dentro** il namespace `r1`, quindi crouter vede solo le interfacce di R1 (`eth1`, `eth2`, `eth3`) — [lezione 1](01-ambiente.md#network-namespace-e-veth);
+- `ip netns exec r1` esegue il programma **dentro** il namespace `r1`, quindi crouter vede solo le interfacce di R1 (`eth1`, `eth2`, `eth3`) — [capitolo 04](04-laboratorio.md#Network%20namespace%20e%20veth);
 - `-c conf/r1.conf` indica il file di configurazione (obbligatorio);
 - `-v` attiva i messaggi di livello DEBUG (facoltativo, ma utilissimo per studiare).
 
@@ -74,7 +74,7 @@ Il formato è inventato per il progetto ed è volutamente semplice: una direttiv
 
 > **Concetto chiave.** Questi IP **non** sono assegnati al kernel di R1. Esistono solo nella memoria di crouter. Per questo è crouter a dover rispondere ad ARP e ping per `10.0.1.1`: se non lo facesse, nessuno lo farebbe.
 
-### `config_load()`
+### config_load()
 
 Firma ([`config.c`](../src/config.c#L43)):
 
@@ -109,7 +109,7 @@ if (strcmp(tok, "interface") == 0) {
 }
 ```
 
-`parse_cidr` ([`config.c`](../src/config.c#L20)) trasforma `"10.0.1.1/24"` in due valori: l'indirizzo in *network byte order* (tramite `inet_pton`, [lezione 3](03-c-per-reti.md#htons-ntohs-htonl-ntohl)) e la lunghezza `24`. `prefix_to_mask(24)` ([`common.h`](../src/common.h#L146)) produce la maschera `255.255.255.0`.
+`parse_cidr` ([`config.c`](../src/config.c#L20)) trasforma `"10.0.1.1/24"` in due valori: l'indirizzo in *network byte order* (tramite `inet_pton`, [capitolo 02](02-c-per-reti.md#htons,%20ntohs,%20htonl,%20ntohl)) e la lunghezza `24`. `prefix_to_mask(24)` ([`common.h`](../src/common.h#L146)) produce la maschera `255.255.255.0`.
 
 Un dettaglio da saper spiegare: il `\r` fra i separatori. Se il file viene salvato su Windows, ogni riga finisce con `\r\n`; includere `\r` fra i separatori evita che `"rip\r"` non venga riconosciuto come `"rip"`.
 
@@ -134,9 +134,9 @@ Attenzione a due numerazioni diverse:
 
 ---
 
-## `netio_open`: apertura di un'interfaccia
+## netio_open — apertura di un'interfaccia
 
-Per ogni interfaccia, `main()` chiama `netio_open(&rt.ifaces[i])` ([`netio.c`](../src/netio.c#L16)). La funzione fa cinque cose, ognuna con una chiamata di sistema spiegata nella [lezione 3](03-c-per-reti.md#socket-af_packet-e-sock_raw):
+Per ogni interfaccia, `main()` chiama `netio_open(&rt.ifaces[i])` ([`netio.c`](../src/netio.c#L16)). La funzione fa cinque cose, ognuna con una chiamata di sistema spiegata nella [capitolo 02](02-c-per-reti.md#Socket%20AF_PACKET%20e%20SOCK_RAW):
 
 1. **Crea il socket**: `socket(AF_PACKET, SOCK_RAW, htons(ETH_P_ALL))`. Ottiene un canale che consegna frame Ethernet completi, di qualunque EtherType.
 2. **Chiede al kernel l'indice dell'interfaccia** (`ioctl(fd, SIOCGIFINDEX, &ifr)`), dato il nome `"eth1"`.
@@ -176,7 +176,7 @@ Il commento nel codice dice «a distanza 0», ma la metrica passata è **1**. Le
 
 Per le rotte statiche si cerca su quale interfaccia sta il gateway: deve appartenere a una rete connessa, altrimenti crouter non saprebbe come raggiungerlo. In quel caso termina con `rotta statica …: next-hop … non su una rete connessa`.
 
-Infine `ripd_init(&rt)` ([`ripd.c`](../src/ripd.c#L201)) controlla se almeno un'interfaccia ha `rip`. Se sì, spedisce una **Request** RIP su ognuna (le righe `RIP: request iniziale su eth…`) e programma il primo annuncio periodico fra 3 e 5 secondi. I dettagli sono nella [lezione 6](06-rip.md).
+Infine `ripd_init(&rt)` ([`ripd.c`](../src/ripd.c#L201)) controlla se almeno un'interfaccia ha `rip`. Se sì, spedisce una **Request** RIP su ognuna (le righe `RIP: request iniziale su eth…`) e programma il primo annuncio periodico fra 3 e 5 secondi. I dettagli sono nella [capitolo 07](07-rip-e-frr.md).
 
 ---
 
@@ -188,7 +188,7 @@ signal(SIGTERM, on_signal);   /* kill "gentile"                          */
 signal(SIGUSR1, on_signal);   /* dump della RIB su richiesta             */
 ```
 
-Un **segnale** è una notifica asincrona che il kernel consegna a un processo: Ctrl‑C invia `SIGINT`, `kill <pid>` invia `SIGTERM`, `kill -USR1 <pid>` invia `SIGUSR1`. Il gestore [`on_signal`](../src/main.c#L42) non fa nulla di pesante: imposta un flag (`g_stop` o `g_dump`). È l'event loop, al giro successivo, a leggere il flag e a fare il lavoro vero (uscire, oppure stampare la RIB). Questo perché dentro un gestore di segnale si possono chiamare in sicurezza pochissime funzioni (per esempio non `printf`). I flag sono di tipo `volatile sig_atomic_t` (vedi [lezione 3](03-c-per-reti.md)).
+Un **segnale** è una notifica asincrona che il kernel consegna a un processo: Ctrl‑C invia `SIGINT`, `kill <pid>` invia `SIGTERM`, `kill -USR1 <pid>` invia `SIGUSR1`. Il gestore [`on_signal`](../src/main.c#L42) non fa nulla di pesante: imposta un flag (`g_stop` o `g_dump`). È l'event loop, al giro successivo, a leggere il flag e a fare il lavoro vero (uscire, oppure stampare la RIB). Questo perché dentro un gestore di segnale si possono chiamare in sicurezza pochissime funzioni (per esempio non `printf`). I flag sono di tipo `volatile sig_atomic_t` (vedi [capitolo 02](02-c-per-reti.md)).
 
 **Nella demo:** `kill -USR1 $(pgrep -x crouter)` (o `pkill -USR1 -x crouter`) fa comparire la tabella `RIB (tabella di routing)` nel terminale di crouter.
 
@@ -241,7 +241,7 @@ A parole:
 
 ---
 
-## `netio_recv`: che cosa scarta prima ancora di guardare
+## netio_recv — che cosa scarta prima ancora di guardare
 
 [`netio_recv`](../src/netio.c#L93) legge un frame con `recvfrom(..., MSG_DONTWAIT, ...)`, cioè **senza bloccarsi**: se non c'è nulla torna subito e la funzione restituisce 0. Prima di consegnare il frame, ne scarta due tipi, usando il campo `sll_pkttype` che il kernel compila:
 
@@ -254,7 +254,7 @@ Passano invece `PACKET_HOST` (unicast al nostro MAC), `PACKET_BROADCAST` (ARP wh
 
 ---
 
-## `handle_frame`: lo smistamento
+## handle_frame — lo smistamento
 
 [`handle_frame`](../src/main.c#L55) è il «centralino». Riceve il router, l'indice dell'interfaccia di arrivo, il buffer e la sua lunghezza. Non restituisce nulla: ogni ramo termina chiamando il modulo competente oppure scartando il frame.
 
@@ -262,19 +262,19 @@ Passano invece `PACKET_HOST` (unicast al nostro MAC), `PACKET_BROADCAST` (ARP wh
 handle_frame(rt, ifidx, frame, len)
  │
  ├─ len < 14 ─────────────────────────────────────────────► scarto
- ├─ EtherType 0x0806 (ARP) ───────────────────────────────► arp_input()          (lez. 5)
+ ├─ EtherType 0x0806 (ARP) ───────────────────────────────► arp_input()          (cap. 06)
  ├─ EtherType ≠ 0x0800 ───────────────────────────────────► scarto
- ├─ !ipv4_valid() ────────────────────────────────────────► scarto silenzioso    (lez. 5)
+ ├─ !ipv4_valid() ────────────────────────────────────────► scarto silenzioso    (cap. 06)
  │
  ├─ to_us || rip_mcast || bcast ?
  │    ├─ frammento non iniziale ─────────────────────────► scarto
- │    ├─ UDP, porta 520 ─────────────────────────────────► ripd_input()          (lez. 6)
+ │    ├─ UDP, porta 520 ─────────────────────────────────► ripd_input()          (cap. 07)
  │    ├─ UDP, altra porta, unicast a noi ────────────────► ICMP Port Unreachable
  │    ├─ ICMP a noi ─────────────────────────────────────► icmp_input()          (Echo Reply)
  │    └─ altro ──────────────────────────────────────────► scarto
  │
  ├─ multicast (non RIP) ──────────────────────────────────► scarto
- └─ tutto il resto ───────────────────────────────────────► forward_ip()          (lez. 5)
+ └─ tutto il resto ───────────────────────────────────────► forward_ip()          (cap. 06)
 ```
 
 Le tre condizioni di «consegna locale»:
