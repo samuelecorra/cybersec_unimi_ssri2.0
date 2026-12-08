@@ -2,7 +2,7 @@
 
 [← Indice](README.md) · Prerequisiti: [capitolo 01](01-protocolli-e-sistema.md), in particolare la [sezione 14](01-protocolli-e-sistema.md#%2A%2A14.%20Il%20sistema%20operativo%20sotto%20il%20router%2A%2A) (processo, kernel, chiamate di sistema, socket) · Tempo: 2–3 ore per la demo e i concetti Linux, più il collaudo facoltativo di IMUNES · Capitolo successivo: [05 — Dall'avvio al frame in ingresso](05-avvio-e-frame.md)
 
-> 💡 **Come usare questo capitolo.** Il laboratorio è nato su Windows con WSL2. Ho riprodotto lo stesso ambiente di prova anche sul MacBook Air che porto con me a Milano. La demo principale usa Linux, namespace di rete, coppie `veth` e FRRouting su entrambi i computer. Se il Mac è già pronto vai direttamente all'[avvio della VM Lima](#%2A%2A15.3.%20Avvio%20della%20VM%20gi%C3%A0%20preparata%2A%2A). La [sezione 15](#%2A%2A15.%20Il%20laboratorio%20su%20MacBook%20Air%20con%20Apple%20Silicon%2A%2A) spiega anche la ricostruzione dell'ambiente e la prova in IMUNES.
+> 💡 **Come usare questo capitolo.** Il laboratorio è nato su Windows con WSL2. Ho riprodotto lo stesso ambiente di prova anche sul MacBook Air che porto con me a Milano. La demo principale usa Linux, namespace di rete, coppie `veth` e FRRouting su entrambi i computer. Se il Mac è già pronto vai direttamente all'[avvio della VM Lima](#%2A%2A15.3.%20Avvio%20della%20VM%20gi%C3%A0%20preparata%2A%2A). La [sezione 15](#%2A%2A15.%20Il%20laboratorio%20su%20MacBook%20Air%20con%20Apple%20Silicon%2A%2A) spiega anche la ricostruzione dell'ambiente e la prova in IMUNES. Per l’apertura da GUI su Windows e Mac vedi la [procedura grafica](#%2A%2A15.8.%20Interfaccia%20grafica%20IMUNES%20sui%20due%20portatili%2A%2A).
 >
 > - **Prima seduta (1,5 ore):** sezioni 1–5. Host e guest, WSL2 e VirtualBox, dove vive il progetto, PowerShell e bash, percorsi.
 > - **Seconda seduta (1,5 ore):** sezioni 6–10. Compilare, processi e privilegi, namespace e `veth`, FRR, la demo su WSL passo per passo.
@@ -440,7 +440,7 @@ Lo script attende l'apprendimento della rotta e del percorso di ritorno, prova i
 
 ### **11. IMUNES nella VM del laboratorio**
 
-Apri la VM Ubuntu in VirtualBox. Nel guest apri un terminale Bash nella copia del progetto riservata alla prova. IMUNES presenta nodi e link su una tela. Apri `imunes/topo.imn`, avvia l'esperimento con **Execute** e dalla radice esegui `bash imunes/deploy_crouter.sh` secondo i prerequisiti della [procedura IMUNES](../imunes/README.md). Poi apri il terminale del nodo R1 e lancia `/crouter -c /r1.conf -v` una sola volta. Il terminale di pc1 è il punto da cui provare il ping. **Terminate** chiude l'esperimento.
+Apri la VM Ubuntu in VirtualBox. Nel guest apri un terminale Bash nella copia del progetto riservata alla prova. IMUNES presenta nodi e link su una tela. Apri `imunes/topo-v2.imn`, avvia l'esperimento con **Execute** e dalla radice esegui `bash imunes/deploy_crouter.sh` secondo i prerequisiti della [procedura IMUNES](../imunes/README.md). Poi apri il terminale del nodo R1 e lancia `/crouter -c /r1.conf -v` una sola volta. Il terminale di pc1 è il punto da cui provare il ping. **Terminate** chiude l'esperimento.
 
 ### **12. Il collaudo del 7 dicembre, che cosa cambia rispetto a WSL**
 
@@ -479,7 +479,7 @@ macOS ospita l'editor, Obsidian e il Terminale. Lima usa il driver `vz`, basato 
 | Trovare i sorgenti della demo | Il clone Windows visto sotto `/mnt/c` | Una copia del progetto in `~/crouter` sul disco Ubuntu |
 | Compilare e provare | Ubuntu 22.04 su WSL2, gcc 11.4, FRR 8.1 | Ubuntu 24.04 minimale ARM64, gcc 13.3, FRR 8.4.4 |
 | Creare i sei nodi della demo | `test/topo.sh` usa namespace e `veth` in Linux | Lo stesso script usa namespace e `veth` nel guest Linux |
-| Eseguire IMUNES | VM VirtualBox del laboratorio, anche con GUI | Nella VM Lima, verificato da terminale, con Docker e Open vSwitch nel guest |
+| Eseguire IMUNES | VM VirtualBox del laboratorio, anche con GUI | Nella VM Lima, da terminale o con la GUI via noVNC. Docker e Open vSwitch girano nel guest |
 
 Durante la preparazione ho fatto anche una prima prova in un container Ubuntu ARM64 su Docker Desktop per verificare rapidamente la compatibilità. L'ambiente da usare per la presentazione è la **VM dedicata Lima**. Ha un disco e un kernel propri. I nodi Docker di IMUNES condividono quel kernel Linux e sono contenuti nella VM. Docker Desktop su macOS può restare chiuso per entrambe le prove nella VM.
 
@@ -643,7 +643,7 @@ Durante un'interruzione manuale, prima di rifare la prova usa `sudo bash test/to
 
 #### **15.6. IMUNES ARM64 nel guest Lima**
 
-Sul Mac ho collaudato IMUNES 3.0.0b (revisione `23e62a1bd`) **in modalità batch da terminale**, con Open vSwitch 3.3.9 e FRR 10.7.1 dentro i nodi. Su Windows la VM VirtualBox del laboratorio permette anche di mostrare la topologia con la GUI. La configurazione macOS qui documentata prevede la CLI.
+Sul Mac ho collaudato IMUNES 3.0.0b (revisione `23e62a1bd`) **in modalità batch da terminale**, con Open vSwitch 3.3.9 e FRR 10.7.1 dentro i nodi. Su Windows la VM VirtualBox del laboratorio permette anche di mostrare la topologia con la GUI. Questa sezione descrive la CLI. Per aprire il layout condiviso e usare le console da GUI segui la [sezione 15.8](#%2A%2A15.8.%20Interfaccia%20grafica%20IMUNES%20sui%20due%20portatili%2A%2A).
 
 Per predisporre IMUNES su una **nuova VM dedicata** Ubuntu ARM64, installa nel guest i pacchetti aggiuntivi e controlla che il kernel abbia i moduli richiesti. Se manca un modulo, controlla i pacchetti del kernel della distribuzione. Su Ubuntu la disponibilità dei moduli aggiuntivi dipende dal kernel installato.
 
@@ -722,3 +722,13 @@ Prima di aggiornare un clone, esegui `git fetch origin`, poi `git status --short
 
 > [!success] Soluzione
 > In entrambi i casi `gcc` e crouter lavorano in Linux. Il sistema host avvia il guest e fornisce la CPU virtuale. Il guest offre le API usate dal programma. Il binario viene ricompilato per la sua architettura. La dimostrazione della correttezza riguarda inoltro, annunci e scelta delle rotte. Le misure di tempo descrivono l'esecuzione di un ambiente specifico.
+
+#### **15.8. Interfaccia grafica IMUNES sui due portatili**
+
+Il file da aprire su entrambi i dispositivi è [`imunes/topo-v2.imn`](../imunes/topo-v2.imn). La v2 conserva la rete originale in un canvas 1732 × 757. In R1 gli indirizzi IPv4 sono quelli di crouter in [`imunes/r1.conf`](../imunes/r1.conf), quindi il diagramma mostra le interfacce del nodo senza assegnare quegli IP al kernel.
+
+Su **Windows**, apri IMUNES dalla VM VirtualBox e carica il file dal filesystem Linux della VM. Sul **Mac**, lancia `bash imunes/mac-gui.sh start topo-v2.imn` dal checkout macOS e apri il link locale nel browser. Il desktop grafico gira nel guest Lima e arriva al Mac attraverso il tunnel SSH, senza richiedere XQuartz per questa configurazione. Il [README IMUNES](../imunes/README.md) contiene i prerequisiti e i comandi completi.
+
+Nelle due GUI usa **Experiment → Execute** e aspetta che siano pronti tutti e sei i nodi. Apri una console con clic destro sul nodo → **Shell window → bash**. Da un terminale del guest fai il deploy, controlla i gateway dei PC e avvia crouter dentro R1 una volta sola. Durante il guasto abbassa entrambe le estremità R2–R3. Dopo ciascun cambio aspetta che convergano sia la RIB di R1 sia la rotta di ritorno di R3. In chiusura usa **Experiment → Terminate**.
+
+Il collaudo Mac in GUI ha aperto il layout v2, mostrato i nodi al 100% e aperto la console di pc1. Nell’esperimento con la v2 sono stati verificati il percorso iniziale via R2, il passaggio via R4, il ritorno via R2 e lo smontaggio. Il percorso a namespace resta disponibile con `test/demo.sh`: WSL2 su Windows e Ubuntu in Lima sul Mac.
