@@ -49,8 +49,11 @@ GUEST
             ssh "${ssh_options[@]}" -M -fNT -o ExitOnForwardFailure=yes \
                 -L 127.0.0.1:16084:127.0.0.1:6084 lima-crouter
         fi
-        curl --retry 8 --retry-all-errors --retry-delay 1 --max-time 3 -fsS -o /dev/null \
-            http://127.0.0.1:16084/vnc.html
+        if ! curl --retry 8 --retry-all-errors --retry-delay 1 --max-time 3 -fs -o /dev/null \
+            http://127.0.0.1:16084/vnc.html; then
+            echo "noVNC non risponde sulla porta locale 16084." >&2
+            exit 1
+        fi
         printf '%s\n' 'Apri nel browser del Mac: http://127.0.0.1:16084/vnc.html?autoconnect=1&resize=scale'
         ;;
     stop)
