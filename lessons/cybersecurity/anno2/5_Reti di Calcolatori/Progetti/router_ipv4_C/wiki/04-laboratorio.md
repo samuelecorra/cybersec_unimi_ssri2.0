@@ -1,15 +1,16 @@
-# **Capitolo 04 — Da Windows al laboratorio Linux, WSL2 e IMUNES**
+# **Capitolo 04 — Il laboratorio crouter su Windows e Mac**
 
-[← Indice](README.md) · Prerequisiti: [capitolo 01](01-protocolli-e-sistema.md), in particolare la [sezione 14](01-protocolli-e-sistema.md#%2A%2A14.%20Il%20sistema%20operativo%20sotto%20il%20router%2A%2A) (processo, kernel, chiamate di sistema, socket) · Tempo: 2–3 ore in due sedute, più un'ora facoltativa per IMUNES · Capitolo successivo: [05 — Dall'avvio al frame in ingresso](05-avvio-e-frame.md)
+[← Indice](README.md) · Prerequisiti: [capitolo 01](01-protocolli-e-sistema.md), in particolare la [sezione 14](01-protocolli-e-sistema.md#%2A%2A14.%20Il%20sistema%20operativo%20sotto%20il%20router%2A%2A) (processo, kernel, chiamate di sistema, socket) · Tempo: 2–3 ore per la demo e i concetti Linux, più il collaudo facoltativo di IMUNES · Capitolo successivo: [05 — Dall'avvio al frame in ingresso](05-avvio-e-frame.md)
 
-> 💡 **Come usare questo capitolo.** Il punto di partenza è un portatile **Windows**. crouter, invece, è un programma che usa interfacce e chiamate di sistema che esistono **solo in Linux**. Questo capitolo racconta come abbiamo costruito, senza cambiare computer, un ambiente in cui **sviluppare, compilare e mostrare** il router, e ti insegna a muoverti da solo in quell'ambiente: quale terminale aprire, su quale macchina, in quale cartella, con quali privilegi, e che cosa deve succedere dopo ogni comando.
+> 💡 **Come usare questo capitolo.** Il laboratorio è nato su Windows con WSL2. Ho riprodotto lo stesso ambiente di prova anche sul MacBook Air che porto con me a Milano. La demo principale usa Linux, namespace di rete, coppie `veth` e FRRouting su entrambi i computer. Se il Mac è già pronto vai direttamente all'[avvio della VM Lima](#%2A%2A15.3.%20Avvio%20della%20VM%20gi%C3%A0%20preparata%2A%2A). La [sezione 15](#%2A%2A15.%20Il%20laboratorio%20su%20MacBook%20Air%20con%20Apple%20Silicon%2A%2A) spiega anche la ricostruzione dell'ambiente e la prova in IMUNES.
 >
 > - **Prima seduta (1,5 ore):** sezioni 1–5. Host e guest, WSL2 e VirtualBox, dove vive il progetto, PowerShell e bash, percorsi.
 > - **Seconda seduta (1,5 ore):** sezioni 6–10. Compilare, processi e privilegi, namespace e `veth`, FRR, la demo su WSL passo per passo.
-> - **Ramo facoltativo (1 ora):** sezioni 11–12. IMUNES nella VM VirtualBox del laboratorio e il collaudo del 7 dicembre 2026, con le differenze osservate rispetto a WSL.
+> - **Ramo IMUNES su Windows:** sezioni 11–12. La VM VirtualBox del laboratorio e il collaudo del 7 dicembre 2026.
+> - **Percorso Mac:** sezione 15. Lima su Apple Silicon, demo da terminale, IMUNES ARM64 e confronto con Windows.
 > - **Prima lettura veloce (30 minuti):** [2.3](#%2A%2A2.3.%20WSL2,%20una%20macchina%20virtuale%20leggera%20dentro%20Windows%2A%2A), [3.3](#%2A%2A3.3.%20Il%20clone%20canonico%20e%20il%20workspace%2A%2A), [5.1](#%2A%2A5.1.%20Due%20nomi%20per%20la%20stessa%20cartella%2A%2A), [8](#%2A%2A8.%20Network%20namespace%20e%20veth%20in%20pratica%2A%2A), [10](#%2A%2A10.%20La%20demo%20su%20WSL%20passo%20per%20passo%2A%2A) e la [scheda dei comandi](#%2A%2A13.%20Scheda%20dei%20comandi%2A%2A).
 >
-> Ogni comando è accompagnato da cinque informazioni: **shell** (PowerShell o bash), **macchina** (Windows, WSL, VM, nodo IMUNES), **cartella**, **prerequisiti** ed **effetto**. Gli output sono **reali** dove è scritto *reale* (catture e prove del 7/12/2026, con il link al file quando esiste) e **illustrativi** dove è scritto *esempio*.
+> Prima di copiare un comando controlla **shell**, **macchina** e **cartella**. PowerShell e Terminale macOS aprono i rispettivi guest. Nelle shell Linux si usano `make`, `ip` e gli script del laboratorio. I collaudi risalgono al 7 dicembre su Windows e all'8 dicembre su Mac. Gli esempi sono indicati come tali.
 
 ### **Indice del capitolo**
 
@@ -27,6 +28,7 @@
 12. [Il collaudo del 7 dicembre, che cosa cambia rispetto a WSL](#%2A%2A12.%20Il%20collaudo%20del%207%20dicembre,%20che%20cosa%20cambia%20rispetto%20a%20WSL%2A%2A)
 13. [Scheda dei comandi](#%2A%2A13.%20Scheda%20dei%20comandi%2A%2A)
 14. [Riepilogo, domande e soluzioni](#%2A%2A14.%20Riepilogo,%20domande%20e%20soluzioni%2A%2A)
+15. [Il laboratorio su MacBook Air con Apple Silicon](#%2A%2A15.%20Il%20laboratorio%20su%20MacBook%20Air%20con%20Apple%20Silicon%2A%2A)
 
 ---
 
@@ -75,7 +77,7 @@ $ ls -l /usr/include/linux/if_packet.h
 
 #### **1.3. Tre esigenze, due ambienti**
 
-La soluzione adottata usa **due ambienti Linux**, ciascuno con un compito preciso.
+Su Windows la soluzione iniziale usa WSL2 per la demo e VirtualBox per IMUNES. Sul Mac le due prove sono disponibili nello stesso guest Lima, descritto nella [sezione 15](#%2A%2A15.%20Il%20laboratorio%20su%20MacBook%20Air%20con%20Apple%20Silicon%2A%2A).
 
 | Esigenza | Ambiente | Perché |
 |---|---|---|
@@ -201,7 +203,7 @@ Il progetto usa entrambi i livelli, uno dentro l'altro: dentro la VM di WSL2 i n
 
 #### **3.1. WSL2 per sviluppare, compilare e provare**
 
-WSL2 è l'**ambiente principale**. Lì si fa tutto il lavoro che serve per l'orale:
+WSL2 è l'**ambiente della demo principale su Windows**. Lì si fa tutto il lavoro che serve per l'orale:
 
 - si compila crouter con `make` (sezione 6);
 - si costruisce la topologia con sei **network namespace** collegati da cavi virtuali `veth` (sezione 8);
@@ -223,13 +225,13 @@ Nella VM l'ambiente è diverso da WSL: Ubuntu 26.04, IMUNES alla revisione git `
 
 #### **3.3. Il clone canonico e il workspace**
 
-Tutto il materiale vive in **un solo posto**, il **clone canonico** del repository Git:
+Su Windows il materiale e la copia usata da WSL vivono nel **clone di lavoro** del repository Git. Sul Mac c’è un clone locale separato. GitHub è il riferimento condiviso. Il percorso del clone Windows documentato è:
 
 ```text
 C:\Users\nabis\Developer\cybersec_unimi_ssri2.0
 ```
 
-Un **clone** è la copia locale completa di un repository Git, con la storia delle modifiche. «Canonico» significa che è **la** copia di riferimento: le modifiche si fanno lì, si salvano con un commit su un branch e arrivano su GitHub con una pull request. Dentro il clone il progetto sta in:
+Un **clone** è una copia locale di un repository Git. Può includere tutta la storia o solo la parte scaricata. Le modifiche si salvano con un commit su un branch e arrivano su GitHub con una pull request. Dentro il clone Windows il progetto sta in:
 
 ```text
 C:\Users\nabis\Developer\cybersec_unimi_ssri2.0\lessons\cybersecurity\anno2\5_Reti di Calcolatori\Progetti\router_ipv4_C
@@ -245,7 +247,7 @@ Da qui in poi lo chiamiamo **cartella del progetto**. Tre fatti da ricordare:
 
 #### **3.4. Quando si lavora su una copia**
 
-La regola è: **una sola copia di riferimento, il clone**. Ci sono però due situazioni in cui una copia ha senso, e conviene sapere quando e perché.
+Per il lavoro quotidiano basta un clone di lavoro per computer. Una VM con disco separato può richiedere una copia di esecuzione del progetto. Su Windows i due casi sono questi.
 
 **In WSL, nel filesystem Linux.** Si potrebbe copiare il progetto in `~/router_ipv4_C`, cioè sul disco virtuale di Ubuntu invece che in `/mnt/c`. Per crouter **non serve**: tutte le prove documentate, comprese le catture della relazione, sono state eseguite direttamente dalla cartella del progetto in `/mnt/c`, e `demo.sh` scrive le sue evidenze dentro il clone (`relazione/cattura/ultima/`). Una copia nel filesystem Linux ha senso solo come «brutta copia» per un esperimento che non vuoi far arrivare al clone, ed è da buttare dopo.
 
@@ -399,7 +401,7 @@ Il clone vive sotto `Developer` nel filesystem Windows. Da Windows il percorso i
 
 ### **6. Compilare con gcc e make**
 
-Dalla radice del progetto, in Bash WSL, esegui `make`. Il [Makefile](../Makefile) descrive quali file compilare, quali oggetti collegare e dove scrivere il binario. Il risultato atteso è `build/crouter`. Correggere una configurazione RIP modifica il comportamento della demo anche quando il binario non viene ricompilato, perché i file di configurazione sono letti quando i processi partono.
+Dalla radice del progetto, in Bash WSL o nella VM Ubuntu del Mac, esegui `make`. Il [Makefile](../Makefile) descrive quali file compilare, quali oggetti collegare e dove scrivere il binario. Il risultato atteso è `build/crouter`. Correggere una configurazione RIP modifica il comportamento della demo anche quando il binario non viene ricompilato, perché i file di configurazione sono letti quando i processi partono.
 
 ### **7. Processi e privilegi in pratica**
 
@@ -415,7 +417,26 @@ La suite FRR fa girare RIP sui router vicini. crouter gestisce R1. Se ti interes
 
 ### **10. La demo su WSL passo per passo**
 
-Dalla radice del progetto in Bash WSL con i privilegi richiesti, avvia `bash test/demo.sh`. Prima parte il laboratorio, poi lo script attende le rotte e verifica il traffico. Confronta le configurazioni e gli output con il [capitolo 08](08-demo-e-guasto.md). Se vuoi ispezionare i nodi dopo lo script, leggi prima la gestione di `--keep` nello script. Per chiudere una topologia lasciata attiva, usa `bash test/topo.sh down` dalla stessa radice.
+In **PowerShell**, verifica che la distribuzione usi WSL **versione 2**. Poi entra nella distribuzione direttamente dalla cartella del progetto. Adatta il nome `Ubuntu-22.04` se `wsl -l -v` mostra un nome diverso. [Comandi WSL di Microsoft](https://learn.microsoft.com/en-us/windows/wsl/basic-commands).
+
+```powershell
+wsl -l -v
+$project = Join-Path $env:USERPROFILE 'Developer\cybersec_unimi_ssri2.0\lessons\cybersecurity\anno2\5_Reti di Calcolatori\Progetti\router_ipv4_C'
+wsl -d Ubuntu-22.04 --cd "$project"
+```
+
+Ora sei in **Bash WSL**. Verifica che il percorso inizi con `/mnt/c/` e che ci sia il Makefile. Se la distribuzione è nuova, installa le dipendenze Linux elencate nella sezione 15.4 per la demo. FRR, nome del pacchetto incluso, viene dalla distribuzione guest.
+
+```bash
+uname -sr
+pwd
+test -f Makefile && test -f test/demo.sh
+make
+sudo bash test/demo.sh
+cat relazione/cattura/ultima/riepilogo.txt
+```
+
+Lo script attende l'apprendimento della rotta e del percorso di ritorno, prova il ping e il traceroute, mostra un annuncio RIPv2 ricevuto da FRR e fa cadere il link R2–R3. Nelle evidenze verifica il passaggio via R4 e il ritorno via R2. Alla fine la demo smonta la topologia. Per osservare i nodi dopo lo script, usa `sudo bash test/demo.sh --keep` e poi `sudo bash test/topo.sh down`. Il [capitolo 08](08-demo-e-guasto.md) spiega come interpretare il guasto e le catture.
 
 ### **11. IMUNES nella VM del laboratorio**
 
@@ -427,8 +448,277 @@ In IMUNES i segmenti passano attraverso Open vSwitch e le interfacce di R1 hanno
 
 ### **13. Scheda dei comandi**
 
-In **PowerShell** entra nella distribuzione con `wsl -d Ubuntu-22.04` se è quella installata. In **Bash WSL** naviga nella radice, compila con `make` e avvia la demo. In **Bash della VM** apri e distribuisci la topologia IMUNES. Nel **nodo R1** avvia il router. Nel **nodo pc1** genera il traffico di prova. Prima di ogni comando chiediti quale macchina e quale rete dovrebbe vedere quel processo.
+| Dove | Che cosa eseguire | Verifica rapida |
+|---|---|---|
+| PowerShell su Windows | `wsl -l -v` e il comando di ingresso della sezione 10 | distribuzione WSL 2 |
+| Terminale macOS | [comando di ingresso in Lima](#%2A%2A15.3.%20Avvio%20della%20VM%20gi%C3%A0%20preparata%2A%2A) | prompt del guest con `lima-crouter` |
+| Bash WSL o Bash Lima | `make` e `sudo bash test/demo.sh`, dalla cartella del progetto | `build/crouter` e `relazione/cattura/ultima/riepilogo.txt` |
+| Guest Linux con IMUNES | avvio della topologia, deploy e prova nei nodi | sei nodi, ping tra pc1 e pc2 |
+| Dopo una prova lasciata attiva | `sudo bash test/topo.sh down` per i namespace o `sudo imunes -b -e orale` per l'esperimento CLI `orale` | topologia smontata |
 
 ### **14. Riepilogo, domande e soluzioni**
 
 **Perché il terminale di pc1 ha una vista diversa da quello di R1?** Perché il processo gira nel contesto di rete del rispettivo nodo. **Perché un binario compilato in WSL non va automaticamente bene per ogni nodo IMUNES?** Perché i nodi usano un ambiente Linux distinto con le proprie librerie. Il deploy collaudato usa un binario statico. **Che cosa controlli prima dell'orale?** Posizione del clone, build, avvio della topologia, convergenza, una prova di traffico e la chiusura dell'esperimento.
+
+---
+
+### **15. Il laboratorio su MacBook Air con Apple Silicon**
+
+#### **15.1. Perché ho portato il laboratorio sul Mac**
+
+Mi sposto spesso per Milano con il MacBook Air nello zaino. Il portatile Windows rimane quasi sempre a casa. Dopo aver preparato e provato il progetto su Windows, mi è venuto naturale rendere disponibile lo stesso laboratorio sul computer che uso quando sono in giro. Così posso studiare in Obsidian, ricompilare crouter e ripetere sullo stesso portatile la prova che mostrerò alla discussione.
+
+Il porting riguarda **l'ambiente di esecuzione**. Ho compilato dal commit `f869ecf3` gli stessi file in [`src/`](../src/main.c), con lo stesso [Makefile](../Makefile), e ho eseguito lo stesso [script della demo](../test/demo.sh) con le stesse [configurazioni di laboratorio](../conf/r1.conf). Il binario prodotto nella VM del Mac è Linux ARM64. Il compilatore produce il binario per il guest su cui viene eseguito. Il comportamento da verificare è lo stesso sui due portatili anche quando cambiano architettura, versione del kernel, compilatore e tempi di convergenza di FRR.
+
+macOS ospita l'editor, Obsidian e il Terminale. Lima usa il driver `vz`, basato su Apple Virtualization.framework, per far girare Ubuntu minimale ARM64 sul processore Apple Silicon. Il kernel **del guest** offre `AF_PACKET`, le socket raw, i namespace di rete e le coppie `veth` richieste dalla prova. Il kernel di macOS continua a gestire le applicazioni e la rete dell'host. La compilazione e la topologia si svolgono nel guest. [Documentazione di Lima e del driver VZ](https://lima-vm.io/docs/config/vmtype/vz/).
+
+| Operazione | Windows | MacBook Air M4 |
+|---|---|---|
+| Aprire la wiki | Obsidian sul clone Windows | Obsidian sul vault Git di macOS |
+| Avviare il terminale Linux | PowerShell → WSL2 | Terminale macOS → Lima |
+| Trovare i sorgenti della demo | Il clone Windows visto sotto `/mnt/c` | Una copia del progetto in `~/crouter` sul disco Ubuntu |
+| Compilare e provare | Ubuntu 22.04 su WSL2, gcc 11.4, FRR 8.1 | Ubuntu 24.04 minimale ARM64, gcc 13.3, FRR 8.4.4 |
+| Creare i sei nodi della demo | `test/topo.sh` usa namespace e `veth` in Linux | Lo stesso script usa namespace e `veth` nel guest Linux |
+| Eseguire IMUNES | VM VirtualBox del laboratorio, anche con GUI | Nella VM Lima, verificato da terminale, con Docker e Open vSwitch nel guest |
+
+Durante la preparazione ho fatto anche una prima prova in un container Ubuntu ARM64 su Docker Desktop per verificare rapidamente la compatibilità. L'ambiente da usare per la presentazione è la **VM dedicata Lima**. Ha un disco e un kernel propri. I nodi Docker di IMUNES condividono quel kernel Linux e sono contenuti nella VM. Docker Desktop su macOS può restare chiuso per entrambe le prove nella VM.
+
+#### **15.2. Dove sono i file e come riconoscere il terminale**
+
+Nel **Terminale macOS** puoi aprire l'indice Markdown in VS Code. In Obsidian, nello stesso vault, segui `lessons → cybersecurity → anno2 → 5_Reti di Calcolatori → Progetti → router_ipv4_C → wiki → README`.
+
+```bash
+repo="$HOME/Developer/cybersec_unimi_ssri2.0"
+rel='lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C'
+open -a "Visual Studio Code" "$repo/$rel/wiki/README.md"
+```
+
+La copia verificata per il primo collaudo era il worktree `cybersec_unimi_ssri2.0-main` al commit `f869ecf3`. La wiki è stata poi resa disponibile anche nel vault originale. Se Obsidian mostra una versione vecchia, controlla il nome del vault e il percorso effettivo del file. Il clone e un worktree collegato condividono lo storico Git, ma ciascuno ha i propri file sul disco. Controlla il commit con `git -C "$repo" rev-parse --short HEAD` e le modifiche locali con `git -C "$repo" status --short`.
+
+Nel **guest Ubuntu**, `$HOME` è la home dell'utente Linux e `pwd` deve mostrare la cartella `~/crouter` dopo il `cd`. Se il prompt contiene `lima-crouter`, sei già nella VM. Il comando `open -a` e il percorso `~/Developer/…` appartengono al Mac. Per leggere l'indice dalla shell Linux puoi usare `less wiki/README.md` e uscire dal lettore con `q`. Un controllo rapido è `uname -s`: risponde `Darwin` su macOS e `Linux` nel guest.
+
+#### **15.3. Avvio della VM già preparata**
+
+Esegui questo blocco nel **Terminale macOS**, da qualsiasi cartella. La prima riga indica a Lima dove si trova lo stato della VM, la seconda avvia l'istanza se è spenta e poi apre la shell Linux.
+
+```bash
+export LIMA_HOME="$HOME/Developer/crouter-mac-vm/state"
+"$HOME/Developer/crouter-mac-vm/lima/bin/limactl" shell --start --workdir / crouter
+```
+
+I prossimi comandi si eseguono invece **nella VM**. `uname -sm` deve mostrare `Linux aarch64`. Il file di revisione identifica lo snapshot usato per la demo. La copia del collaudo è stata estratta con `git archive` dal commit indicato, con verifica SHA-256 dell'archivio trasferito. Per questo nella cartella del guest si legge il file di revisione e nel clone host si usa `git rev-parse`.
+
+```bash
+cd "$HOME/crouter"
+uname -sm
+cat "$HOME/crouter-revision"
+test -f Makefile && test -f test/demo.sh
+make
+```
+
+Se non hai cambiato i sorgenti, `make` può indicare che la build è già aggiornata. Per mostrare la compilazione di tutti i file C puoi usare `make -B`. La build è stata provata senza warning. La demo funziona con i pacchetti già installati e il traffico di prova resta nella topologia virtuale. Per chiudere la sessione usa `exit` nella VM. Per spegnere la VM usa il comando seguente nel **Terminale macOS**.
+
+```bash
+export LIMA_HOME="$HOME/Developer/crouter-mac-vm/state"
+"$HOME/Developer/crouter-mac-vm/lima/bin/limactl" stop crouter
+```
+
+#### **15.4. Ricostruzione dell'ambiente Mac da zero**
+
+Questa procedura serve su un altro Mac Apple Silicon o se si deve ricostruire il laboratorio. La VM già pronta si avvia con la procedura precedente.
+
+1. Installa Lima dalla [distribuzione ufficiale](https://lima-vm.io/docs/installation/). Nel collaudo è stata usata la versione 2.3.1, estratta in `~/Developer/crouter-mac-vm/lima`. Con un'installazione di sistema si può usare direttamente `limactl` se è nel `PATH`.
+2. Usa la [cloud image minimale Ubuntu 24.04 ARM64](https://cloud-images.ubuntu.com/minimal/releases/noble/release/). La versione scaricata per la prova era circa **200 MiB**. Per una nuova installazione scegli l'immagine ARM64 e il suo SHA-256 dallo stesso catalogo ufficiale. Verifica che il digest corrisponda al file che scarichi. Il digest della prova era `2918d259f1cf0139b452a6c77d780bda5bffd32368f9065931273947737910f7`.
+3. Crea una nuova istanza `crouter` sul driver `vz`. L'esempio riproduce le impostazioni collaudate. Nel campo `digest` sostituisci il segnaposto con il checksum dell'immagine scelta. Usa un percorso breve per `LIMA_HOME`, perché anche i socket di controllo usano quel percorso.
+
+```yaml
+vmType: vz
+arch: aarch64
+images:
+- location: "https://cloud-images.ubuntu.com/minimal/releases/noble/release/ubuntu-24.04-minimal-cloudimg-arm64.img"
+  arch: aarch64
+  digest: "sha256:<SHA-256 dell'immagine>"
+cpus: 2
+memory: "3GiB"
+disk: "12GiB"
+mounts: []
+containerd:
+  system: false
+  user: false
+ssh:
+  loadDotSSHPubKeys: false
+portForwards:
+- ignore: true
+  guestIP: "0.0.0.0"
+  proto: any
+  guestPortRange: [1, 65535]
+```
+
+Salva la configurazione come `crouter.yaml` e lancia questi comandi da **macOS**, nella cartella del file YAML. Se usi il binario portatile, sostituisci `limactl` con il percorso usato nella sezione precedente.
+
+```bash
+export LIMA_HOME="$HOME/Developer/crouter-mac-vm/state"
+limactl validate crouter.yaml
+limactl start --name=crouter --tty=false crouter.yaml
+limactl shell --workdir / crouter
+```
+
+La VM usa un disco sparso. I **12 GiB** sono la capacità virtuale assegnata al guest. Sul Mac il file del disco occupava **2,42 GiB** dopo il collaudo, con **3,31 GiB** complessivi contando Lima e la cache. Sono misure di quell'installazione. Database Docker, immagini e aggiornamenti possono far crescere i blocchi effettivamente allocati.
+
+Al primo avvio, lascia terminare l'inizializzazione della cloud image. Poi installa gli strumenti nel **guest Ubuntu**, con accesso a Internet. Per la sola demo bastano compilatore, FRR e strumenti Linux. Docker e Open vSwitch si installano a parte per IMUNES.
+
+```bash
+sudo apt-get update
+sudo apt-get install --no-install-recommends \
+  gcc libc6-dev make frr iproute2 iputils-ping traceroute \
+  tcpdump ethtool procps python3 curl ca-certificates
+sudo systemctl disable --now frr.service
+```
+
+`topo.sh` avvia istanze FRR distinte nei namespace di R2, R3 e R4. In una VM dedicata alla demo il servizio FRR generale del guest può restare spento. Se `apt` dice che il lock è occupato durante il primo avvio, attendi l'inizializzazione e riprova dopo che il processo ha finito.
+
+Per trasferire una copia verificabile, usa il blocco seguente nel **Terminale macOS**. Scegli un commit già presente nel clone host. Questo comando crea `~/crouter` nel guest soltanto se la cartella non esiste già. Per provare un'altra revisione su una VM in uso, estraila in una cartella separata e conserva la copia collaudata fino a quando la nuova gira.
+
+```bash
+export LIMA_HOME="$HOME/Developer/crouter-mac-vm/state"
+ctl="$HOME/Developer/crouter-mac-vm/lima/bin/limactl"
+repo="$HOME/Developer/cybersec_unimi_ssri2.0"
+rel='lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C'
+rev="$(git -C "$repo" rev-parse 'f869ecf3^{commit}')"
+staging="$(mktemp -d)"
+git -C "$repo" archive "$rev:$rel" > "$staging/crouter.tar"
+digest="$(shasum -a 256 "$staging/crouter.tar" | awk '{print $1}')"
+
+"$ctl" shell --workdir / crouter bash -ec '
+  archive="$(mktemp)"
+  trap '\''rm -f -- "$archive"'\'' EXIT
+  cat > "$archive"
+  printf "%s  %s\n" "$1" "$archive" | sha256sum -c
+  mkdir "$HOME/crouter"
+  tar -xf "$archive" -C "$HOME/crouter"
+  printf "%s\n" "$2" > "$HOME/crouter-revision"
+' bash "$digest" "$rev" < "$staging/crouter.tar"
+```
+
+`git archive` copia i file registrati in quel commit. I file modificati e non committati nel vault, il vecchio binario e i log di prove locali restano sul computer in cui sono stati prodotti. Questo rende esplicito esattamente il punto di partenza del laboratorio. I mount macOS sono disabilitati nella configurazione mostrata sopra.
+
+#### **15.5. Prova completa e lettura dei risultati**
+
+Esegui il blocco nella **VM Lima**, da qualsiasi cartella del guest. Per Windows lo stesso script si lancia dalla radice del progetto in **Bash WSL**. Il comando di avvio da PowerShell è nella sezione 10.
+
+```bash
+cd "$HOME/crouter"
+make
+sudo bash test/demo.sh
+cat relazione/cattura/ultima/riepilogo.txt
+```
+
+`sudo` serve alla demo per creare i namespace, configurare le interfacce e aprire i socket grezzi. `make` si può eseguire come utente normale. `test/demo.sh` prepara i sei nodi, avvia FRR e crouter, aspetta le rotte, prova il piano dati e ripete il traffico durante il guasto. La cartella standard `relazione/cattura/ultima/` viene riscritta a ogni prova. Conserva le catture a cui tieni cambiando destinazione con `sudo env OUT="$(mktemp -d)" bash test/demo.sh`, oppure copiandole prima di ripetere lo script.
+
+| Controllo | Collaudo su Mac in Lima, 8 dicembre 2026 |
+|---|---|
+| Ambiente | Linux aarch64, kernel 6.8.0-151, gcc 13.3.0, FRR 8.4.4 |
+| Prima del guasto | Convergenza iniziale via R2, ping 4/4 e traceroute completo con R1 al primo hop |
+| Frame a R1 | Echo Request visto su due interfacce, MAC riscritti, TTL da 64 a 63 |
+| Interoperabilità | Annuncio RIPv2 da R1 ricevuto su R2 e rotta per la LAN di pc1 visibile in FRR |
+| Link R2–R3 abbassato | Rotta via R4 dopo 5,2 s. Intervallo massimo tra due risposte al ping 5,4 s |
+| Link R2–R3 ripristinato | Rotta nuovamente via R2 dopo 5,0 s |
+| Verifiche aggiuntive | ICMP per TTL scaduto e rete irraggiungibile, HTTP 200, coda ARP e consegna dopo la risoluzione |
+| Fine | Namespace della demo rimossi e nessun processo crouter rimasto |
+
+I tempi descrivono una singola esecuzione e dipendono da quando arrivano gli aggiornamenti RIP. Il risultato da mostrare è la sequenza **R2 → R4 → R2**, con la rotta verso `10.0.4.0/24` che cambia next-hop. Le [evidenze Windows](../relazione/cattura/run1/riepilogo.txt) sono state raccolte il giorno precedente in WSL. Il [capitolo 08](08-demo-e-guasto.md) spiega come leggere log e catture della stessa demo Linux.
+
+Per una dimostrazione interattiva, avvia `sudo bash test/demo.sh --keep` nel guest dedicato. Dopo lo script puoi leggere la RIB, vedere il traffico o rilanciare lo scenario di guasto. Questi comandi usano la sola topologia di laboratorio.
+
+```bash
+sudo ip netns list
+sudo pkill -USR1 -x crouter
+sudo tail -25 /tmp/crouter.log
+sudo ip netns exec pc1 ping -c 4 10.0.4.100
+sudo bash test/scenari/guasto_link.sh
+sudo bash test/topo.sh down
+```
+
+Durante un'interruzione manuale, prima di rifare la prova usa `sudo bash test/topo.sh down` e verifica con `sudo ip netns list`. Esegui una prova per volta. In particolare, chiudi l'esperimento IMUNES prima di avviare la demo a namespace nella stessa VM.
+
+#### **15.6. IMUNES ARM64 nel guest Lima**
+
+Sul Mac ho collaudato IMUNES 3.0.0b (revisione `23e62a1bd`) **in modalità batch da terminale**, con Open vSwitch 3.3.9 e FRR 10.7.1 dentro i nodi. Su Windows la VM VirtualBox del laboratorio permette anche di mostrare la topologia con la GUI. La configurazione macOS qui documentata prevede la CLI.
+
+Per predisporre IMUNES su una **nuova VM dedicata** Ubuntu ARM64, installa nel guest i pacchetti aggiuntivi e controlla che il kernel abbia i moduli richiesti. Se manca un modulo, controlla i pacchetti del kernel della distribuzione. Su Ubuntu la disponibilità dei moduli aggiuntivi dipende dal kernel installato.
+
+```bash
+sudo apt-get install --no-install-recommends \
+  git docker.io openvswitch-switch tcl tcllib jq kmod
+sudo systemctl enable --now docker.service openvswitch-switch.service
+sudo modprobe openvswitch
+sudo modprobe sch_netem
+sudo ovs-vsctl show
+git clone https://github.com/imunes/imunes.git "$HOME/imunes-source"
+git -C "$HOME/imunes-source" switch --detach 23e62a1bd88c4c43e1f53a31d5e4aa2ebdeccd8d
+sudo make -C "$HOME/imunes-source" install
+```
+
+Il template dei nodi è un'immagine distinta dal guest Ubuntu. Nel collaudo il tag ufficiale `arm64` pubblicava l'immagine Linux ARM64 e il tag remoto `latest` pubblicava AMD64. IMUNES a quella revisione cerca il nome `imunes/template:latest`. Perciò nel motore Docker **della VM dedicata** ho scaricato la versione ARM64 verificata e le ho assegnato localmente anche il nome richiesto da IMUNES. [Requisiti IMUNES](https://github.com/imunes/imunes/blob/master/README.md) · [Tag ufficiali dei nodi](https://hub.docker.com/r/imunes/template/tags).
+
+```bash
+image='imunes/template@sha256:d688c644b7b2f21015b5492367762e5eaae71304417d27d254080fddf5b1038d'
+sudo docker pull --platform linux/arm64 "$image"
+sudo docker tag "$image" imunes/template:latest
+sudo docker image inspect imunes/template:latest --format '{{.Os}}/{{.Architecture}}'
+```
+
+Il risultato atteso è `linux/arm64`. La VM già preparata contiene il template e ha i servizi abilitati. Per ripetere la prova, entra nella copia del progetto nel **guest Ubuntu**. Gli esempi usano l'identificatore di esperimento `orale`. Avvia un solo esperimento alla volta, perché [`deploy_crouter.sh`](../imunes/deploy_crouter.sh) cerca i nodi tramite i suffissi `.n0`, `.n1`, `.n4` e `.n5`.
+
+```bash
+cd "$HOME/crouter"
+sudo imunes -b -e orale imunes/topo.imn
+sudo bash imunes/deploy_crouter.sh
+sudo docker exec -d orale.n1 sh -c 'exec /crouter -c /r1.conf -v >/tmp/crouter-orale.log 2>&1'
+sudo docker exec orale.n1 tail -20 /tmp/crouter-orale.log
+```
+
+Il deploy produce il binario statico nel guest ARM64, lo copia in R1, configura le rotte di default dei PC e applica l'offset RIP su R4. Avvia crouter una sola volta nel nodo `orale.n1`. Attendi la convergenza prima di lanciare il ping. `orale.n0` è pc1 e `10.0.4.100` è pc2.
+
+```bash
+sudo docker exec orale.n0 ping -c 4 10.0.4.100
+sudo docker exec orale.n0 traceroute -n -I 10.0.4.100
+```
+
+Per simulare il guasto in IMUNES abbassa **entrambi** i capi di R2–R3. Nei namespace della demo principale basta abbassare un estremo della coppia `veth`. Con Open vSwitch i due capi sono collegati attraverso lo switch e l'altro estremo può rimanere attivo. Aspetta che il percorso via R4 sia utilizzabile in entrambe le direzioni prima di rifare ping e traceroute.
+
+```bash
+sudo docker exec orale.n2 ip link set eth1 down
+sudo docker exec orale.n3 ip link set eth0 down
+sudo docker exec orale.n1 tail -20 /tmp/crouter-orale.log
+```
+
+Per ripristinare il link riattiva le due interfacce, aspetta il ritorno via R2 e rifai i test dal nodo pc1. Per vedere la RIB corrente, invia `SIGUSR1` al processo dentro R1 e leggi il log. Quando hai finito, smonta l'esperimento dal guest.
+
+```bash
+sudo docker exec orale.n2 ip link set eth1 up
+sudo docker exec orale.n3 ip link set eth0 up
+sudo docker exec orale.n1 pkill -USR1 -x crouter
+sleep 1
+sudo docker exec orale.n1 tail -25 /tmp/crouter-orale.log
+# Dopo la riconvergenza
+sudo docker exec orale.n0 traceroute -n -I 10.0.4.100
+sudo imunes -b -e orale
+```
+
+Sul Mac sono stati verificati sei nodi, sei link, il passaggio via R4 e il ritorno via R2. Il ping ha risposto 4/4 in ognuno dei tre stati **dopo** la rispettiva convergenza. Lo smontaggio ha rimosso i container dell'esperimento.
+
+#### **15.7. Tenere allineati i due portatili e preparare l'orale**
+
+GitHub è il riferimento condiviso. Ogni computer può tenere il proprio clone di lavoro e Obsidian può aprire quello locale. Le VM usano copie di esecuzione identificabili da un commit. Una modifica alla wiki si integra su GitHub e si recupera dall'altro computer. Una modifica ai sorgenti o alle configurazioni va trasferita e ricompilata anche nei guest in cui si vuole provarla. Il binario Linux e le misure di una singola esecuzione appartengono all'ambiente che li ha prodotti.
+
+Prima di aggiornare un clone, esegui `git fetch origin`, poi `git status --short --branch` e `git rev-list --left-right --count HEAD...origin/main`. Se sei sul `main` locale, la copia di lavoro è pulita e il ramo può avanzare senza divergenze, `git merge --ff-only origin/main` applica l'aggiornamento. Se ci sono modifiche locali o commit unici, preservali e riconcilia la storia prima di avanzare. Il worktree di appoggio serve a consultare o provare un commit separato. La sua utilità finisce quando il checkout di lavoro ha ricevuto l'aggiornamento e hai verificato che il worktree non contiene lavoro da conservare.
+
+> 📌 **Come lo racconto al docente.** «Ho preparato il progetto su Windows con WSL2. Siccome a Milano porto quasi sempre il MacBook, ho riprodotto il laboratorio anche lì con Ubuntu ARM64 in Lima. Compilo gli stessi sorgenti con lo stesso Makefile. Dentro il guest Linux creo sei namespace collegati da interfacce virtuali. Mostro la rotta iniziale via R2, il guasto del link e il passaggio via R4, poi ripristino il link. Ho provato la stessa topologia anche in IMUNES, con Docker e Open vSwitch dentro la VM.»
+
+**Prova generale.** Parti dalla VM spenta, apri prima la wiki su macOS, poi entra nel guest. Verifica `uname -sm`, posizione del progetto e revisione. Esegui la build e la demo. Mostra nella cattura il frame prima e dopo R1, poi le tre righe della RIB che provano R2, R4 e il ritorno via R2. Chiudi la topologia. Su Windows ripeti gli stessi passaggi in WSL2 e tieni la VM VirtualBox pronta se vuoi mostrare IMUNES con la GUI.
+
+**Domanda di controllo.** Perché riusciamo a compilare gli stessi sorgenti su Mac e Windows, pur compilando in ambienti diversi?
+
+> [!success] Soluzione
+> In entrambi i casi `gcc` e crouter lavorano in Linux. Il sistema host avvia il guest e fornisce la CPU virtuale. Il guest offre le API usate dal programma. Il binario viene ricompilato per la sua architettura. La dimostrazione della correttezza riguarda inoltro, annunci e scelta delle rotte. Le misure di tempo descrivono l'esecuzione di un ambiente specifico.

@@ -50,9 +50,9 @@ Se ti chiedono subito «perché non un modulo kernel o Quagga?», vai alla doman
 
 ### **2. Preparazione del laboratorio (prima che entri il docente)**
 
-**Dove:** PowerShell di Windows, poi WSL. Dettagli nel [capitolo 04](04-laboratorio.md).
+**Dove:** su Windows apri WSL da PowerShell. Su Mac apri la VM Ubuntu da Terminale con [Lima](04-laboratorio.md#%2A%2A15.3.%20Avvio%20della%20VM%20gi%C3%A0%20preparata%2A%2A). Dopo l’ingresso in Linux, la demo narrata usa gli stessi comandi.
 
-Apri **tre** finestre, chiamiamole A, B e C. In ciascuna esegui:
+Apri **tre** finestre, A, B e C. Su **Windows** esegui in ciascuna:
 
 ```powershell
 wsl -d Ubuntu-22.04 -u root
@@ -63,6 +63,14 @@ poi:
 ```sh
 cd "/mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/anno2/5_Reti di Calcolatori/Progetti/router_ipv4_C"
 ```
+
+Su **Mac**, apri tre sessioni della **stessa istanza Lima**. Dopo essere entrato in ciascuna shell Linux, esegui:
+
+```bash
+cd "$HOME/crouter" && sudo -s
+```
+
+Da qui i passaggi A, B e C valgono su entrambi i computer. Avvia la topologia una sola volta, dalla finestra A.
 
 | Passo | Finestra | Comando | Che cosa ti aspetti |
 |---|---|---|---|
@@ -78,7 +86,7 @@ cd "/mnt/c/Users/nabis/Developer/cybersec_unimi_ssri2.0/lessons/cybersecurity/an
 | Messaggio | Causa | Rimedio |
 |---|---|---|
 | `namespace pc1 già esistente?` | topologia rimasta da prima | `bash test/topo.sh down`, poi `up` |
-| `socket(eth1): Operation not permitted` | non sei root | riapri con `wsl -d Ubuntu-22.04 -u root` |
+| `socket(eth1): Operation not permitted` | non sei root | entra come root in WSL o usa `sudo -s` dalla cartella del progetto nel guest Lima |
 | `SIOCGIFINDEX(eth1): No such device` | manca `ip netns exec r1` | rilancia con il prefisso |
 | nessuna riga `RIB: + … [R]` | FRR non avviato | `bash test/topo.sh status` per vedere le tabelle FRR |
 
@@ -344,8 +352,8 @@ Sì: RIP non è autenticato e accetto Response da chiunque sia sulla rete di un'
 **D18. Che cosa succede se ARP non riceve risposta?**
 Tre richieste a un secondo l'una dall'altra, poi il pacchetto è scartato senza ICMP Host Unreachable. Lo dichiaro come limite. → [cap. 06](06-inoltro.md#Se%20nessuno%20risponde)
 
-**D19. Perché la demo è su WSL e non su IMUNES?**
-I namespace usano la stessa tecnologia di isolamento di IMUNES su Linux, ma si scriptano: `demo.sh` ricrea tutto da zero e conserva le evidenze. Il porting su IMUNES l'ho ricollaudato il 7/12 nella VM di laboratorio, con lo stesso risultato. Ho scoperto due differenze. IMUNES rigenera la configurazione RIP di FRR e ignora l'`offset-list` scritta nel file `.imn`, quindi la applico a runtime con lo script di deploy. Inoltre spegnere un solo capo di un link non avvisa l'altro capo (Open vSwitch): R3 se ne accorgeva solo dopo il timeout di 180 s. → relazione Appendice A, [`imunes/README.md`](../imunes/README.md)
+**D19. Perché la demo principale usa i namespace Linux?**
+Uso la stessa demo a namespace in WSL su Windows e in Lima sul Mac. Si può automatizzare: `demo.sh` ricrea tutto da zero e conserva le evidenze. Il porting su IMUNES l'ho ricollaudato il 7/12 nella VM di laboratorio, con lo stesso risultato. Ho scoperto due differenze. IMUNES rigenera la configurazione RIP di FRR e ignora l'`offset-list` scritta nel file `.imn`, quindi la applico a runtime con lo script di deploy. Inoltre spegnere un solo capo di un link non avvisa l'altro capo (Open vSwitch): R3 se ne accorgeva solo dopo il timeout di 180 s. → relazione Appendice A, [`imunes/README.md`](../imunes/README.md)
 
 **D20. Che cosa faresti con più tempo?**
 - autenticazione RIPv2;
@@ -395,7 +403,7 @@ Il calendario giorno per giorno, con un obiettivo verificabile per ogni giornata
 
 Per l'incontro del 14/12 non si carica e non si invia nulla: si mostra il progetto dal tuo PC.
 
-- [ ] PC carico e collegato. Le tre finestre WSL come root aperte nella cartella del progetto (§2).
+- [ ] PC carico e collegato. Le tre finestre Bash come root, in WSL o nel guest Lima, aperte nella cartella del progetto (§2).
 - [ ] `bash test/topo.sh up` già lanciato. crouter **non** ancora avviato: lo avvii davanti al docente (passo 2 della demo).
 - [ ] Aperti in VS Code:
   - `relazione/relazione.pdf`;
