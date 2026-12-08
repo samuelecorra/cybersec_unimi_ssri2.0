@@ -49,7 +49,7 @@ GUEST
             ssh "${ssh_options[@]}" -M -fNT -o ExitOnForwardFailure=yes \
                 -L 127.0.0.1:16084:127.0.0.1:6084 lima-crouter
         fi
-        curl --retry 4 --retry-connrefused --max-time 10 -fsS -o /dev/null \
+        curl --retry 8 --retry-all-errors --retry-delay 1 --max-time 3 -fsS -o /dev/null \
             http://127.0.0.1:16084/vnc.html
         printf '%s\n' 'Apri nel browser del Mac: http://127.0.0.1:16084/vnc.html?autoconnect=1&resize=scale'
         ;;
