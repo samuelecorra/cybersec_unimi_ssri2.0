@@ -68,3 +68,86 @@ sudo imunes -p          # scarica l'immagine Docker dei nodi (imunes/template, c
 - Avviare crouter **una sola volta**: istanze multiple inoltrano lo stesso pacchetto più volte (repliche `DUP!` nel ping).
 - Il `traceroute` in modalità ICMP (`-I`) raggiunge pc2 come ultimo hop. Quello UDP classico mostra la destinazione come `*`, perché i nodi `pc` di IMUNES non rispondono ai probe UDP.
 - Gli orari nel log di crouter dentro i container sono in UTC.
+
+## Demo grafica condivisa
+
+Apri [`topo-v2.imn`](topo-v2.imn). È la configurazione JSON v2 salvata dalla VM Windows, con canvas **1732 × 757**. Convertendo la v2 e la [versione legacy](topo.imn) con lo stesso IMUNES si ottengono gli stessi nodi, link, interfacce, indirizzi e opzioni di rete. Il layout lascia più spazio alle etichette. La versione legacy rimane disponibile per il fallback e per riprodurre le catture storiche.
+
+### Avvio su Windows
+
+Accendi la VM VirtualBox del laboratorio. Apri nella GUI IMUNES il file `imunes/topo-v2.imn` dalla copia Linux del progetto. Per verificare che sia lo stesso file del repository, confronta `sha256sum imunes/topo-v2.imn` nel guest con `Get-FileHash -Algorithm SHA256` sul file del checkout Windows. Apri il file condiviso a zoom IMUNES **100%** e massimizza la finestra se il canvas è tagliato.
+
+### Avvio su Mac con Lima
+
+IMUNES, il server X e Docker girano nel guest Ubuntu ARM64. Il Terminale macOS avvia la finestra attraverso un browser locale. La configurazione collaudata usa TigerVNC nel guest, noVNC come visualizzatore e il tunnel SSH di Lima. Le porte dei servizi grafici sono in ascolto su loopback. Il browser usa la porta Mac `127.0.0.1:16084`.
+
+Su un guest che ha già IMUNES e Docker, installa le dipendenze grafiche una volta sola. Questi comandi si eseguono nella **VM**, con Internet disponibile durante l'installazione:
+
+```bash
+sudo apt-get update
+sudo apt-get install --no-install-recommends \
+  tk xauth xterm x11-utils xfonts-base fonts-dejavu-core \
+  tigervnc-standalone-server openbox novnc websockify socat
+```
+
+Per l'avvio quotidiano, nel **Terminale macOS** esegui dalla radice di crouter nel checkout host:
+
+```bash
+bash imunes/mac-gui.sh start topo-v2.imn
+```
+
+Lo script usa l'istanza Lima `crouter` e la copia del progetto in `~/crouter` **dentro Ubuntu**. Stampa il link locale da aprire nel browser. Su Mac è possibile anche entrare in Ubuntu in una seconda finestra con i comandi del [capitolo 04](../wiki/04-laboratorio.md#%2A%2A15.3.%20Avvio%20della%20VM%20gi%C3%A0%20preparata%2A%2A).
+
+Nel collaudo, IMUNES 3.0.0b mostra un avviso quando apre il JSON v2. Premi **Dismiss**, massimizza la finestra facendo doppio clic sulla barra del titolo e lascia IMUNES al 100%. Puoi usare la modalità a schermo intero di noVNC se lo spazio del browser è ridotto. Aprire ed eseguire la v2 non richiede di salvarla. Un salvataggio con IMUNES 3.0.0b convertirebbe il file in v4 e cambierebbe l'hash della copia condivisa.
+
+### Sequenza comune nelle due VM
+
+1. Dal menu **Experiment → Execute** avvia la topologia. Attendi **Network topology instantiated (6 nodes and 6 links)** e leggi l'**Experiment ID** nella barra di stato. I container possono comparire prima che abbiano ricevuto gli indirizzi. Il deploy va fatto dopo la conferma della GUI.
+2. In un terminale **del guest Linux**, dalla radice del progetto, esegui i comandi qui sotto. Sostituisci `ID_DALLA_GUI` con l'identificatore mostrato nell'esperimento. Prima di avviare crouter verifica che siano comparsi i due gateway dei PC. Se il deploy ha restituito un errore, risolvilo prima di avviare R1.
+3. Per aprire una console dal disegno, clic destro sul nodo → **Shell window → bash**. Nel terminale di pc1 puoi eseguire gli stessi ping e traceroute indicati qui sotto.
+
+```bash
+eid=ID_DALLA_GUI
+sudo bash imunes/deploy_crouter.sh
+sudo docker exec "$eid.n0" ip -4 route show default   # via 10.0.1.1
+sudo docker exec "$eid.n5" ip -4 route show default   # via 10.0.4.1
+sudo docker exec -d "$eid.n1" sh -c 'exec /crouter -c /r1.conf -v >/tmp/crouter-orale.log 2>&1'
+```
+
+Avvia crouter una sola volta. Per mostrare la sua RIB e la rotta di ritorno, ripeti questi comandi mentre attendi la convergenza:
+
+```bash
+sudo docker exec "$eid.n1" pkill -USR1 -x crouter
+sleep 1
+sudo docker exec "$eid.n1" tail -30 /tmp/crouter-orale.log
+sudo docker exec "$eid.n3" ip route show 10.0.1.0/24
+```
+
+| Stato | Next-hop da R1 verso pc2 | Next-hop di ritorno da R3 verso la LAN di pc1 |
+|---|---|---|
+| Iniziale, via R2 | `10.0.12.2`, metrica 3 | `10.0.23.1` |
+| Dopo il taglio, via R4 | `10.0.14.2`, metrica 4 | `10.0.34.1` |
+| Dopo il ripristino, via R2 | `10.0.12.2`, metrica 3 | `10.0.23.1` |
+
+Dopo che **entrambe** le rotte corrispondono alla riga attesa, verifica il traffico. Con il traceroute ICMP il percorso principale fa `10.0.1.1 → 10.0.12.2 → 10.0.23.2 → 10.0.4.100`. Sul percorso di riserva i due salti centrali diventano `10.0.14.2 → 10.0.34.2`.
+
+```bash
+sudo docker exec "$eid.n0" ping -c 4 -W 2 10.0.4.100
+sudo docker exec "$eid.n0" traceroute -n -I -w 2 -q 1 10.0.4.100
+```
+
+Per il guasto abbassa **entrambi** i capi di R2–R3 dal terminale del guest. Open vSwitch può mantenere attivo l'altro estremo se ne abbassi soltanto uno.
+
+```bash
+sudo docker exec "$eid.n2" ip link set eth1 down
+sudo docker exec "$eid.n3" ip link set eth0 down
+```
+
+Mostra l'apprendimento via R4, poi ripeti ping e traceroute. Ripristina il link con questi due comandi, aspetta R2 e ripeti le verifiche.
+
+```bash
+sudo docker exec "$eid.n2" ip link set eth1 up
+sudo docker exec "$eid.n3" ip link set eth0 up
+```
+
+Concludi con **Experiment → Terminate**. Nel guest, `sudo docker ps -a --format '{{.Names}}'` non deve più elencare i nodi di quell'ID. Su Mac chiudi anche il visualizzatore e il desktop con `bash imunes/mac-gui.sh stop` dal checkout host. Per la prova da terminale, macOS usa Lima e Windows usa WSL2. La procedura è nel [capitolo 04](../wiki/04-laboratorio.md).

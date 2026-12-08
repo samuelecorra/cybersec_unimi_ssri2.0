@@ -92,6 +92,10 @@ Da qui i passaggi A, B e C valgono su entrambi i computer. Avvia la topologia un
 
 ---
 
+**Se mostri anche IMUNES.** Apri `topo-v2.imn` e indica sul canvas i due percorsi. Premi **Execute** e aspetta che siano pronti i sei nodi. Dal guest fai deploy, verifica i gateway dei PC e avvia crouter una sola volta su R1. Mostra la console di pc1, fai ping e traceroute e controlla la RIB. Abbassa entrambi i capi R2–R3, aspetta anche la rotta di ritorno su R3 e mostra R4. Alza entrambi i capi e fai vedere il ritorno via R2. Chiudi con **Terminate**. I comandi sono nel [README IMUNES](../imunes/README.md) e nel [capitolo 04](04-laboratorio.md#%2A%2A15.8.%20Interfaccia%20grafica%20IMUNES%20sui%20due%20portatili%2A%2A).
+
+---
+
 ### **3. La demo narrata (5 minuti)**
 
 Ogni passo indica il comando da lanciare, che cosa indicare sullo schermo, che cosa dire e dove sta nel codice.
