@@ -1,5 +1,7 @@
 # **Capitolo 05 — Dall'avvio al frame in ingresso**
 
+I nomi delle porte e i MAC degli esempi di questo capitolo appartengono alla demo con namespace Linux (WSL o Lima). In IMUNES i link e gli IPv4 sono gli stessi, mentre R1 usa `eth0` verso pc1, `eth1` verso R2 ed `eth2` verso R4. Vedi [R1-crouter in IMUNES e WSL](r1-imunes-e-wsl.md).
+
 [← Indice](README.md) · Prerequisiti: [capitolo 00](00-fondamenti-reti.md), [capitolo 01](01-protocolli-e-sistema.md), [capitolo 02](02-c-per-reti.md) · Tempo: 2–2,5 ore, in due sedute · Capitolo successivo: [06 — Come il router decide e inoltra](06-inoltro.md)
 
 > 💡 **Come usare questo capitolo.** Da qui in avanti si legge il **codice** di crouter. Seguiamo il programma in ordine causale: dal momento in cui premi Invio fino al momento in cui un frame appena arrivato viene consegnato al modulo giusto. Alla fine dovresti saper rispondere a tre domande: **chi chiama chi**, **quale stato tiene in memoria il programma** e **come si riconosce ogni passo nel log**.
@@ -51,7 +53,7 @@ Tutti gli esempi del capitolo usano la topologia della demo. Il disegno è nel [
 
 Due fatti da tenere a mente per tutto il capitolo:
 
-- i tre indirizzi di R1 stanno **solo** in `conf/r1.conf` e nella memoria di crouter: il kernel di R1 non ha indirizzi IPv4 e non inoltra (`ip_forward` resta 0, perché `topo.sh` abilita l'inoltro solo su R2, R3 e R4);
+- i tre IPv4 delle porte di R1 vengono caricati nella memoria di crouter. Il kernel conserva le porte Ethernet e il loopback; `topo.sh` abilita esplicitamente il forwarding Linux su R2, R3 e R4.
 - i MAC hanno la forma `02:00:00:<nodo>:00:<interfaccia>`, con il bit «amministrato localmente» del primo byte acceso ([capitolo 00, sezione 3.3](00-fondamenti-reti.md#%2A%2A3.3.%20L'indirizzo%20MAC%2A%2A)). Li fissa `topo.sh`, quindi sono uguali a ogni esecuzione.
 
 **Esercizio 1.1.** Per ciascuna delle tre reti di R1 scrivi l'indirizzo di rete e l'indirizzo di broadcast. Ti serviranno nella sezione 9.
@@ -235,10 +237,10 @@ static 10.0.23.0/30 via 10.0.12.2
 static 10.0.34.0/30 via 10.0.14.2
 ```
 
-> 📌 **Gli IP di R1 esistono solo dentro crouter.** Il kernel di R1 non ha indirizzi IPv4: per questo è crouter a dover rispondere ad ARP e ai ping per `10.0.1.1`. Se non lo facesse, nessuno lo farebbe. La prova è nella cattura iniziale della demo (*reale*, [`00_stato_iniziale.txt`](../relazione/cattura/run1/00_stato_iniziale.txt)): le tre interfacce sono accese ma senza indirizzo.
+> 📌 **Gli IP di R1 esistono solo dentro crouter.** Le porte Ethernet di R1 non hanno gli IPv4 della demo nel kernel. Per questo è crouter a dover rispondere ad ARP e ai ping per `10.0.1.1`. Se non lo facesse, nessuno lo farebbe. La prova è nella cattura iniziale della demo (*reale*, [`00_stato_iniziale.txt`](../relazione/cattura/run1/00_stato_iniziale.txt)): le tre interfacce sono accese ma senza indirizzo.
 
 ```text
-$ ip netns exec r1 ip -br addr        # il kernel di R1 NON ha indirizzi IPv4
+$ ip netns exec r1 ip -br addr        # le porte Ethernet di R1 non hanno IPv4 nel kernel
 lo               UNKNOWN        127.0.0.1/8 
 eth1@if40        UP             
 eth2@if41        UP             
@@ -485,7 +487,7 @@ Una variabile locale `static` non vive nello stack ma nella zona dei dati static
 
 #### **4.1. L'idea**
 
-Un socket TCP o UDP consegna al programma solo il contenuto applicativo: header Ethernet, IP e UDP li gestisce il kernel. crouter invece deve **essere** il livello IP, perché il kernel di R1 non ha indirizzi e non inoltra. Gli serve un canale che consegni i **frame interi** così come arrivano dal cavo, e che accetti frame interi da trasmettere. È il socket `AF_PACKET` di tipo `SOCK_RAW` ([capitolo 01, sezione 14.6](01-protocolli-e-sistema.md#%2A%2A14.6.%20Che%20cosa%20significa%20un%20router%20in%20userspace%2A%2A)).
+Un socket TCP o UDP consegna al programma solo il contenuto applicativo: header Ethernet, IP e UDP li gestisce il kernel. crouter invece deve **essere** il livello IP, perché il progetto affida a crouter la consegna locale e il forwarding dei tre collegamenti di R1. Gli serve un canale che consegni i **frame interi** così come arrivano dal cavo, e che accetti frame interi da trasmettere. È il socket `AF_PACKET` di tipo `SOCK_RAW` ([capitolo 01, sezione 14.6](01-protocolli-e-sistema.md#%2A%2A14.6.%20Che%20cosa%20significa%20un%20router%20in%20userspace%2A%2A)).
 
 `main` chiama [`netio_open`](../src/netio.c#L16) una volta per interfaccia:
 
@@ -997,7 +999,7 @@ Supponiamo (*esempio*) che i tre socket abbiano i descrittori 3, 4 e 5, nell'ord
 
 Entrambe misurano il tempo con [`mono_now`](../src/common.h#L155), che legge un orologio **monotono** (`CLOCK_MONOTONIC`) in **secondi interi**. Monotono vuol dire che non torna mai indietro, nemmeno se qualcuno cambia l'ora del sistema: un timer di 180 s non può scadere in anticipo per una correzione dell'orologio. La risoluzione di un secondo basta per timer che si misurano in secondi.
 
-Il timeout di 500 ms è quindi il **battito** dei timer: garantisce che vengano controllati almeno due volte al secondo. I tempi *reali* degli annunci periodici in run1 confermano il comportamento atteso: il primo 3,3 s dopo l'avvio, il secondo 27,8 s dopo il primo, il terzo 32 s dopo il secondo ([`crouter_log.txt`](../relazione/cattura/run1/crouter_log.txt), righe 53, 93 e 302).
+Il timeout di 500 ms è quindi il **battito** dei timer: fa tornare `select` anche in assenza di traffico. I controlli avvengono a ogni giro, la cui durata dipende anche da scheduling e lavoro sui frame. I tempi *reali* degli annunci periodici in run1 confermano il comportamento atteso: il primo 3,3 s dopo l'avvio, il secondo 27,8 s dopo il primo, il terzo 32 s dopo il secondo ([`crouter_log.txt`](../relazione/cattura/run1/crouter_log.txt), righe 53, 93 e 302).
 
 #### **7.6. Perché un solo thread e perché select**
 

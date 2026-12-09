@@ -199,13 +199,13 @@ In C questa struttura è `struct ipv4_hdr` in [`common.h`](../src/common.h). Com
 
 #### **4.3. Il TTL**
 
-Il **TTL** (*Time To Live*) è un contatore. Ogni router che inoltra il pacchetto lo diminuisce di 1. Se un router riceve un pacchetto con TTL 1 non può inoltrarlo, perché arriverebbe a 0: lo scarta e avvisa il mittente con un messaggio **ICMP Time Exceeded**. Serve a impedire che un pacchetto giri per sempre se nelle tabelle di routing c'è un ciclo.
+Il **TTL** (*Time To Live*) è un contatore. Ogni router che inoltra il pacchetto consuma almeno un’unità di TTL. crouter sottrae esattamente 1. Se riceve un pacchetto di transito con TTL pari a 0 o 1, lo scarta e può generare **ICMP Time Exceeded** secondo i controlli in [icmp.c](../src/icmp.c). Serve a impedire che un pacchetto giri per sempre se nelle tabelle di routing c'è un ciclo.
 
 Nella cattura in uscita da crouter lo stesso byte vale `3f` = 63 (*reale*, run1). Il valore iniziale lo sceglie il mittente: Linux usa 64. I messaggi RIP che crouter spedisce in multicast partono invece con TTL **1**, proprio perché non devono superare il primo router ([sezione 12](#%2A%2A12.%20RIP%20e%20RIPv2%2A%2A)).
 
 #### **4.4. Il checksum Internet**
 
-Il **checksum** dell'header IPv4 è un numero di controllo calcolato su tutti i 20 byte dell'header con l'algoritmo «Internet checksum» (RFC 1071). Il procedimento è:
+Il **checksum** dell'header IPv4 è un numero di controllo calcolato sull'intero header IPv4 (20 byte in questo esempio, fino a 60 con opzioni) con l'algoritmo «Internet checksum» (RFC 1071). Il procedimento è:
 
 1. si mette a zero il campo checksum;
 2. si sommano i 20 byte presi a **parole di 16 bit** (10 parole);
@@ -644,7 +644,7 @@ $ ip netns exec r2 ip route
 10.0.12.0/30 dev eth0 proto kernel scope link src 10.0.12.2
 ```
 
-`proto rip` dice che la rotta è stata installata da FRR in seguito a RIP. Attenzione al `metric 20`: **non** è la metrica RIP (che per `10.0.1.0/24` vale 2), ma un valore fisso di priorità che `zebra` assegna a tutte le rotte che installa nel kernel.
+`proto rip` dice che la rotta è stata installata da FRR in seguito a RIP. Attenzione al `metric 20`: **non** è la metrica RIP (che per `10.0.1.0/24` vale 2), ma il valore di priorità Linux esposto per queste rotte nella cattura.
 
 > 💡 **Integrazione.** Il valore costante 20 per le rotte installate da `zebra` è documentato nelle discussioni del progetto FRR (issue GitHub FRRouting/frr #4034 e #14656). La metrica RIP vera si legge con `vtysh -c "show ip rip"`.
 
@@ -657,7 +657,7 @@ crouter e FRR non condividono nulla: né codice né configurazione. Si parlano *
 | Piano di controllo (RIP) | crouter, modulo [`ripd.c`](../src/ripd.c) | `ripd` + `zebra` |
 | Piano dati (inoltro) | crouter, modulo [`forward.c`](../src/forward.c) | kernel Linux |
 | ARP e ICMP | crouter ([`arp.c`](../src/arp.c), [`icmp.c`](../src/icmp.c)) | kernel Linux |
-| Indirizzi IP delle interfacce | solo nel file [`conf/r1.conf`](../conf/r1.conf), il kernel non ne ha | configurati nel kernel da `topo.sh` |
+| Indirizzi IP delle interfacce | [`conf/r1.conf`](../conf/r1.conf) nei namespace o [`imunes/r1.conf`](../imunes/r1.conf) in IMUNES, caricati nella memoria del processo | configurati nel kernel da `topo.sh` |
 
 ---
 
@@ -706,11 +706,11 @@ Le chiamate di sistema principali che crouter usa, che leggerai nel [capitolo 02
 
 Quando un processo apre un file, il kernel gli restituisce un piccolo numero intero, il **file descriptor** (fd), con cui il processo indicherà quel file nelle chiamate successive. Su Unix lo stesso meccanismo vale per molte altre risorse, comprese le comunicazioni di rete.
 
-Un **socket** è il punto di accesso che il kernel offre a un processo per comunicare in rete (SO1 M3 UD4 L7). I socket che il corso usa negli esercizi di programmazione (M4 UD1) sono **TCP o UDP**: il kernel fa tutto il lavoro di rete, e il programma riceve e spedisce solo il contenuto applicativo. crouter usa invece un tipo di socket specifico di Linux, **`AF_PACKET`** con **`SOCK_RAW`**, che consegna e accetta **frame Ethernet completi**, header compresi: il kernel non interpreta nulla, e tutto il lavoro dei livelli 2, 3 e 4 resta al programma. crouter ne apre uno per ogni interfaccia, quindi tre file descriptor. I dettagli sono nel [capitolo 02](02-c-per-reti.md#%2A%2A14.%20Creare%20e%20configurare%20le%20socket%2A%2A).
+Un **socket** è il punto di accesso che il kernel offre a un processo per comunicare in rete (SO1 M3 UD4 L7). I socket che il corso usa negli esercizi di programmazione (M4 UD1) sono **TCP o UDP**: il kernel fa tutto il lavoro di rete, e il programma riceve e spedisce solo il contenuto applicativo. crouter usa invece un tipo di socket specifico di Linux, **`AF_PACKET`** con **`SOCK_RAW`**, che consegna e accetta **frame Ethernet completi**, header compresi: il programma riceve una copia a livello Ethernet e interpreta direttamente i protocolli che implementa. La socket lascia attivo il normale percorso di ricezione del kernel. crouter ne apre uno per ogni interfaccia, quindi tre file descriptor. I dettagli sono nel [capitolo 02](02-c-per-reti.md#%2A%2A14.%20Creare%20e%20configurare%20le%20socket%2A%2A).
 
 #### **14.6. Che cosa significa un router in userspace**
 
-Mettendo insieme i pezzi: crouter è un **router in userspace** perché la logica del router (decidere, riscrivere, rispondere ad ARP e ICMP, parlare RIP) sta in un processo normale, non nel kernel. Sul nodo R1 il kernel **non ha indirizzi IP** sulle interfacce e **non inoltra** pacchetti (l'inoltro del kernel resta disattivato, perché `topo.sh` lo abilita solo su R2, R3 e R4): se crouter si ferma, R1 non fa più nulla.
+Mettendo insieme i pezzi: crouter è un **router in userspace** perché la logica del router (decidere, riscrivere, rispondere ad ARP e ICMP, parlare RIP) sta in un processo normale, non nel kernel. Le tre porte di R1 sono attive e hanno un MAC Linux. I tre IPv4 usati nella demo sono nello stato di crouter. Il loopback del nodo resta disponibile. Il forwarding di crouter usa frame Ethernet in uscita e funziona indipendentemente da `ip_forward`. Se il processo si ferma, il percorso di transito progettato attraverso R1 viene meno. Vedi [R1-crouter in IMUNES e WSL](r1-imunes-e-wsl.md).
 
 Il kernel però continua a fornire servizi indispensabili:
 

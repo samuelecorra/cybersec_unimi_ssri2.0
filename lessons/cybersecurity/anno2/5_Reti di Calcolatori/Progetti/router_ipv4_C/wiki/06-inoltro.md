@@ -1,5 +1,7 @@
 # Capitolo 06 — Come il router decide e inoltra
 
+I nomi delle porte e i MAC degli esempi di questo capitolo appartengono alla demo con namespace Linux (WSL o Lima). In IMUNES i link e gli IPv4 sono gli stessi, mentre R1 usa `eth0` verso pc1, `eth1` verso R2 ed `eth2` verso R4. Vedi [R1-crouter in IMUNES e WSL](r1-imunes-e-wsl.md).
+
 [← Indice](README.md) · Prerequisiti: [capitolo 00](00-fondamenti-reti.md), [capitolo 05](05-avvio-e-frame.md) · Tempo: ~120 min · Prossimo capitolo [RIPv2 nel codice](07-rip-e-frr.md)
 
 ### **Indice del capitolo**
@@ -222,7 +224,7 @@ inoltro 10.0.4.100 -> 10.0.1.100 via diretto dev eth1 ttl=61
 
 ## TTL e checksum incrementale
 
-Decrementare il TTL cambia un byte dell'header, quindi il checksum va aggiornato. Ricalcolarlo da zero sui 20 byte sarebbe corretto. La **RFC 1624** mostra però come aggiornarlo conoscendo solo il vecchio checksum e la parola di 16 bit che è cambiata:
+Decrementare il TTL cambia un byte dell'header, quindi il checksum va aggiornato. Si potrebbe anche ricalcolarlo sull’intera lunghezza dell’header indicata da IHL. La **RFC 1624** mostra però come aggiornarlo conoscendo solo il vecchio checksum e la parola di 16 bit che è cambiata:
 
 > HC' = ~( ~HC + ~m + m' )
 
@@ -245,20 +247,17 @@ ih->checksum = htons((uint16_t)~sum);           /* complementa e riscrivi     */
 
 ### Il conto a mano sui byte veri
 
-Dalla cattura del 7/12/2026 ([capitolo 01](01-protocolli-e-sistema.md#%2A%2A4.2.%20L'header%20IPv4%20campo%20per%20campo%2A%2A)): in ingresso TTL `0x40`, protocollo `0x01`, checksum `0xca05`.
+Per lo stesso Echo Request del [capitolo 01](01-protocolli-e-sistema.md), la [cattura](../relazione/cattura/run1/02_pacchetto.txt) mostra `4001 2843` in ingresso e `3f01 2943` in uscita.
 
-| Passo | Valore |
-|---|---|
-| HC | `0xca05` |
-| m = TTL\|proto prima | `0x4001` |
-| m' = TTL\|proto dopo | `0x3f01` |
-| ~HC | `0x35fa` |
-| ~m | `0xbffe` |
-| ~HC + ~m + m' | `0x35fa + 0xbffe + 0x3f01 = 0x134f9` |
-| ripiego del riporto | `0x34f9 + 0x1 = 0x34fa` |
-| ~ | **`0xcb05`** |
+| Passaggio | Operazione | Risultato |
+|---|---|---|
+| Vecchio checksum complementato | `~0x2843` su 16 bit | `0xd7bc` |
+| Vecchia parola complementata | `~0x4001` su 16 bit | `0xbffe` |
+| Somma con la nuova parola TTL/protocollo | `0xd7bc + 0xbffe + 0x3f01` | `0x1d6bb` |
+| Ripiegamento del riporto | `0xd6bb + 1` | `0xd6bc` |
+| Complemento su 16 bit | `~0xd6bc` | `0x2943` |
 
-E infatti la cattura in uscita da `eth2` mostra `3f01 cb05`. Si vede anche una regola mnemonica: il TTL è il byte **alto** della parola, quindi togliere 1 al TTL vale togliere `0x0100` alla parola, e il checksum (che è «negato») **aumenta** di `0x0100`: `0xca05 → 0xcb05`.
+Nei namespace il frame entra in `eth1` ed esce verso R2 da `eth2`. Il valore del checksum dipende dall’intero header del pacchetto misurato.
 
 Ogni router decrementa il TTL, e per farlo il pacchetto deve avere un checksum valido all'arrivo (lo verifica `ipv4_valid`). Se il conto fosse sbagliato, R2 scarterebbe il pacchetto e il ping non funzionerebbe. Il fatto che funzioni è già una prova; `tcpdump -v` sul nodo successivo non segnala `bad cksum`.
 
@@ -269,7 +268,7 @@ Ogni router decrementa il TTL, e per farlo il pacchetto deve avere un checksum v
 
 Si scrivono in due momenti diversi perché il secondo potrebbe non essere ancora noto: è il caso della coda ARP.
 
-**Il padding.** Ethernet impone frame di almeno 60 byte. Un pacchetto IP piccolo arriva quindi con byte di riempimento in coda. `flen = 14 + tot_len` fa ritrasmettere solo i byte utili: sarà il kernel a riaggiungere il padding se serve.
+**Il padding.** Ethernet impone frame di almeno 60 byte. Un pacchetto IP piccolo arriva quindi con byte di riempimento in coda. `flen = 14 + tot_len` fa ritrasmettere solo i byte utili: sul mezzo fisico l’eventuale padding dipende dal dispositivo di uscita. La cattura sulla veth può mostrare un frame più corto del minimo sul cavo.
 
 ---
 
@@ -295,12 +294,14 @@ Lo stato ARP ([`arp.c`](../src/arp.c)) è fatto di due tabelle statiche:
 | Tabella | Dimensione | Contenuto | Scadenza |
 |---|---|---|---|
 | `cache[]` | 64 | IP → MAC, istante dell'ultimo avvistamento | 300 s (`ARP_CACHE_TTL`) |
-| `pend[]` | 16 | frame interi in attesa, IP atteso, tentativi | 3 richieste, una al secondo |
+| `pend[]` | 16 | frame interi in attesa, IP atteso, porta di uscita, tentativi | contatore per frame, limite 3 e intervallo di almeno un secondo del timer |
+
+La cache è indicizzata solo per IPv4. La coda conserva la porta di uscita per ciascun frame. Alla prima accodatura crouter evita di ripetere una richiesta già pendente per lo stesso IP. I retry sono per slot, quindi più frame accodati per lo stesso IP possono provocare richieste ripetute.
 
 ### Da dove impara i MAC
 
-- [`arp_input`](../src/arp.c#L137): da **ogni** pacchetto ARP ricevuto, request o reply, impara la coppia del mittente (`spa → sha`). Se la richiesta chiede uno dei suoi IP, risponde riscrivendo lo stesso frame (scambia mittente e destinatario, `oper = 2`). Se è una risposta, chiama `flush_pending` per spedire i pacchetti in coda.
-- [`ripd_input`](../src/ripd.c#L323): da ogni annuncio RIP ricevuto impara il MAC del vicino. Per questo, nella demo, la cache contiene R2 e R4 fin dal primo secondo e l'inoltro verso di loro non deve mai aspettare.
+- [`arp_input`](../src/arp.c#L137): dopo i controlli sul formato Ethernet/IPv4, impara la coppia del mittente (`spa → sha`) se l’IP sorgente è diverso da zero. Se il target di una richiesta coincide con l’IP dell’interfaccia di ingresso, risponde riscrivendo lo stesso frame (scambia mittente e destinatario, `oper = 2`). Se è una risposta, chiama `flush_pending` per spedire i pacchetti in coda.
+- [`ripd_input`](../src/ripd.c#L323): può imparare l’associazione IP–MAC dal mittente sulla rete della porta, purché non sia un indirizzo proprio. Perciò il MAC di R2 può essere già disponibile al primo inoltro. Con cache vuota o scaduta entra in gioco la risoluzione ARP.
 
 ### Esempio con la cache inizialmente vuota (reale)
 
@@ -400,7 +401,7 @@ Tutti e tre sono stati **osservati** il 7/12/2026.
 ## Risposte ragionate
 
 1. La connessa `10.0.12.0/30` (dev `eth2`): `10.0.12.2 & 255.255.255.252 = 10.0.12.0`. Essendo connessa, `next_hop == 0`, quindi il next hop è la destinazione stessa, `10.0.12.2`.
-2. Il TTL è il byte alto della parola `TTL|proto`: −1 sul TTL è −`0x0100` sulla parola. Il checksum è il complemento a uno della somma, quindi se la somma cala di `0x0100` il checksum cresce di `0x0100`. Nella cattura: `ca05 → cb05`. In generale servono anche i riporti; la formula della RFC 1624 li gestisce.
+2. Il TTL è il byte alto della parola `TTL|proto`: −1 sul TTL è −`0x0100` sulla parola. Il checksum è il complemento a uno della somma, quindi se la somma cala di `0x0100` il checksum cresce di `0x0100`. Nella cattura: `2843 → 2943`. In generale servono anche i riporti; la formula della RFC 1624 li gestisce.
 3. No. `arp_output` copia il frame nella coda `pend[]` e invia un who‑has. Quando arriva la risposta, `arp_input` → `flush_pending` completa il frame e lo spedisce. Lo abbiamo osservato con il ping da pc2 a pc1 subito dopo il riavvio: 0% di perdita.
 4. Niente: dopo 3 richieste a un secondo di distanza il pacchetto viene scartato (`non risolto dopo 3 tentativi`) e il mittente non riceve nessun ICMP. Vedrà solo un timeout. È un limite dichiarato: servirebbe un Host Unreachable.
 5. La statica: viene installata all'avvio, prima di qualunque annuncio. Quando arriva l'annuncio RIP, `process_entry` trova una voce esistente con `origin != ORIG_RIP` e fa `return`. La riga decisiva è `if (e->origin != ORIG_RIP) return;` in `ripd.c`, non lo spareggio di `rib_lookup`.

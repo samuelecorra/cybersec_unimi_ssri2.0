@@ -21,6 +21,8 @@ Documenti collegati: [relazione](../relazione/relazione.md) · [audit del proget
 
 ## I capitoli
 
+Per confrontare IMUNES con WSL e spiegare all’orale perché gli IPv4 di R1 non compaiono nel canvas, leggi [R1-crouter in IMUNES e WSL](r1-imunes-e-wsl.md).
+
 | # | Capitolo | Di che cosa parla | Tempo | Stato |
 |---|---|---|---|---|
 | 00 | [Fondamenti di reti](00-fondamenti-reti.md) | collegamento e bit, binario ed esadecimale, LAN, frame, MAC, switch, IPv4, sottoreti con esempi /24 e /30, gateway e next hop, il viaggio di un ping | 4–5 h | completo |
