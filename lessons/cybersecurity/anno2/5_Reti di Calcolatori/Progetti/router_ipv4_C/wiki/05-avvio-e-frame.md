@@ -1436,7 +1436,7 @@ Nel test con Valgrind il riepilogo è stato prodotto proprio da un arresto con `
 #### **12.1. Riepilogo**
 
 - `main` legge gli argomenti, legge la configurazione, apre un socket per interfaccia, installa le rotte connesse e statiche, avvia RIP, registra i segnali ed entra nel ciclo.
-- Gli indirizzi di R1 esistono **solo** dentro crouter, in [`conf/r1.conf`](../conf/r1.conf): il kernel di R1 non ha IP e non inoltra.
+- I tre IPv4 usati sulle porte di R1 vengono letti da [`conf/r1.conf`](../conf/r1.conf) nei namespace e da [`imunes/r1.conf`](../imunes/r1.conf) in IMUNES. Il kernel conserva le porte Ethernet e il loopback; crouter inoltra il traffico della demo con le proprie socket.
 - `config_load` trasforma ogni riga in una `struct iface` (nome, IP, prefisso, maschera, `rip`) o in una rotta statica; `netio_open` aggiunge descrittore, indice del kernel e MAC.
 - L'indice interno `ifidx` (0, 1, 2) è quello che usa tutto il codice; `sys_ifindex` serve solo a legare il socket.
 - Il ciclo con `select` e timeout di 500 ms fa due lavori: riceve frame da tutte le interfacce e fa avanzare i timer di ARP e RIP.

@@ -102,7 +102,7 @@ Da qui i passaggi A, B e C valgono su entrambi i computer. Avvia la topologia un
 
 Ogni passo indica il comando da lanciare, che cosa indicare sullo schermo, che cosa dire e dove sta nel codice.
 
-#### **3.1. Passo 1 — Il kernel di R1 non ha indirizzi (30 s) · finestra C**
+#### **3.1. Passo 1 — Gli IPv4 delle porte appartengono a crouter (30 s) · finestra C**
 
 ```sh
 ip netns exec r1 ip -br addr
