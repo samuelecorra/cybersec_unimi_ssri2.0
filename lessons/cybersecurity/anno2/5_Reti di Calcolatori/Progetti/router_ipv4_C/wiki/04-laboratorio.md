@@ -62,7 +62,7 @@ crouter deve leggere e scrivere **frame Ethernet interi**, con gli indirizzi MAC
 ```
 
 - **`AF_PACKET`** è una famiglia di socket che c'è solo in Linux e consegna i frame completi, header Ethernet compreso. Un **socket** è il punto di accesso alla rete che il kernel offre a un processo, identificato da un **file descriptor** ([capitolo 01, 14.5](01-protocolli-e-sistema.md#%2A%2A14.5.%20File%20descriptor%20e%20socket%2A%2A)).
-- **`SOCK_RAW`** significa «grezzo»: il kernel non toglie né interpreta nulla.
+- **`SOCK_RAW`** significa «grezzo»: la socket conserva l’header Ethernet e consente al programma di leggere e costruire il frame. Linux gestisce comunque le interfacce e il proprio percorso di ricezione.
 - **`ioctl`** è una chiamata di sistema «tuttofare»; qui chiede al kernel l'indice numerico e il MAC di un'interfaccia.
 - **`linux/if_packet.h`** è l'header con le strutture di `AF_PACKET`. Su Windows **non esiste**.
 
@@ -439,6 +439,8 @@ cat relazione/cattura/ultima/riepilogo.txt
 Lo script attende l'apprendimento della rotta e del percorso di ritorno, prova il ping e il traceroute, mostra un annuncio RIPv2 ricevuto da FRR e fa cadere il link R2–R3. Nelle evidenze verifica il passaggio via R4 e il ritorno via R2. Alla fine la demo smonta la topologia. Per osservare i nodi dopo lo script, usa `sudo bash test/demo.sh --keep` e poi `sudo bash test/topo.sh down`. Il [capitolo 08](08-demo-e-guasto.md) spiega come interpretare il guasto e le catture.
 
 ### **11. IMUNES nella VM del laboratorio**
+
+Per leggere le porte e gli IPv4 di R1 sul disegno, vedi [R1-crouter in IMUNES e WSL](r1-imunes-e-wsl.md).
 
 Apri la VM Ubuntu in VirtualBox. Nel guest apri un terminale Bash nella copia del progetto riservata alla prova. IMUNES presenta nodi e link su una tela. Apri `imunes/topo-v2.imn`, avvia l'esperimento con **Execute** e dalla radice esegui `bash imunes/deploy_crouter.sh` secondo i prerequisiti della [procedura IMUNES](../imunes/README.md). Poi apri il terminale del nodo R1 e lancia `/crouter -c /r1.conf -v` una sola volta. Il terminale di pc1 è il punto da cui provare il ping. **Terminate** chiude l'esperimento.
 

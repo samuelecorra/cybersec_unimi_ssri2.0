@@ -1,5 +1,7 @@
 # **Capitolo 07 — RIPv2 nel codice e con FRRouting**
 
+I nomi delle porte e i MAC degli esempi di questo capitolo appartengono alla demo con namespace Linux (WSL o Lima). In IMUNES i link e gli IPv4 sono gli stessi, mentre R1 usa `eth0` verso pc1, `eth1` verso R2 ed `eth2` verso R4. Vedi [R1-crouter in IMUNES e WSL](r1-imunes-e-wsl.md).
+
 [← Indice](README.md) · Prerequisiti: [capitolo 01, sezioni 10–13](01-protocolli-e-sistema.md#%2A%2A10.%20La%20tabella%20di%20routing%20e%20il%20longest%20prefix%20match%2A%2A), [capitolo 02](02-c-per-reti.md), [capitolo 06](06-inoltro.md) · Tempo: 3–3,5 ore, in due sedute · Capitolo successivo: [08 — La demo e il cambio di percorso](08-demo-e-guasto.md)
 
 > 💡 **Come usare questo capitolo.** Nel capitolo 01 hai visto **che cosa** fa RIP: ogni router racconta ai vicini le reti che raggiunge, chi ascolta somma 1 e tiene la strada migliore. Qui vediamo **come lo fa crouter**, riga per riga, e come i suoi messaggi vengono capiti da FRRouting. Per ogni passaggio importante trovi gli argomenti della funzione con valori d'esempio, che cosa cambia nello stato del programma e chi usa il risultato.
@@ -91,7 +93,7 @@ Lo **stato** di RIP è di due tipi:
 
 #### **2.1. Header e voci, le due struct**
 
-Un messaggio RIP viaggia dentro un datagramma UDP con porte 520 e 520. È fatto di un **header** di 4 byte seguito da 1–25 **voci** (*entry*) di 20 byte ciascuna. In crouter le due parti sono due struct ([`ripd.c`](../src/ripd.c)):
+Gli annunci periodici di crouter usano UDP/520 come sorgente e destinazione. Nella risposta unicast a una Request, la porta di destinazione è la porta sorgente del richiedente. Un messaggio ha un **header** di 4 byte e **voci** (*entry*) di 20 byte. crouter limita a 25 le voci di ogni pacchetto in uscita. In crouter le due parti sono due struct ([`ripd.c`](../src/ripd.c)):
 
 ```c
 /* Header RIP (4 byte), seguito da 0..25 entry. */
@@ -258,7 +260,7 @@ Una rete nuova entra nella tabella solo se raggiungibile. Una rotta connessa o s
 
 ### **6. Perché si usa il poisoned reverse**
 
-Se R1 raggiunge una rete via R2, R2 rischierebbe di interpretare un annuncio di R1 per quella rete come una via alternativa, creando un ciclo. Sull'interfaccia da cui l'ha appresa, R1 annuncia la voce con costo 16. Sulle altre interfacce può annunciare la metrica reale. Il costo 16 è applicato al messaggio in uscita su quel link. La rotta nella RIB può continuare a essere raggiungibile e utilizzata. Questa regola limita in particolare il ciclo a due router.
+Se R1 raggiunge una rete via R2, R2 rischierebbe di interpretare un annuncio di R1 per quella rete come una via alternativa, creando un ciclo. Sull'interfaccia da cui l'ha appresa, R1 annuncia la voce con costo 16. Sulle altre interfacce può annunciare la metrica reale. Il costo 16 è applicato al messaggio in uscita su quel link. La rotta nella RIB può continuare a essere raggiungibile e utilizzata. Questa regola limita in particolare il ciclo a due router. In `send_update` il criterio effettivo è `e->ifidx == ifidx` senza filtro sull’origine. Su una porta può quindi annunciare a 16 anche una rotta connessa o statica che usa quella stessa porta. La Response catturata con `10.0.12.0/30` a metrica 16 mostra proprio il caso di una connessa.
 
 ### **7. I tempi di RIP nel codice**
 
@@ -274,5 +276,5 @@ R2, R3 e R4 parlano RIPv2 con FRR. R1 parla RIPv2 con la propria implementazione
 
 ### **10. Riepilogo, domande e soluzioni**
 
-**Qual è la differenza tra metrica annunciata e installata?** Il ricevente aggiunge un hop fino a un massimo di 16. **Perché un annuncio a metrica 16 può comparire mentre il forwarding va bene?** Può essere il poisoned reverse applicato solo verso l'interfaccia di apprendimento. **Quando sparisce dalla tabella una rotta scaduta?** Dopo la fase di garbage collection. Smette di essere utile al forwarding appena viene invalidata.
+**Qual è la differenza tra metrica annunciata e installata?** Il ricevente aggiunge un hop fino a un massimo di 16. **Perché un annuncio a metrica 16 può comparire mentre il forwarding va bene?** Può essere il poisoned reverse applicato sulla porta di uscita della rotta, anche se la voce è connessa. **Quando sparisce dalla tabella una rotta scaduta?** Dopo la fase di garbage collection. Smette di essere utile al forwarding appena viene invalidata.
 

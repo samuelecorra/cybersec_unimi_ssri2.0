@@ -1,5 +1,7 @@
 # Demo su IMUNES
 
+Per verificare i collegamenti di R1, confronta [la mappa delle porte e degli IPv4](../wiki/r1-imunes-e-wsl.md). Nel canvas `eth0` va a pc1, `eth1` a R2 e `eth2` a R4. Gli IPv4 di R1 sono letti da [`r1.conf`](r1.conf) dal processo crouter.
+
 Porting della topologia del progetto sull'emulatore **IMUNES** (Appendice A della relazione). La stessa topologia della demo WSL gira in IMUNES: `crouter` nel nodo R1, FRR nei router R2, R3 e R4.
 
 ```

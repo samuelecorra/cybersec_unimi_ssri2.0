@@ -24,7 +24,7 @@ Nelle prove già raccolte il traceroute passa da `10.0.1.1`, `10.0.12.2` e `10.0
 
 ### **3. Dal guasto alla ripresa**
 
-Lo [scenario del guasto](../test/scenari/guasto_link.sh) interrompe il collegamento R2–R3 nel laboratorio. Per capire il risultato, tieni separati tre istanti. All'interruzione fisica, il traffico può iniziare a perdersi. Poi crouter aggiorna il suo next hop. Infine il primo ping torna a riuscire quando anche il ritorno può percorrere un tragitto valido. Il secondo e il terzo istante possono differire. Lo script ripristina il link e controlla il ritorno via R2.
+Lo [scenario del guasto](../test/scenari/guasto_link.sh) interrompe il collegamento R2–R3 nel laboratorio. Per capire il risultato, tieni separati tre istanti. All'interruzione fisica, il traffico può iniziare a perdersi. Poi crouter aggiorna il suo next hop. Infine il primo ping torna a riuscire quando anche il ritorno può percorrere un tragitto valido. Il secondo e il terzo istante possono differire. Lo script ripristina il link e controlla il ritorno via R2. Nei namespace un link diretto `veth` e la topologia Open vSwitch di IMUNES rendono visibile il guasto in modi diversi, come mostra la prova a due estremi della sezione successiva.
 
 La [serie di otto prove](../relazione/cattura/misure_guasto.txt) ha misurato un'interruzione tra 11,8 e 20,3 secondi. Il valore appartiene a quella serie. La fase del timer RIP e lo stato delle tabelle nelle due direzioni influenzano la misura. La [seconda esecuzione completa](../relazione/cattura/run2/04_guasto.txt) permette di confrontare una cattura indipendente.
 

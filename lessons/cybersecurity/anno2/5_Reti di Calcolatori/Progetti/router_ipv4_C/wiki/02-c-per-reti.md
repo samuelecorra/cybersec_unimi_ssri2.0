@@ -1,5 +1,7 @@
 # **Capitolo 02 — C per le reti, dai byte di un frame alle chiamate di sistema**
 
+I nomi delle porte e i MAC degli esempi di questo capitolo appartengono alla demo con namespace Linux (WSL o Lima). In IMUNES i link e gli IPv4 sono gli stessi, mentre R1 usa `eth0` verso pc1, `eth1` verso R2 ed `eth2` verso R4. Vedi [R1-crouter in IMUNES e WSL](r1-imunes-e-wsl.md).
+
 [← Indice](README.md) · Prerequisiti: [capitolo 00](00-fondamenti-reti.md), [capitolo 01](01-protocolli-e-sistema.md) · Tempo: 4–5 ore, in tre sedute, più la consultazione · Capitolo successivo: [03 — Dal frame ai byte, esercizi di lettura](03-esercizi-byte.md)
 
 > 💡 **Come usare questo capitolo.** Qui si legge il C **sulla carta**: non serve compilare nulla né avviare il laboratorio. Si parte da come un programma vede i byte di un frame e si arriva alle chiamate di sistema con cui crouter riceve, trasmette e aspetta i frame. Ogni gruppo di argomenti segue lo stesso schema: prima un esempio piccolo e autonomo, poi la riga reale di crouter, citata dal suo file in `src/`.

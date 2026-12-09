@@ -1,5 +1,7 @@
 # **Capitolo 09 — Lettura guidata dell'intera codebase**
 
+Per seguire gli indirizzi dalla configurazione alle strutture C e distinguere i MAC della demo da quelli del guest, vedi [R1-crouter in IMUNES e WSL](r1-imunes-e-wsl.md).
+
 [← Indice](README.md) · Prerequisiti: capitoli [05](05-avvio-e-frame.md), [06](06-inoltro.md) e [07](07-rip-e-frr.md) · Tempo: ~120 min, con i sorgenti aperti accanto
 
 > 💡 **Prima lettura (30 minuti).** [Visione d'insieme](#%2A%2A1.%20Visione%20d'insieme%2A%2A), poi le schede di [`forward.c/h`](#%2A%2A9.%20forward.c%2Fh%20—%20il%20motore%20di%20inoltro%2A%2A), [`arp.c/h`](#%2A%2A7.%20arp.c%2Fh%20—%20da%20IP%20a%20MAC%2A%2A) e [`ripd.c/h`](#%2A%2A11.%20ripd.c%2Fh%20—%20RIPv2%2A%2A). Gli altri moduli (log, config, parse, icmp) alla seconda lettura.

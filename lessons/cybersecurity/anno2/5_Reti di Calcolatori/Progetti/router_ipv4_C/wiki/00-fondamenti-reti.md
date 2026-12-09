@@ -2,6 +2,8 @@
 
 [← Indice](README.md) · Prerequisiti: nessuno · Tempo: 4–5 ore, in due sedute · Capitolo successivo: [01 — Dai fondamenti ai protocolli](01-protocolli-e-sistema.md)
 
+Gli esempi con catture e MAC usano i namespace Linux. La [mappa delle porte](r1-imunes-e-wsl.md) mostra come leggerli anche in IMUNES.
+
 > 💡 **Come usare questo capitolo.** Questo capitolo parte da zero. Non presuppone che tu sappia che cos'è un indirizzo IP, una maschera o un gateway. Alla fine saprai seguire, tratto per tratto, il ping che pc1 manda a pc2 nella demo di crouter e dire che cosa cambia a ogni passaggio.
 >
 > - **Prima seduta (2 ore):** sezioni 1–4, fino al punto di sosta 2 in fondo alla [sezione 4](#%2A%2A4.%20Gli%20indirizzi%20IPv4%2A%2A).
@@ -406,7 +408,7 @@ $$\text{host utilizzabili} = 2^{32-p} - 2$$
 
 #### **5.5. Esempio svolto con una /30**
 
-**Problema.** L'interfaccia `eth2` di crouter ha indirizzo `10.0.12.1/30`. Trova rete, broadcast e indirizzi utilizzabili. Poi verifica se `10.0.12.2` e `10.0.12.5` stanno nella stessa rete.
+**Problema.** La porta di R1 verso R2 ha indirizzo `10.0.12.1/30`. Si chiama **`eth1` in IMUNES** e **`eth2` nel laboratorio con namespace** ([confronto delle porte](r1-imunes-e-wsl.md)). Trova rete, broadcast e indirizzi utilizzabili. Poi verifica se `10.0.12.2` e `10.0.12.5` stanno nella stessa rete.
 
 **Passo 1 — la maschera.** `/30` = `255.255.255.252`. Solo il quarto ottetto richiede lavoro, perché i primi tre valgono 255.
 
@@ -425,7 +427,7 @@ Il quarto ottetto della rete vale 0, quindi la rete è `10.0.12.0/30`. Gli ultim
 | Ultimi 2 bit | Quarto ottetto | Indirizzo | Ruolo |
 |---|---|---|---|
 | `00` | 0 | `10.0.12.0` | rete |
-| `01` | 1 | `10.0.12.1` | R1 (crouter), `eth2` |
+| `01` | 1 | `10.0.12.1` | R1 verso R2, `eth1` in IMUNES / `eth2` nei namespace |
 | `10` | 2 | `10.0.12.2` | R2, `eth0` |
 | `11` | 3 | `10.0.12.3` | broadcast |
 
@@ -562,15 +564,17 @@ La demo è fatta di sei nodi: due PC e quattro router. Uno solo dei router, **R1
 
 ![Topologia della demo: percorso principale R1–R2–R3 e percorso di riserva R1–R4–R3](../relazione/img/00_topologia.png)
 
-| Nodo | Interfaccia | Indirizzo IP | MAC | Chi gestisce l'IP |
+I nomi delle porte e i MAC degli esempi di questo capitolo appartengono alla demo con namespace Linux (WSL o Lima). In IMUNES i link e gli IPv4 sono gli stessi, mentre R1 usa `eth0` verso pc1, `eth1` verso R2 ed `eth2` verso R4. Vedi [R1-crouter in IMUNES e WSL](r1-imunes-e-wsl.md).
+
+| Nodo | Interfaccia nei namespace | Indirizzo IP | MAC nella demo a namespace | Chi gestisce l'IP |
 |---|---|---|---|---|
 | pc1 | eth0 | 10.0.1.100/24 | 02:00:00:0a:00:01 | il sistema operativo di pc1 |
 | R1 | eth1 | 10.0.1.1/24 | 02:00:00:01:00:01 | **crouter** ([`conf/r1.conf`](../conf/r1.conf)) |
 | R1 | eth2 | 10.0.12.1/30 | 02:00:00:01:00:02 | **crouter** |
 | R1 | eth3 | 10.0.14.1/30 | 02:00:00:01:00:03 | **crouter** |
-| R2 | eth0, eth1 | 10.0.12.2/30, 10.0.23.1/30 | 02:00:00:02:00:00, …:02:00:01 | sistema operativo + FRR |
-| R3 | eth0, eth1, eth2 | 10.0.23.2/30, 10.0.4.1/24, 10.0.34.2/30 | 02:00:00:03:00:00, …:01, …:02 | sistema operativo + FRR |
-| R4 | eth0, eth1 | 10.0.14.2/30, 10.0.34.1/30 | 02:00:00:04:00:00, …:01 | sistema operativo + FRR |
+| R2 | eth0, eth1 | 10.0.12.2/30, 10.0.23.1/30 | 02:00:00:02:00:00, 02:00:00:02:00:01 | sistema operativo + FRR |
+| R3 | eth0, eth1, eth2 | 10.0.23.2/30, 10.0.4.1/24, 10.0.34.2/30 | 02:00:00:03:00:00, 02:00:00:03:00:01, 02:00:00:03:00:02 | sistema operativo + FRR |
+| R4 | eth0, eth1 | 10.0.14.2/30, 10.0.34.1/30 | 02:00:00:04:00:00, 02:00:00:04:00:01 | sistema operativo + FRR |
 | pc2 | eth0 | 10.0.4.100/24 | 02:00:00:0b:00:01 | il sistema operativo di pc2 |
 
 Da R1 alla LAN di pc2 ci sono due strade: via R2 (R1 → R2 → R3) e via R4 (R1 → R4 → R3). Le due strade hanno lo stesso numero di router, ma R4 è configurato per annunciarsi come **più costoso** di un passo, così il percorso principale è **via R2** e quello via R4 resta di **riserva**. Perché sia necessario e come funziona lo vedrai nel [capitolo 07](07-rip-e-frr.md); qui conta solo sapere che il ping passa da R2.
@@ -586,7 +590,7 @@ pc1 confronta la destinazione con la propria rete (sezione 5): `10.0.4.0 ≠ 10.
 Per costruire il frame serve il MAC di `10.0.1.1`. Se la cache ARP di pc1 è vuota, pc1 chiede in broadcast «chi ha 10.0.1.1?». A rispondere è **crouter**: sul nodo R1 l'indirizzo `10.0.1.1` non è configurato nel sistema operativo, esiste soltanto nel file di configurazione di crouter. Lo dimostra lo stato iniziale della demo (*reale*, [`00_stato_iniziale.txt`](../relazione/cattura/run1/00_stato_iniziale.txt)):
 
 ```text
-$ ip netns exec r1 ip -br addr        # il kernel di R1 NON ha indirizzi IPv4
+$ ip netns exec r1 ip -br addr        # le porte Ethernet di R1 non hanno IPv4 nel kernel
 lo               UNKNOWN        127.0.0.1/8
 eth1@if40        UP
 eth2@if41        UP
@@ -635,8 +639,8 @@ crouter riceve il frame e prende una serie di decisioni, che sono il contenuto d
 3. guarda la destinazione: `10.0.4.100` non è un indirizzo di crouter, quindi va **inoltrato**;
 4. controlla il TTL: 64 è più di 1, si può inoltrare;
 5. cerca nella propria tabella di routing la rotta per `10.0.4.100` e trova `10.0.4.0/24 via 10.0.12.2 dev eth2`, imparata da R2 con il protocollo **RIP**: **next hop `10.0.12.2`**, scheda di uscita `eth2`;
-6. diminuisce il TTL a 63 e aggiorna il checksum di conseguenza;
-7. costruisce la nuova busta: MAC di origine quello di `eth2`, MAC di destinazione quello di `10.0.12.2`, preso dalla cache ARP;
+6. diminuisce il TTL a 63 e aggiorna il checksum, dopo il lookup e prima di consegnare il frame ad ARP;
+7. riscrive il MAC sorgente con quello di `eth2`. In questa cattura il MAC di `10.0.12.2` è già noto nella cache ARP;
 8. trasmette il frame su `eth2`.
 
 Il log di crouter riassume tutto in una riga (*reale*, run1):

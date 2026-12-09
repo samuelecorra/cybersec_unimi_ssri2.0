@@ -1,5 +1,7 @@
 # **Capitolo 10 — Prova generale e preparazione all'orale**
 
+I nomi delle porte e i MAC degli esempi di questo capitolo appartengono alla demo con namespace Linux (WSL o Lima). In IMUNES i link e gli IPv4 sono gli stessi, mentre R1 usa `eth0` verso pc1, `eth1` verso R2 ed `eth2` verso R4. Vedi [R1-crouter in IMUNES e WSL](r1-imunes-e-wsl.md).
+
 [← Indice](README.md) · Prerequisiti: il percorso essenziale dell'indice · Tempo: 2–3 sessioni da 45 min, **ad alta voce**
 
 L'orale consiste nella sola discussione del progetto. Il docente vuole vedere che **sai che cosa fa il tuo programma e perché**. Questa scaletta contiene:
@@ -100,7 +102,7 @@ Da qui i passaggi A, B e C valgono su entrambi i computer. Avvia la topologia un
 
 Ogni passo indica il comando da lanciare, che cosa indicare sullo schermo, che cosa dire e dove sta nel codice.
 
-#### **3.1. Passo 1 — Il kernel di R1 non ha indirizzi (30 s) · finestra C**
+#### **3.1. Passo 1 — Gli IPv4 delle porte appartengono a crouter (30 s) · finestra C**
 
 ```sh
 ip netns exec r1 ip -br addr
@@ -118,7 +120,7 @@ eth3@if43        UP
 
 Il secondo comando non stampa nulla: R2 non conosce ancora la LAN di pc1.
 
-**Di':** «Le interfacce di R1 sono accese ma senza IP: `10.0.1.1`, `10.0.12.1` e `10.0.14.1` esistono solo in `conf/r1.conf`. E R2 non sa ancora come raggiungere la LAN di pc1, perché nessuno gliel'ha annunciata.»
+**Di':** «Linux mostra il loopback di R1 e tre porte Ethernet attive. I tre IPv4 usati nella demo sono caricati da crouter dal suo file di configurazione. E R2 non sa ancora come raggiungere la LAN di pc1, perché nessuno gliel'ha annunciata.»
 
 #### **3.2. Passo 2 — La rotta appresa via RIPv2 (60 s) · finestra B**
 
@@ -216,7 +218,7 @@ Esercitati a raccontarli **indicando il file e la funzione sullo schermo**. Per 
 
 #### **4.1. Passaggio A — Come arriva un aggiornamento RIPv2 e come la rotta entra nella tabella**
 
-**In 30 secondi.** «L'annuncio di R2 arriva come frame UDP verso `224.0.0.9`, porta 520. `handle_frame` lo riconosce come destinato a me e lo passa a `ripd_input`. Lì controllo le lunghezze, che il mittente sia sulla rete dell'interfaccia e che la porta sia 520, e imparo il MAC di R2. Poi, per ogni voce, `process_entry` scarta le voci invalide, calcola metrica = annunciata + 1 e next hop = mittente. Se la rete è nuova chiama `rib_set` con origine RIP e programma un triggered update. Se esiste ed è connessa o statica, la ignora.»
+**In 30 secondi.** «L'annuncio di R2 arriva come frame UDP verso `224.0.0.9`, porta 520. `handle_frame` lo riconosce come destinato a me e lo passa a `ripd_input`. Lì controllo le lunghezze, che il mittente sia sulla rete dell'interfaccia e che la porta sia 520, e imparo il MAC di R2. Poi, per ogni voce, `process_entry` scarta le voci invalide, calcola metrica = annunciata + 1 e next hop = mittente. Se il campo next hop indica un altro indirizzo valido sulla rete d’ingresso, il codice può usarlo al posto del mittente. Se la rete è nuova e raggiungibile chiama `rib_set` con origine RIP e programma un triggered update. Se esiste ed è connessa o statica, la ignora.»
 
 | Passo | File e funzione | Che cosa indicare |
 |---|---|---|
@@ -299,10 +301,10 @@ Volevo scrivere davvero sia l'inoltro sia il protocollo. Un modulo kernel rischi
 RIP si può implementare per intero in un progetto individuale: distance vector, due tipi di messaggio, pochi timer. OSPF richiederebbe adiacenze, database dello stato dei link e Dijkstra. Con RIP ho potuto coprire tutto: Request e Response, periodici, triggered, timer e poisoned reverse. → [cap. 07](07-rip-e-frr.md#%2A%2A1.%20Da%20dove%20partiamo%2C%20i%20richiami%20dal%20capitolo%2001%2A%2A)
 
 **D3. Perché un solo thread con `select()`?**
-Tutto lo stato (RIB, cache ARP, timer) è toccato da un solo flusso: niente lock e niente race condition. `select()` sorveglia i tre socket insieme e il suo timeout di 500 ms fa da orologio per i timer. Il prezzo è che un'elaborazione lenta bloccherebbe tutto, ma qui ogni frame richiede microsecondi. → [cap. 05](05-avvio-e-frame.md#%2A%2A7.%20Il%20ciclo%20degli%20eventi%2A%2A), [`main.c`](../src/main.c#L212)
+Tutto lo stato (RIB, cache ARP, timer) è toccato da un solo flusso: niente lock e niente race condition. `select()` sorveglia i tre socket insieme e il suo timeout di 500 ms fa riprendere il ciclo anche con la rete inattiva. Il prezzo è che un’elaborazione lenta può ritardare il traffico e i timer. → [cap. 05](05-avvio-e-frame.md#%2A%2A7.%20Il%20ciclo%20degli%20eventi%2A%2A), [`main.c`](../src/main.c#L212)
 
 **D4. Perché strutture statiche e niente `malloc`?**
-Dimensioni note e piccole (128 rotte, 64 voci ARP, 16 frame in coda): niente leak e niente frammentazione, e il comportamento quando le tabelle sono piene è definito (log e scarto). Valgrind lo conferma: le uniche 11 allocazioni sono della libc, tutte liberate. → relazione §5
+Dimensioni note e piccole (128 rotte, 64 voci ARP, 16 frame in coda): limiti di memoria prevedibili, e il comportamento quando le tabelle sono piene è definito (log e scarto). Valgrind lo conferma: le uniche 11 allocazioni sono della libc, tutte liberate. → relazione §5
 
 **D5. Perché la RIB è un array lineare e non un trie?**
 Con 6 rotte la scansione di 128 posti costa niente ed è leggibilissima. Il trie servirebbe con migliaia di rotte: è un'estensione dichiarata. → [cap. 06](06-inoltro.md#Perché%20un%20array%20e%20non%20un%20albero)
@@ -335,7 +337,7 @@ crouter non controlla lo stato dei propri link: se cadesse R1–R2 se ne accorge
 
 **D14. Come sai che è crouter a inoltrare e non il kernel di R1?**
 Quattro prove:
-1. il kernel di R1 non ha IP, né rotte, e ha `ip_forward = 0`;
+1. le porte Ethernet di R1 non hanno gli IPv4 del progetto nel kernel. `ip -br -4 addr` mostra comunque il loopback;
 2. il log `-v` mostra una riga `inoltro …` per ogni pacchetto;
 3. la cattura prima e dopo R1 mostra le modifiche fatte dal mio codice;
 4. se fermo crouter il ping muore.
@@ -421,7 +423,7 @@ Per l'incontro del 14/12 non si carica e non si invia nulla: si mostra il proget
 ### **9. Riepilogo**
 
 - Apertura: userspace e socket raw, piano dati, RIPv2, interoperabilità con FRR.
-- Demo in 4 passi: kernel senza IP → rotta appresa → pacchetto inoltrato → FRR ha imparato da me.
+- Demo in 4 passi: porte Ethernet di R1 senza IPv4 nel kernel → rotta appresa → pacchetto inoltrato → FRR ha imparato da me.
 - Tre passaggi da spiegare con file e funzioni: **A** RIP → RIB, **B** next hop e MAC, **C** modifiche al frame.
 - Se il laboratorio non parte: le stesse evidenze nelle figure 1–7 della relazione.
 
